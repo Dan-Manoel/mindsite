@@ -13,12 +13,9 @@ import {
 import {
   createExpenseAction,
   reclassifyTicketAction,
-  settleExpenseAction,
   updateTicketStatusAction,
-  issueImmediateInvoiceAction,
   addTicketCommentAction,
   createTicketForClientAction,
-  uploadExpenseReceiptAction,
   getAttachmentSignedUrlAction,
 } from "@/app/actions/admin";
 import { resetClientPasswordAction } from "@/app/actions/adminClients";
@@ -28,9 +25,11 @@ import {
   getExpenseReceiptSignedUrlAction,
   attachExpenseReceiptAction,
   updateExpenseAction,
+  settleExpenseWithReceiptAction,
 } from "@/app/actions/expenses";
 import { signOut } from "@/app/actions/auth";
 import RealizedRevenueChart from "@/src/components/admin/RealizedRevenueChart";
+import IssueInvoiceModal from "@/components/admin/IssueInvoiceModal";
 import type { MonthlyRealizedRevenue } from "@/app/actions/finance.types";
 
 export interface AdminDataProps {
@@ -283,11 +282,6 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
   // Modal Emissão Fatura Contextual por Cliente
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [selectedClientForInvoice, setSelectedClientForInvoice] = useState<AdminDataProps["finance"]["clientBalances"][0] | null>(null);
-  const [includeSustainability, setIncludeSustainability] = useState(true);
-  const [selectedInstallmentIds, setSelectedInstallmentIds] = useState<string[]>([]);
-  const [extraDescription, setExtraDescription] = useState("");
-  const [extraAmount, setExtraAmount] = useState("");
-  const [invDueDateOption, setInvDueDateOption] = useState<"TODAY" | "24H" | "3D" | "5D">("3D");
 
   // Thread de Comentários nos Chamados
   const [ticketCommentInputs, setTicketCommentInputs] = useState<{ [ticketId: string]: string }>({});
@@ -493,45 +487,33 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
     if (!settlingExpenseId) return;
 
     const actualVal = parseFloat(settleActualAmount) || 0;
-    let receiptUrl: string | undefined = undefined;
-
     setIsUploadingReceipt(true);
 
     try {
+      const formData = new FormData();
+      formData.append("expenseId", settlingExpenseId);
+      formData.append("paymentDate", settlePaymentDate);
+      formData.append("actualAmountPaid", actualVal.toString());
       if (settleReceiptFile) {
-        const formData = new FormData();
         formData.append("file", settleReceiptFile);
-        const upRes = await uploadExpenseReceiptAction(formData);
-        if (upRes.success && upRes.publicUrl) {
-          receiptUrl = upRes.publicUrl;
-        } else {
-          showNotification(upRes.error || "Falha no envio do comprovante. Continuando...", "error");
-        }
       }
 
-      // Atualização otimista imediata na tabela
-      setExpenses((prev) =>
-        prev.map((exp) =>
-          exp.id === settlingExpenseId
-            ? {
-                ...exp,
-                isPaid: true,
-                actualAmountPaid: actualVal,
-                paymentDate: new Date(settlePaymentDate).toISOString(),
-                receiptUrl: receiptUrl || exp.receiptUrl,
-              }
-            : exp
-        )
-      );
-
-      const res = await settleExpenseAction(
-        settlingExpenseId,
-        actualVal,
-        settlePaymentDate,
-        receiptUrl
-      );
+      const res = await settleExpenseWithReceiptAction(formData);
 
       if (res.success) {
+        setExpenses((prev) =>
+          prev.map((exp) =>
+            exp.id === settlingExpenseId
+              ? {
+                  ...exp,
+                  isPaid: true,
+                  actualAmountPaid: actualVal,
+                  paymentDate: new Date(`${settlePaymentDate}T12:00:00`).toISOString(),
+                  receiptUrl: res.receiptUrl || exp.receiptUrl,
+                }
+              : exp
+          )
+        );
         showNotification("Despesa baixada com sucesso!");
         setSettlingExpenseId(null);
         setSettleActualAmount("");
@@ -805,67 +787,7 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
 
   const openInvoiceModalForClient = (client: AdminDataProps["finance"]["clientBalances"][0]) => {
     setSelectedClientForInvoice(client);
-    setIncludeSustainability(Boolean(client.sustainabilityDetails));
-    setSelectedInstallmentIds(client.pendingInstallments?.map((inst) => inst.id) || []);
-    setExtraDescription("");
-    setExtraAmount("");
-    setInvDueDateOption("3D");
     setIsInvoiceModalOpen(true);
-  };
-
-  const handleIssueClientInvoice = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedClientForInvoice) return;
-
-    const items: Array<{ description: string; amount: number; installmentId?: string }> = [];
-
-    if (includeSustainability && selectedClientForInvoice.sustainabilityDetails) {
-      items.push({
-        description: `Sustentação Mensal (${selectedClientForInvoice.sustainabilityDetails.planName})`,
-        amount: selectedClientForInvoice.sustainabilityDetails.monthlyAmount,
-      });
-    }
-
-    if (selectedClientForInvoice.pendingInstallments) {
-      for (const inst of selectedClientForInvoice.pendingInstallments) {
-        if (selectedInstallmentIds.includes(inst.id)) {
-          items.push({
-            description: `${inst.projectName} — ${inst.description}`,
-            amount: inst.amount,
-            installmentId: inst.id,
-          });
-        }
-      }
-    }
-
-    const exVal = parseFloat(extraAmount) || 0;
-    if (exVal > 0 && extraDescription.trim()) {
-      items.push({
-        description: extraDescription.trim(),
-        amount: exVal,
-      });
-    }
-
-    if (items.length === 0) {
-      showNotification("Selecione ao menos um item ou parcela para emitir a fatura.", "error");
-      return;
-    }
-
-    startTransition(async () => {
-      const res = await issueImmediateInvoiceAction({
-        userId: selectedClientForInvoice.userId,
-        items,
-        dueDateOption: invDueDateOption,
-      });
-
-      if (res.success) {
-        setIsInvoiceModalOpen(false);
-        showNotification(`Fatura #${res.invoiceNumber} emitida e enviada por e-mail!`);
-        router.refresh();
-      } else {
-        showNotification(res.error || "Erro ao emitir fatura.", "error");
-      }
-    });
   };
 
   const handleAdminComment = (ticketId: string) => {
@@ -904,7 +826,6 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
 
   // Cálculos do Gráfico de Projeção (12 meses)
   const projection12 = data.finance.projection12Months || [];
-  const maxProjectedMonth = Math.max(...projection12.map((p) => p.total), 1);
   const totalReceivables12Months = data.finance.total12MonthsProjected || projection12.reduce((acc, p) => acc + p.total, 0);
 
   // Cálculos do Gráfico de Despesas (Comparativo)
@@ -954,10 +875,11 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
           }}
         >
           <div
+            className="w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
             style={{
               display: "flex",
               justifyContent: "space-between",
-              alignItems: "flex-end",
+              alignItems: "center",
               flexWrap: "wrap",
               gap: "2rem",
               width: "100%",
@@ -996,7 +918,17 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
             </div>
 
             {/* Ações Rápidas no Topo */}
-            <div style={{ display: "flex", alignItems: "center", gap: "1.2rem", marginLeft: "auto" }}>
+            <div
+              className="lg:ml-auto flex items-center justify-end gap-3"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                gap: "1.2rem",
+                marginLeft: "auto",
+                flexWrap: "wrap",
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsExpenseModalOpen(true)}
@@ -1016,7 +948,7 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
                 <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>+</i>
               </Link>
 
-              <form action={signOut}>
+              <form action={signOut} style={{ width: "auto", margin: 0, display: "inline-flex", flexShrink: 0 }}>
                 <button
                   type="submit"
                   className="btn btn-line-icon btn-line-icon-small btn-line-medium slide-left"
@@ -1210,117 +1142,13 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
               </div>
             </div>
 
-            {/* GRÁFICO 1: PROJEÇÃO DE RECEBIMENTOS (PRÓXIMOS 12 MESES) */}
-            <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", padding: "3.5rem", borderRadius: "0.4rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "2rem", marginBottom: "3rem" }}>
-                <div>
-                  <span style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--accent)", fontWeight: 700, marginBottom: "0.5rem" }}>
-                    Fluxo de Receita Futuro
-                  </span>
-                  <h3 style={{ fontSize: "2.2rem", fontFamily: "var(--_font-default)", fontWeight: 700, color: "var(--t-bright)", margin: 0 }}>
-                    Projeção de Recebimentos (Próximos 12 Meses)
-                  </h3>
-                  <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0.5rem 0 0 0" }}>
-                    Valores projetados por mês com soma de MRR fixo e parcelas de implantação acordadas.
-                  </p>
-                </div>
-
-                <div style={{ textAlign: "right", fontFamily: "var(--_font-accent)" }}>
-                  <span style={{ fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-muted)", display: "block" }}>
-                    Total Consolidado a Receber (12 Meses)
-                  </span>
-                  <strong style={{ fontSize: "2.6rem", color: "var(--accent)" }}>
-                    R$ {totalReceivables12Months.toFixed(2).replace(".", ",")}
-                  </strong>
-                  <span style={{ fontSize: "1.2rem", color: "var(--t-medium)", display: "block", marginTop: "0.3rem" }}>
-                    Média mensal: R$ {(totalReceivables12Months / 12).toFixed(2).replace(".", ",")}
-                  </span>
-                </div>
-              </div>
-
-              {/* Renderização do Gráfico de Barras Responsivo */}
-              <div style={{ overflowX: "auto", paddingBottom: "1rem" }}>
-                <div style={{ minWidth: "750px", display: "flex", alignItems: "flex-end", gap: "1.5rem", height: "260px", borderBottom: "1px solid var(--st-medium)", paddingTop: "4rem" }}>
-                  {projection12.map((item, idx) => {
-                    const heightPercent = Math.max((item.total / maxProjectedMonth) * 100, 8);
-                    return (
-                      <div
-                        key={idx}
-                        style={{
-                          flex: 1,
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          height: "100%",
-                          justifyContent: "flex-end",
-                        }}
-                      >
-                        {/* Valor Projetado no Topo da Barra */}
-                        <div
-                          style={{
-                            fontFamily: "var(--_font-accent)",
-                            fontSize: "1.1rem",
-                            fontWeight: 700,
-                            color: "var(--t-bright)",
-                            marginBottom: "0.8rem",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          R$ {item.total >= 1000 ? `${(item.total / 1000).toFixed(1)}k` : item.total.toFixed(0)}
-                        </div>
-
-                        {/* Barra */}
-                        <div
-                          style={{
-                            width: "100%",
-                            maxWidth: "46px",
-                            height: `${heightPercent}%`,
-                            background: "linear-gradient(180deg, var(--accent) 0%, rgba(0, 43, 186, 0.4) 100%)",
-                            border: "1px solid var(--accent)",
-                            borderRadius: "0.3rem 0.3rem 0 0",
-                            transition: "all 0.3s ease",
-                            position: "relative",
-                          }}
-                          title={`${item.monthLabel}: R$ ${item.total.toFixed(2).replace(".", ",")} (MRR: R$ ${item.mrr.toFixed(2)} + Milestones: R$ ${item.milestones.toFixed(2)})`}
-                        />
-
-                        {/* Mês na base */}
-                        <span
-                          style={{
-                            marginTop: "1rem",
-                            fontFamily: "var(--_font-accent)",
-                            fontSize: "1.1rem",
-                            textTransform: "uppercase",
-                            color: "var(--t-medium)",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {item.monthKey}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Legenda do Gráfico */}
-              <div style={{ display: "flex", gap: "2.5rem", marginTop: "2rem", fontFamily: "var(--_font-accent)", fontSize: "1.2rem", color: "var(--t-medium)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
-                  <span style={{ width: "1.4rem", height: "1.4rem", backgroundColor: "var(--accent)", borderRadius: "0.2rem" }} />
-                  <span>Projeção de Entrada Mensal (MRR + Milestones)</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
-                  <span style={{ width: "1.4rem", height: "1.4rem", backgroundColor: "rgba(0, 43, 186, 0.2)", border: "1px dashed var(--accent)", borderRadius: "0.2rem" }} />
-                  <span>Base Recorrente Garantida (MRR: R$ {data.finance.mrrTotal.toFixed(2).replace(".", ",")}/mês)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* GRÁFICO 1.5: RECEITA CONFIRMADA / LIQUIDADA (ÚLTIMOS 12 MESES) */}
+            {/* GRÁFICO UNIFICADO: RECEITA PROJETADA VS. REALIZADA (JANELA 12 MESES: -6 A +5) */}
             <RealizedRevenueChart
               data={data.finance.realizedRevenue12Months}
               totalRealized={data.finance.total12MonthsRealized}
+              totalProjected={data.finance.total12MonthsProjected}
               averageMonthlyRealized={data.finance.averageMonthlyRealized}
+              mrrTotal={data.finance.mrrTotal}
             />
 
             {/* GRÁFICO 2: DESPESAS PROJETADAS VS. REALIZADAS */}
@@ -2223,7 +2051,11 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
                                 onClick={() => {
                                   setSettlingExpenseId(exp.id);
                                   setSettleActualAmount(exp.estimatedAmount.toString());
-                                  setSettlePaymentDate(new Date().toISOString().split("T")[0]);
+                                  setSettlePaymentDate(
+                                    exp.dueDate
+                                      ? exp.dueDate.split("T")[0]
+                                      : new Date().toISOString().split("T")[0]
+                                  );
                                   setSettleReceiptFile(null);
                                 }}
                                 style={{
@@ -2239,7 +2071,7 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
                                   fontWeight: 700,
                                 }}
                               >
-                                Baixar
+                                Dar Baixa
                               </button>
                             )}
                             <button
@@ -3010,234 +2842,24 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
       )}
 
       {/* ==================================================== */}
-      {/* MODAL: EMISSÃO DE FATURA CONTEXTUAL */}
+      {/* MODAL UNIFICADO: EMISSÃO DE FATURA IMEDIATA */}
       {/* ==================================================== */}
-      {isInvoiceModalOpen && selectedClientForInvoice && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 10000, backgroundColor: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-          <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", maxWidth: "640px", width: "100%", padding: "3.5rem", borderRadius: "0.4rem", maxHeight: "90vh", overflowY: "auto" }}>
-            <h3 style={{ fontSize: "2.2rem", fontFamily: "var(--_font-default)", fontWeight: 700, color: "var(--t-bright)", margin: "0 0 0.8rem 0" }}>
-              Emitir Fatura Imediata
-            </h3>
-            <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0 0 2rem 0" }}>
-              Selecione as obrigações a cobrar de <strong style={{ color: "var(--t-bright)" }}>{selectedClientForInvoice.companyName}</strong>.
-            </p>
-
-            <form onSubmit={handleIssueClientInvoice} className="form" style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
-              {/* Item 1: Sustentação */}
-              {selectedClientForInvoice.sustainabilityDetails ? (
-                <div style={{ padding: "1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", borderRadius: "0.2rem" }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: "1.2rem", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={includeSustainability}
-                      onChange={(e) => setIncludeSustainability(e.target.checked)}
-                      style={{ width: "1.8rem", height: "1.8rem", accentColor: "var(--accent)" }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ display: "block", color: "var(--t-bright)", fontSize: "1.3rem", fontFamily: "var(--_font-accent)" }}>
-                        Sustentação Mensal ({selectedClientForInvoice.sustainabilityDetails.planName})
-                      </strong>
-                      <span style={{ fontSize: "1.1rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
-                        Cobrança mensal fixa recorrente
-                      </span>
-                    </div>
-                    <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.4rem", fontWeight: 700, color: "var(--accent)" }}>
-                      R$ {selectedClientForInvoice.sustainabilityDetails.monthlyAmount.toFixed(2).replace(".", ",")}
-                    </span>
-                  </label>
-                </div>
-              ) : (
-                <div style={{ padding: "1.5rem", backgroundColor: "var(--base)", border: "1px dashed var(--st-medium)", borderRadius: "0.2rem", color: "var(--t-muted)", fontSize: "1.2rem" }}>
-                  Cliente não possui plano de sustentação ativo.
-                </div>
-              )}
-
-              {/* Item 2: Parcelas de Implantação */}
-              <div style={{ padding: "1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", borderRadius: "0.2rem" }}>
-                <span style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "1rem", fontWeight: 700 }}>
-                  2. Parcelas de Implantação / Setup
-                </span>
-
-                {selectedClientForInvoice.pendingInstallments && selectedClientForInvoice.pendingInstallments.length > 0 ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                    {selectedClientForInvoice.pendingInstallments.map((inst) => {
-                      const isChecked = selectedInstallmentIds.includes(inst.id);
-                      return (
-                        <label key={inst.id} style={{ display: "flex", alignItems: "center", gap: "1.2rem", cursor: "pointer" }}>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelectedInstallmentIds((prev) => [...prev, inst.id]);
-                              } else {
-                                setSelectedInstallmentIds((prev) => prev.filter((id) => id !== inst.id));
-                              }
-                            }}
-                            style={{ width: "1.8rem", height: "1.8rem", accentColor: "var(--accent)" }}
-                          />
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.8rem", marginBottom: "0.3rem" }}>
-                              <strong style={{ color: "var(--t-bright)", fontSize: "1.3rem" }}>
-                                {inst.description}
-                              </strong>
-                              {inst.invoiceNumber ? (
-                                <span style={{
-                                  fontFamily: "var(--_font-mono, monospace)",
-                                  fontSize: "1.05rem",
-                                  fontWeight: 700,
-                                  color: "var(--accent)",
-                                  backgroundColor: "rgba(0, 43, 186, 0.08)",
-                                  border: "1px solid rgba(0, 43, 186, 0.25)",
-                                  padding: "0.1rem 0.6rem",
-                                  borderRadius: "0.2rem",
-                                }}>
-                                  [ #{inst.invoiceNumber} ]
-                                </span>
-                              ) : (
-                                <span style={{
-                                  fontFamily: "var(--_font-mono, monospace)",
-                                  fontSize: "1rem",
-                                  color: "var(--t-muted)",
-                                  backgroundColor: "rgba(255, 255, 255, 0.05)",
-                                  border: "1px solid var(--st-medium)",
-                                  padding: "0.1rem 0.5rem",
-                                  borderRadius: "0.2rem",
-                                }}>
-                                  #AGENDADO
-                                </span>
-                              )}
-                            </div>
-                            <span style={{ fontSize: "1.1rem", color: "var(--t-muted)" }}>
-                              Previsto para: {new Date(inst.scheduledDate).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
-                            </span>
-                          </div>
-                          <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.4rem", fontWeight: 700, color: "var(--t-bright)" }}>
-                            R$ {inst.amount.toFixed(2).replace(".", ",")}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <span style={{ fontSize: "1.2rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
-                    Nenhuma parcela de implantação em aberto para este cliente.
-                  </span>
-                )}
-              </div>
-
-              {/* Item 3: Serviço Extra */}
-              <div style={{ padding: "1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", borderRadius: "0.2rem" }}>
-                <span style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "1rem", fontWeight: 700 }}>
-                  3. Adicionar Serviço ou Taxa Extra (Opcional)
-                </span>
-                <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1.2rem" }}>
-                  <input
-                    type="text"
-                    placeholder="Ex: Landing Page Extra, Integração..."
-                    value={extraDescription}
-                    onChange={(e) => setExtraDescription(e.target.value)}
-                    style={{ height: "4.2rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem", outline: "none" }}
-                  />
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="R$ 0,00"
-                    value={extraAmount}
-                    onChange={(e) => setExtraAmount(e.target.value)}
-                    style={{ height: "4.2rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
-                  />
-                </div>
-              </div>
-
-              {/* Vencimento com Opções Rápidas */}
-              <div>
-                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.8rem", fontWeight: 700 }}>
-                  Opções Rápidas de Vencimento
-                </label>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
-                  {[
-                    { id: "TODAY" as const, label: "Hoje" },
-                    { id: "24H" as const, label: "Em 24h" },
-                    { id: "3D" as const, label: "Em 3 dias" },
-                    { id: "5D" as const, label: "Em 5 dias" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setInvDueDateOption(opt.id)}
-                      style={{
-                        height: "4rem",
-                        padding: "0 0.5rem",
-                        fontFamily: "var(--_font-accent)",
-                        fontSize: "1.2rem",
-                        border: `1px solid ${invDueDateOption === opt.id ? "var(--accent)" : "var(--st-medium)"}`,
-                        backgroundColor: invDueDateOption === opt.id ? "var(--accent)" : "var(--base)",
-                        color: invDueDateOption === opt.id ? "#ffffff" : "var(--t-bright)",
-                        borderRadius: "0.2rem",
-                        cursor: "pointer",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Total Consolidado */}
-              {(() => {
-                let calculatedTotal = 0;
-                if (includeSustainability && selectedClientForInvoice.sustainabilityDetails) {
-                  calculatedTotal += selectedClientForInvoice.sustainabilityDetails.monthlyAmount;
-                }
-                if (selectedClientForInvoice.pendingInstallments) {
-                  for (const inst of selectedClientForInvoice.pendingInstallments) {
-                    if (selectedInstallmentIds.includes(inst.id)) {
-                      calculatedTotal += inst.amount;
-                    }
-                  }
-                }
-                const exVal = parseFloat(extraAmount) || 0;
-                if (exVal > 0) calculatedTotal += exVal;
-
-                return (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", backgroundColor: "var(--base)", border: "1px dashed var(--accent)", borderRadius: "0.4rem" }}>
-                    <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.3rem", color: "var(--t-bright)", textTransform: "uppercase", fontWeight: 700 }}>
-                      Total Consolidado da Fatura:
-                    </span>
-                    <strong style={{ fontFamily: "var(--_font-accent)", fontSize: "2.4rem", color: "var(--accent)" }}>
-                      R$ {calculatedTotal.toFixed(2).replace(".", ",")}
-                    </strong>
-                  </div>
-                );
-              })()}
-
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "1.5rem", marginTop: "1rem" }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsInvoiceModalOpen(false);
-                    setSelectedClientForInvoice(null);
-                  }}
-                  style={{ padding: "1rem 2rem", background: "none", border: "none", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", color: "var(--t-medium)", cursor: "pointer" }}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="btn btn-default-icon btn-default-accent"
-                  style={{ height: "4.8rem", padding: "0.4rem 0.4rem 0.4rem 2rem", fontSize: "1.3rem" }}
-                >
-                  <span className="btn-caption">{isPending ? "Processando..." : "Gerar Link & Enviar E-mail"}</span>
-                  <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>✓</i>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <IssueInvoiceModal
+        isOpen={isInvoiceModalOpen && Boolean(selectedClientForInvoice)}
+        onClose={() => {
+          setIsInvoiceModalOpen(false);
+          setSelectedClientForInvoice(null);
+        }}
+        userId={selectedClientForInvoice?.userId || ""}
+        clientLabel={selectedClientForInvoice?.companyName || selectedClientForInvoice?.name || ""}
+        sustainabilityDetails={selectedClientForInvoice?.sustainabilityDetails}
+        pendingInstallments={selectedClientForInvoice?.pendingInstallments}
+        onSuccess={(invNum, msg) => {
+          showNotification(msg || `Fatura #${invNum} emitida e enviada por e-mail!`);
+          router.refresh();
+        }}
+        onError={(err) => showNotification(err, "error")}
+      />
 
       {/* ==================================================== */}
       {/* MODAL: CONCLUIR ATENDIMENTO E SOLICITAR HOMOLOGAÇÃO */}

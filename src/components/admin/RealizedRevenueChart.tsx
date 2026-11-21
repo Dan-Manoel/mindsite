@@ -6,13 +6,17 @@ import type { MonthlyRealizedRevenue } from "@/app/actions/finance.types";
 export interface RealizedRevenueChartProps {
   data?: MonthlyRealizedRevenue[];
   totalRealized?: number;
+  totalProjected?: number;
   averageMonthlyRealized?: number;
+  mrrTotal?: number;
 }
 
 export default function RealizedRevenueChart({
   data = [],
   totalRealized,
+  totalProjected,
   averageMonthlyRealized,
+  mrrTotal = 0,
 }: RealizedRevenueChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
@@ -22,11 +26,18 @@ export default function RealizedRevenueChart({
     1
   );
 
-  const computedTotal =
+  const computedTotalRealized =
     totalRealized ?? items.reduce((acc, curr) => acc + curr.realizedAmount, 0);
-  const computedAverage =
+  const computedTotalProjected =
+    totalProjected ?? items.reduce((acc, curr) => acc + curr.projectedAmount, 0);
+  const computedAverageRealized =
     averageMonthlyRealized ??
-    (items.length > 0 ? computedTotal / items.length : 0);
+    (items.length > 0 ? computedTotalRealized / 7 : 0);
+
+  const overallAchievement =
+    computedTotalProjected > 0
+      ? ((computedTotalRealized / computedTotalProjected) * 100).toFixed(1)
+      : "0.0";
 
   const formatCurrency = (val: number) =>
     val.toLocaleString("pt-BR", {
@@ -52,7 +63,7 @@ export default function RealizedRevenueChart({
           alignItems: "flex-start",
           flexWrap: "wrap",
           gap: "2rem",
-          marginBottom: "3rem",
+          marginBottom: "2.5rem",
         }}
       >
         <div>
@@ -62,13 +73,13 @@ export default function RealizedRevenueChart({
               fontFamily: "var(--_font-accent)",
               fontSize: "1.1rem",
               textTransform: "uppercase",
-              color: "#10b981",
+              color: "var(--accent)",
               fontWeight: 700,
               marginBottom: "0.5rem",
               letterSpacing: "0.08rem",
             }}
           >
-            FLUXO DE CAIXA REALIZADO
+            FLUXO DE CAIXA COMPARATIVO (12 MESES)
           </span>
           <h3
             style={{
@@ -79,7 +90,7 @@ export default function RealizedRevenueChart({
               margin: 0,
             }}
           >
-            Receita Confirmada / Liquidada (Últimos 12 Meses)
+            Receita Projetada vs. Realizada Líquida (-6M • Atual • +5M)
           </h3>
           <p
             style={{
@@ -88,69 +99,151 @@ export default function RealizedRevenueChart({
               margin: "0.5rem 0 0 0",
             }}
           >
-            Total de entradas financeiras efetivamente pagas via Pix ou Cartão.
+            Comparativo cronológico entre a meta projetada (faturas + parcelas + MRR) e o caixa líquido efetivamente pago por mês de liquidação.
           </p>
         </div>
+      </div>
 
-        <div style={{ textAlign: "right", fontFamily: "var(--_font-accent)" }}>
+      {/* Cards de Resumo Consolidado no Topo */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+          gap: "1.5rem",
+          marginBottom: "3rem",
+          fontFamily: "var(--_font-accent)",
+        }}
+      >
+        <div
+          style={{
+            padding: "1.8rem",
+            backgroundColor: "var(--base)",
+            border: "1px solid var(--st-medium)",
+            borderRadius: "0.2rem",
+          }}
+        >
           <span
             style={{
-              fontSize: "1.1rem",
+              display: "block",
+              fontSize: "1.05rem",
               textTransform: "uppercase",
               color: "var(--t-muted)",
-              display: "block",
-              letterSpacing: "0.06rem",
+              marginBottom: "0.5rem",
+              letterSpacing: "0.05rem",
             }}
           >
-            Total Consolidado Liquidado (12 Meses)
+            Projetado / Meta (12 Meses)
+          </span>
+          <strong style={{ fontSize: "2.2rem", color: "#819ffe", display: "block" }}>
+            R$ {formatCurrency(computedTotalProjected)}
+          </strong>
+          <span style={{ fontSize: "1.1rem", color: "var(--t-muted)" }}>
+            MRR ativo: R$ {formatCurrency(mrrTotal)}/mês
+          </span>
+        </div>
+
+        <div
+          style={{
+            padding: "1.8rem",
+            backgroundColor: "var(--base)",
+            border: "1px solid var(--st-medium)",
+            borderRadius: "0.2rem",
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              fontSize: "1.05rem",
+              textTransform: "uppercase",
+              color: "var(--t-muted)",
+              marginBottom: "0.5rem",
+              letterSpacing: "0.05rem",
+            }}
+          >
+            Realizado Líquido (Cash-in)
+          </span>
+          <strong style={{ fontSize: "2.2rem", color: "#10b981", display: "block" }}>
+            R$ {formatCurrency(computedTotalRealized)}
+          </strong>
+          <span style={{ fontSize: "1.1rem", color: "var(--t-muted)" }}>
+            Média realizada: R$ {formatCurrency(computedAverageRealized)}/mês
+          </span>
+        </div>
+
+        <div
+          style={{
+            padding: "1.8rem",
+            backgroundColor: "var(--base)",
+            border: "1px solid var(--st-medium)",
+            borderRadius: "0.2rem",
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              fontSize: "1.05rem",
+              textTransform: "uppercase",
+              color: "var(--t-muted)",
+              marginBottom: "0.5rem",
+              letterSpacing: "0.05rem",
+            }}
+          >
+            Taxa de Atingimento da Janela
           </span>
           <strong
             style={{
-              fontSize: "2.6rem",
-              color: "#10b981",
+              fontSize: "2.2rem",
+              color:
+                Number(overallAchievement) >= 100
+                  ? "#10b981"
+                  : Number(overallAchievement) >= 50
+                  ? "#819ffe"
+                  : "#f59e0b",
               display: "block",
-              marginTop: "0.2rem",
             }}
           >
-            R$ {formatCurrency(computedTotal)}
+            {overallAchievement}%
           </strong>
-          <span
-            style={{
-              fontSize: "1.2rem",
-              color: "var(--t-medium)",
-              display: "block",
-              marginTop: "0.3rem",
-            }}
-          >
-            Média mensal: R$ {formatCurrency(computedAverage)}
+          <span style={{ fontSize: "1.1rem", color: "var(--t-muted)" }}>
+            Realizado ÷ Projetado acumulado
           </span>
         </div>
       </div>
 
-      {/* Renderização do Gráfico de Barras */}
+      {/* Renderização do Gráfico de Barras Comparativo */}
       <div style={{ overflowX: "auto", paddingBottom: "1rem" }}>
         <div
           style={{
-            minWidth: "780px",
+            minWidth: "820px",
             display: "flex",
             alignItems: "flex-end",
             gap: "1.2rem",
             height: "280px",
             borderBottom: "1px solid var(--st-medium)",
-            paddingTop: "4rem",
+            paddingTop: "4.5rem",
             position: "relative",
           }}
         >
           {items.map((item, idx) => {
             const isHovered = hoveredIdx === idx;
-            const realizedHeightPercent =
-              item.realizedAmount > 0
-                ? Math.max((item.realizedAmount / maxMonth) * 100, 6)
-                : 2;
+            const isCurrentMonth = idx === 6;
             const projectedHeightPercent =
               item.projectedAmount > 0
                 ? Math.max((item.projectedAmount / maxMonth) * 100, 6)
                 : 2;
+            const realizedHeightPercent =
+              item.realizedAmount > 0
+                ? Math.max((item.realizedAmount / maxMonth) * 100, 6)
+                : 2;
+
+            const achievementPct =
+              item.projectedAmount > 0
+                ? ((item.realizedAmount / item.projectedAmount) * 100).toFixed(1)
+                : item.realizedAmount > 0
+                ? "100.0"
+                : "0.0";
+
+            const topValue = Math.max(item.realizedAmount, item.projectedAmount);
 
             return (
               <div
@@ -168,7 +261,7 @@ export default function RealizedRevenueChart({
                   cursor: "pointer",
                 }}
               >
-                {/* Tooltip interativo ao passar o mouse */}
+                {/* Tooltip interativo detalhado */}
                 {isHovered && (
                   <div
                     style={{
@@ -177,10 +270,9 @@ export default function RealizedRevenueChart({
                       left: "50%",
                       transform: "translateX(-50%)",
                       backgroundColor: "#0d0d12",
-                      border: "1px solid #10b981",
-                      borderRadius: "0.4rem",
+                      border: "1px solid var(--accent)",
+                      borderRadius: "0.2rem",
                       padding: "1rem 1.4rem",
-                      boxShadow: "0 10px 25px rgba(0,0,0,0.4)",
                       zIndex: 30,
                       pointerEvents: "none",
                       whiteSpace: "nowrap",
@@ -196,7 +288,16 @@ export default function RealizedRevenueChart({
                         textTransform: "uppercase",
                       }}
                     >
-                      {item.monthLabel}
+                      {item.monthLabel} {isCurrentMonth ? "• MÊS ATUAL" : idx > 6 ? "• FUTURO" : ""}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "1.1rem",
+                        color: "#819ffe",
+                        marginBottom: "0.2rem",
+                      }}
+                    >
+                      ■ Projetado / Meta: R$ {formatCurrency(item.projectedAmount)}
                     </div>
                     <div
                       style={{
@@ -205,56 +306,53 @@ export default function RealizedRevenueChart({
                         marginBottom: "0.2rem",
                       }}
                     >
-                      ● Liquidado: R$ {formatCurrency(item.realizedAmount)}{" "}
+                      ■ Realizado Líquido: R$ {formatCurrency(item.realizedAmount)}{" "}
                       <span style={{ color: "#9ca3af", fontSize: "1rem" }}>
                         ({item.count} {item.count === 1 ? "fatura" : "faturas"})
                       </span>
                     </div>
-                    <div style={{ fontSize: "1.1rem", color: "#819ffe" }}>
-                      ○ Projetado: R$ {formatCurrency(item.projectedAmount)}
+                    <div
+                      style={{
+                        fontSize: "1.05rem",
+                        color:
+                          Number(achievementPct) >= 100
+                            ? "#10b981"
+                            : Number(achievementPct) > 0
+                            ? "#f59e0b"
+                            : "var(--t-muted)",
+                        marginTop: "0.3rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Atingimento: {achievementPct}%
                     </div>
-                    {item.projectedAmount > 0 && (
-                      <div
-                        style={{
-                          fontSize: "1rem",
-                          color:
-                            item.realizedAmount >= item.projectedAmount
-                              ? "#10b981"
-                              : "#f59e0b",
-                          marginTop: "0.3rem",
-                          fontWeight: 600,
-                        }}
-                      >
-                        Atingimento:{" "}
-                        {(
-                          (item.realizedAmount / item.projectedAmount) *
-                          100
-                        ).toFixed(1)}
-                        %
-                      </div>
-                    )}
                   </div>
                 )}
 
-                {/* Valor Realizado no Topo da Barra */}
+                {/* Valor de Referência no Topo da Coluna */}
                 <div
                   style={{
                     fontFamily: "var(--_font-accent)",
-                    fontSize: "1.1rem",
+                    fontSize: "1.05rem",
                     fontWeight: 700,
-                    color: item.realizedAmount > 0 ? "var(--t-bright)" : "var(--t-muted)",
+                    color:
+                      item.realizedAmount > 0
+                        ? "#10b981"
+                        : item.projectedAmount > 0
+                        ? "#819ffe"
+                        : "var(--t-muted)",
                     marginBottom: "0.8rem",
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {item.realizedAmount >= 1000
-                    ? `R$ ${(item.realizedAmount / 1000).toFixed(1)}k`
-                    : item.realizedAmount > 0
-                    ? `R$ ${item.realizedAmount.toFixed(0)}`
+                  {topValue >= 1000
+                    ? `R$ ${(topValue / 1000).toFixed(1)}k`
+                    : topValue > 0
+                    ? `R$ ${topValue.toFixed(0)}`
                     : "R$ 0"}
                 </div>
 
-                {/* Grupo de Barras: Realizada (Cash-in) + Meta Projetada */}
+                {/* Par de Barras: Barra 1 (Projetado / Meta) + Barra 2 (Realizado Líquido) */}
                 <div
                   style={{
                     width: "100%",
@@ -266,57 +364,62 @@ export default function RealizedRevenueChart({
                     height: "100%",
                   }}
                 >
-                  {/* Barra Realizada */}
-                  <div
-                    style={{
-                      flex: 1,
-                      height: `${realizedHeightPercent}%`,
-                      background:
-                        item.realizedAmount > 0
-                          ? "linear-gradient(180deg, #10b981 0%, rgba(16, 185, 129, 0.45) 100%)"
-                          : "rgba(16, 185, 129, 0.1)",
-                      border:
-                        item.realizedAmount > 0
-                          ? "1px solid #10b981"
-                          : "1px solid rgba(16, 185, 129, 0.2)",
-                      borderRadius: "0.3rem 0.3rem 0 0",
-                      transition: "height 0.4s ease, filter 0.2s ease",
-                      filter: isHovered ? "brightness(1.15)" : "none",
-                    }}
-                    title={`${item.monthLabel} - Realizado: R$ ${formatCurrency(item.realizedAmount)}`}
-                  />
-
-                  {/* Barra Meta Projetada */}
+                  {/* Barra 1: Projetado / Meta */}
                   <div
                     style={{
                       flex: 1,
                       height: `${projectedHeightPercent}%`,
                       backgroundColor:
                         item.projectedAmount > 0
-                          ? "rgba(129, 159, 254, 0.15)"
-                          : "rgba(129, 159, 254, 0.05)",
+                          ? "rgba(0, 43, 186, 0.28)"
+                          : "rgba(129, 159, 254, 0.06)",
                       border:
                         item.projectedAmount > 0
-                          ? "1px dashed #819ffe"
+                          ? "1px solid #002bba"
                           : "1px dashed rgba(129, 159, 254, 0.2)",
-                      borderRadius: "0.3rem 0.3rem 0 0",
+                      borderRadius: "0.2rem 0.2rem 0 0",
                       transition: "height 0.4s ease",
                     }}
                     title={`${item.monthLabel} - Projetado: R$ ${formatCurrency(item.projectedAmount)}`}
                   />
+
+                  {/* Barra 2: Realizado Líquido */}
+                  <div
+                    style={{
+                      flex: 1,
+                      height: `${realizedHeightPercent}%`,
+                      backgroundColor:
+                        item.realizedAmount > 0
+                          ? "#10b981"
+                          : "rgba(16, 185, 129, 0.1)",
+                      border:
+                        item.realizedAmount > 0
+                          ? "1px solid #10b981"
+                          : "1px solid rgba(16, 185, 129, 0.2)",
+                      borderRadius: "0.2rem 0.2rem 0 0",
+                      transition: "height 0.4s ease, filter 0.2s ease",
+                      filter: isHovered ? "brightness(1.15)" : "none",
+                    }}
+                    title={`${item.monthLabel} - Realizado: R$ ${formatCurrency(item.realizedAmount)}`}
+                  />
                 </div>
 
-                {/* Eixo Inferior: Abreviação do Mês em Caixa Alta */}
+                {/* Eixo Inferior: Abreviação do Mês */}
                 <span
                   style={{
                     marginTop: "1rem",
                     fontFamily: "var(--_font-accent)",
                     fontSize: "1.1rem",
                     textTransform: "uppercase",
-                    color: isHovered ? "var(--t-bright)" : "var(--t-medium)",
-                    fontWeight: isHovered ? 700 : 600,
+                    color: isCurrentMonth
+                      ? "#819ffe"
+                      : isHovered
+                      ? "var(--t-bright)"
+                      : "var(--t-medium)",
+                    fontWeight: isCurrentMonth || isHovered ? 700 : 600,
                     letterSpacing: "0.04rem",
-                    transition: "color 0.2s ease",
+                    borderBottom: isCurrentMonth ? "2px solid var(--accent)" : "none",
+                    paddingBottom: isCurrentMonth ? "0.2rem" : 0,
                   }}
                 >
                   {item.monthLabel}
@@ -344,15 +447,14 @@ export default function RealizedRevenueChart({
             style={{
               width: "1.4rem",
               height: "1.4rem",
-              background:
-                "linear-gradient(180deg, #10b981 0%, rgba(16, 185, 129, 0.45) 100%)",
-              border: "1px solid #10b981",
+              backgroundColor: "rgba(0, 43, 186, 0.28)",
+              border: "1px solid #002bba",
               borderRadius: "0.2rem",
               display: "inline-block",
             }}
           />
           <span style={{ color: "var(--t-bright)" }}>
-            ■ Receita Efetivamente Liquidada (Cash-in)
+            Barra 1: Projetado / Meta (Faturas + Parcelas + Sustentação Ativa)
           </span>
         </div>
 
@@ -361,13 +463,15 @@ export default function RealizedRevenueChart({
             style={{
               width: "1.4rem",
               height: "1.4rem",
-              backgroundColor: "rgba(129, 159, 254, 0.15)",
-              border: "1px dashed #819ffe",
+              backgroundColor: "#10b981",
+              border: "1px solid #10b981",
               borderRadius: "0.2rem",
               display: "inline-block",
             }}
           />
-          <span>■ Comparativo vs. Meta Projetada</span>
+          <span style={{ color: "var(--t-bright)" }}>
+            Barra 2: Realizado Líquido (Faturas Pagas por Mês de Liquidação)
+          </span>
         </div>
       </div>
     </div>

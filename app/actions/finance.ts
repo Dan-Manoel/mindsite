@@ -56,8 +56,15 @@ function getSaoPauloDate(d: Date): { year: number; month: number; day: number } 
 }
 
 /**
- * Função interna de agregação da receita realizada e projetada nos últimos 12 meses.
- * Aceita dados pré-carregados (zero queries extras) ou executa apenas 2 queries cirúrgicas (1 por tabela).
+ * Função interna de agregação da receita projetada e realizada em uma janela unificada de 12 meses:
+ * -6 meses anteriores + mês atual (0) + 5 meses futuros (+1..+5).
+ *
+ * Para cada mês da janela:
+ * - Barra 1 (Projetado / Meta): Soma de Invoice não canceladas (dueDate no mês) +
+ *   ContractInstallment sem fatura (scheduledDate no mês) +
+ *   projeção de contratos SUSTAINABILITY ativos para meses presentes/futuros (offset >= 0).
+ * - Barra 2 (Realizado Líquido): Soma de Invoice com status === "PAID" agrupadas estritamente
+ *   pelo mês de paidAt (fuso America/Sao_Paulo). Para meses futuros (offset > 0), o valor realizado é 0.
  */
 export async function calculateRevenueAnalytics(prefetched?: {
   invoices: Array<{
@@ -74,27 +81,30 @@ export async function calculateRevenueAnalytics(prefetched?: {
     scheduledDate: Date;
     updatedAt?: Date;
   }>;
+  activeSustainabilityMrr?: number;
 }): Promise<{
   monthlyStats: MonthlyRealizedRevenue[];
   totalRealized: number;
+  totalProjected: number;
   averageMonthlyRealized: number;
   totalCount: number;
 }> {
   const shortMonths = [
     "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
-    "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"
+    "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
   ];
   const nowSP = getSaoPauloDate(new Date());
 
-  // Constrói os 12 meses (de -11 até 0 = mês atual)
+  // Constrói os 12 meses (-6 meses passados + mês atual 0 + 5 meses futuros)
   const monthsList: Array<{
+    offset: number;
     year: number;
     month: number;
     key: string;
     monthLabel: string;
   }> = [];
 
-  for (let offset = -11; offset <= 0; offset++) {
+  for (let offset = -6; offset <= 5; offset++) {
     let targetYear = nowSP.year;
     let targetMonth = nowSP.month + offset;
     while (targetMonth < 0) {
@@ -107,23 +117,43 @@ export async function calculateRevenueAnalytics(prefetched?: {
     }
     const key = `${targetYear}-${String(targetMonth + 1).padStart(2, "0")}`;
     const monthLabel = `${shortMonths[targetMonth]}/${targetYear.toString().slice(-2)}`;
-    monthsList.push({ year: targetYear, month: targetMonth, key, monthLabel });
+    monthsList.push({ offset, year: targetYear, month: targetMonth, key, monthLabel });
   }
 
-  // Data de corte inicial para a consulta no banco
+  // Datas de corte para a consulta no banco
   const startWindowDate = new Date(Date.UTC(monthsList[0].year, monthsList[0].month - 1, 1));
+  const lastSlot = monthsList[monthsList.length - 1];
+  const endWindowDate = new Date(Date.UTC(lastSlot.year, lastSlot.month + 2, 0, 23, 59, 59));
 
-  // Se os dados já foram carregados pelo caller (ex: getAdminDashboardData), reutiliza sem abrir novas conexões;
-  // caso contrário, executa 1 query em invoice e 1 em contractInstallment com fallback granular
-  const [windowInvoices, windowInstallments] = prefetched
-    ? [prefetched.invoices, prefetched.unbilledInstallments]
+  const [windowInvoices, windowInstallments, activeSustContracts] = prefetched
+    ? [
+        prefetched.invoices,
+        prefetched.unbilledInstallments,
+        prefetched.activeSustainabilityMrr !== undefined
+          ? [{ totalAmount: prefetched.activeSustainabilityMrr }]
+          : await prisma.contract
+              .findMany({
+                where: {
+                  contractType: "SUSTAINABILITY",
+                  status: "ACTIVE",
+                },
+                select: { totalAmount: true },
+              })
+              .catch(() => []),
+      ]
     : await Promise.all([
         prisma.invoice
           .findMany({
             where: {
               OR: [
-                { status: "PAID", paidAt: { not: null, gte: startWindowDate } },
-                { status: { notIn: ["CANCELLED", "DRAFT"] }, dueDate: { gte: startWindowDate } },
+                {
+                  status: "PAID",
+                  paidAt: { not: null, gte: startWindowDate, lte: endWindowDate },
+                },
+                {
+                  status: { notIn: ["CANCELLED", "DRAFT"] },
+                  dueDate: { gte: startWindowDate, lte: endWindowDate },
+                },
               ],
             },
             select: {
@@ -143,10 +173,7 @@ export async function calculateRevenueAnalytics(prefetched?: {
             where: {
               status: { not: "CANCELLED" },
               invoiceItemId: null,
-              OR: [
-                { updatedAt: { gte: startWindowDate } },
-                { scheduledDate: { gte: startWindowDate } },
-              ],
+              scheduledDate: { gte: startWindowDate, lte: endWindowDate },
             },
             select: {
               id: true,
@@ -160,55 +187,72 @@ export async function calculateRevenueAnalytics(prefetched?: {
             console.error("Erro ao consultar parcelas em calculateRevenueAnalytics:", err);
             return [];
           }),
+        prisma.contract
+          .findMany({
+            where: {
+              contractType: "SUSTAINABILITY",
+              status: "ACTIVE",
+            },
+            select: { totalAmount: true },
+          })
+          .catch(() => []),
       ]);
 
-  const paidInvoices = windowInvoices.filter(
-    (inv) => inv.status === "PAID" && inv.paidAt && inv.paidAt >= startWindowDate
-  );
-  const projectedInvoices = windowInvoices.filter(
-    (inv) => inv.status !== "CANCELLED" && inv.status !== "DRAFT" && inv.dueDate >= startWindowDate
-  );
-  const paidInstallments = windowInstallments.filter((inst) => inst.status === "PAID");
-  const projectedInstallments = windowInstallments.filter(
-    (inst) => inst.status !== "CANCELLED" && inst.scheduledDate >= startWindowDate
+  const activeSustainabilityMrr = activeSustContracts.reduce(
+    (sum, c) => sum + Number(c.totalAmount || 0),
+    0
   );
 
-  // Agrupamento temporal pelos 12 meses
+  const paidInvoices = windowInvoices.filter(
+    (inv) => inv.status === "PAID" && inv.paidAt !== null
+  );
+  const nonCancelledInvoices = windowInvoices.filter(
+    (inv) => inv.status !== "CANCELLED" && inv.status !== "DRAFT"
+  );
+  const unbilledInstallments = windowInstallments.filter(
+    (inst) => inst.status !== "CANCELLED"
+  );
+
+  // Agrupamento temporal pelos 12 meses (-6 a +5)
   const monthlyStats: MonthlyRealizedRevenue[] = monthsList.map((slot) => {
     let realizedAmount = 0;
     let count = 0;
     let projectedAmount = 0;
 
-    for (const inv of paidInvoices) {
-      if (inv.paidAt) {
-        const sp = getSaoPauloDate(inv.paidAt);
-        if (sp.year === slot.year && sp.month === slot.month) {
-          realizedAmount += Number(inv.totalAmount);
-          count += 1;
-        }
-      }
-    }
-
-    for (const inst of paidInstallments) {
-      const pDate = inst.updatedAt || inst.scheduledDate;
-      const sp = getSaoPauloDate(pDate);
-      if (sp.year === slot.year && sp.month === slot.month) {
-        realizedAmount += Number(inst.amount);
-        count += 1;
-      }
-    }
-
-    for (const inv of projectedInvoices) {
+    // 1. Barra Projetado / Meta:
+    // A) Soma de Invoice não canceladas com dueDate no mês
+    for (const inv of nonCancelledInvoices) {
       const sp = getSaoPauloDate(inv.dueDate);
       if (sp.year === slot.year && sp.month === slot.month) {
         projectedAmount += Number(inv.totalAmount);
       }
     }
 
-    for (const inst of projectedInstallments) {
+    // B) Soma de ContractInstallment sem fatura (invoiceItemId == null) com scheduledDate no mês
+    for (const inst of unbilledInstallments) {
       const sp = getSaoPauloDate(inst.scheduledDate);
       if (sp.year === slot.year && sp.month === slot.month) {
         projectedAmount += Number(inst.amount);
+      }
+    }
+
+    // C) Projeção de contratos SUSTAINABILITY ativos para meses presentes/futuros (offset >= 0)
+    if (slot.offset >= 0) {
+      projectedAmount += activeSustainabilityMrr;
+    }
+
+    // 2. Barra Realizado Líquido:
+    // Estritamente soma de Invoice com status === "PAID" agrupadas pelo mês de paidAt (fuso America/Sao_Paulo).
+    // Para meses futuros subsequentes ao mês atual (offset > 0), o valor realizado é estritamente 0.
+    if (slot.offset <= 0) {
+      for (const inv of paidInvoices) {
+        if (inv.paidAt) {
+          const sp = getSaoPauloDate(inv.paidAt);
+          if (sp.year === slot.year && sp.month === slot.month) {
+            realizedAmount += Number(inv.totalAmount);
+            count += 1;
+          }
+        }
       }
     }
 
@@ -223,21 +267,26 @@ export async function calculateRevenueAnalytics(prefetched?: {
   const totalRealized = Number(
     monthlyStats.reduce((acc, m) => acc + m.realizedAmount, 0).toFixed(2)
   );
+  const totalProjected = Number(
+    monthlyStats.reduce((acc, m) => acc + m.projectedAmount, 0).toFixed(2)
+  );
+  const pastAndCurrentMonthsCount = monthsList.filter((m) => m.offset <= 0).length || 1;
   const averageMonthlyRealized = Number(
-    (totalRealized / (monthlyStats.length || 1)).toFixed(2)
+    (totalRealized / pastAndCurrentMonthsCount).toFixed(2)
   );
   const totalCount = monthlyStats.reduce((acc, m) => acc + m.count, 0);
 
   return {
     monthlyStats,
     totalRealized,
+    totalProjected,
     averageMonthlyRealized,
     totalCount,
   };
 }
 
 /**
- * Server Action pública para buscar os dados de receita realizada
+ * Server Action pública para buscar os dados de receita realizada vs projetada
  */
 export async function getRevenueAnalyticsAction(): Promise<RevenueAnalyticsResult> {
   try {

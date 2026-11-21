@@ -5,6 +5,7 @@ import { renderInvoiceEmailHtml } from "@/src/lib/mail/invoiceTemplate";
 import { renderInvoiceReminderEmailHtml } from "@/src/lib/mail/invoiceReminderTemplate";
 import { renderAdminInvoiceOverdueEmailHtml } from "@/src/lib/mail/adminInvoiceOverdueTemplate";
 import { renderTicketNotificationEmailHtml } from "@/src/lib/mail/ticketNotificationTemplate";
+import { renderContractSignatureEmailHtml } from "@/src/lib/mail/contractSignatureTemplate";
 
 export async function GET(req: NextRequest) {
   // Bloqueio de segurança em produção (exceto com chave de dev)
@@ -133,7 +134,19 @@ export async function GET(req: NextRequest) {
           ticketNumber: 4,
           ticketTitle: "Ajuste na integração de checkout",
           messageSnippet: "Realizamos a atualização do endpoint da InfinitePay. Por favor, valide o fluxo de liquidação no painel.",
-          actionUrl: "https://mindsite.com.br/portal/chamados",
+          actionUrl: "https://www.mindsite.com.br/portal/dashboard",
+        }),
+        { headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+
+    case "contract-signature":
+      return new NextResponse(
+        renderContractSignatureEmailHtml({
+          clientName: "Danilo Manoel Soares de Oliveira",
+          projectName: "Portal SaaS de Pagamentos",
+          documentName: "Contrato de Implantação & Sustentação Digital",
+          signUrl: "https://autentique.com.br/documentos/mock-doc-id",
+          portalUrl: "https://www.mindsite.com.br/portal/dashboard",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
@@ -166,6 +179,7 @@ export async function GET(req: NextRequest) {
             <li><a href="?template=reminder-overdue" target="_blank">6. Cobrança: 1 Dia Vencido (Tema Claro)</a></li>
             <li><a href="?template=admin-overdue" target="_blank">7. Alerta de Inadimplência para Diretoria (Tema Dark)</a></li>
             <li><a href="?template=ticket-notify" target="_blank">8. Notificação de Chamado / SLA (Tema Dark)</a></li>
+            <li><a href="?template=contract-signature" target="_blank">9. Assinatura Digital Autentique (Tema Dark)</a></li>
           </ul>
         </body>
         </html>`,

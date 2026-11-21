@@ -236,9 +236,20 @@ export async function getAdminDashboardData() {
       )
     )
   );
+  const activeSustainabilityMrr = clients.reduce((acc, client) => {
+    const clientMrr = client.projects.reduce((pAcc, proj) => {
+      const cMrr = proj.contracts
+        .filter((c) => c.contractType === ContractType.SUSTAINABILITY && c.status === "ACTIVE")
+        .reduce((cAcc, c) => cAcc + Number(c.totalAmount || 0), 0);
+      return pAcc + cMrr;
+    }, 0);
+    return acc + clientMrr;
+  }, 0);
+
   const revenueAnalytics = await calculateRevenueAnalytics({
     invoices: allInvoices,
     unbilledInstallments,
+    activeSustainabilityMrr,
   });
 
   let mrrTotal = 0;
@@ -564,7 +575,7 @@ export async function getAdminDashboardData() {
       activeSustainabilityCount,
       projected,
       projection12Months,
-      total12MonthsProjected,
+      total12MonthsProjected: revenueAnalytics.totalProjected || total12MonthsProjected,
       expensesComparison,
       realizedRevenue12Months: revenueAnalytics.monthlyStats,
       total12MonthsRealized: revenueAnalytics.totalRealized,
@@ -824,13 +835,12 @@ export async function settleExpenseAction(
         isPaid: true,
         actualAmountPaid,
         exchangeRateUsed: exchangeRateUsed || null,
-        paymentDate: paymentDate ? new Date(paymentDate) : new Date(),
+        paymentDate: paymentDate ? parseLocalDate(paymentDate) : new Date(),
         ...(receiptUrl ? { receiptUrl } : {}),
       },
     });
 
     revalidatePath("/admin/dashboard");
-    revalidatePath("/admin");
     return { success: true };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Erro ao liquidar despesa.";
@@ -838,11 +848,12 @@ export async function settleExpenseAction(
   }
 }
 
-// Upload de Comprovante de Pagamento de Despesa no Supabase Storage
+// Upload de Comprovante de Pagamento de Despesa no Supabase Storage (Bucket Privado 'expense-receipts')
 export async function uploadExpenseReceiptAction(formData: FormData) {
   await assertAdmin();
 
   const file = formData.get("file") as File;
+  const expenseId = (formData.get("expenseId") as string) || "general";
   if (!file) {
     return { success: false, error: "Nenhum arquivo enviado." };
   }
@@ -850,18 +861,21 @@ export async function uploadExpenseReceiptAction(formData: FormData) {
   try {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const fileExt = file.name.split(".").pop() || "pdf";
-    const fileName = `receipt-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const storagePath = `expenses/${expenseId}/${Date.now()}_${cleanFileName}`;
 
     try {
-      await supabaseAdmin.storage.createBucket("expense-receipts", { public: true });
+      await supabaseAdmin.storage.createBucket("expense-receipts", {
+        public: false,
+        fileSizeLimit: 25 * 1024 * 1024,
+      });
     } catch {
       // Ignora caso bucket já exista
     }
 
     const { error: uploadError } = await supabaseAdmin.storage
       .from("expense-receipts")
-      .upload(fileName, buffer, {
+      .upload(storagePath, buffer, {
         contentType: file.type || "application/octet-stream",
         upsert: true,
       });
@@ -871,11 +885,7 @@ export async function uploadExpenseReceiptAction(formData: FormData) {
       return { success: false, error: uploadError.message };
     }
 
-    const { data: urlData } = supabaseAdmin.storage
-      .from("expense-receipts")
-      .getPublicUrl(fileName);
-
-    return { success: true, publicUrl: urlData.publicUrl };
+    return { success: true, publicUrl: storagePath, receiptUrl: storagePath };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Erro no upload do comprovante.";
     return { success: false, error: msg };
@@ -1159,8 +1169,9 @@ export async function issueImmediateInvoiceAction(data: {
   amount?: number;
   installmentId?: string;
   items?: IssueInvoiceItemInput[];
-  dueDateOption?: "TODAY" | "24H" | "3D" | "5D" | string | number;
+  dueDateOption?: "TODAY" | "24H" | "3D" | "5D" | "CUSTOM" | string | number;
   dueDateDays?: number;
+  customDueDate?: string;
 }) {
   await assertAdmin();
 
@@ -1202,7 +1213,17 @@ export async function issueImmediateInvoiceAction(data: {
     .filter(Boolean) as string[];
 
   let dueDate = new Date();
-  if (installmentIds.length > 0) {
+  if (data.customDueDate) {
+    dueDate = parseLocalDate(data.customDueDate);
+  } else if (data.dueDateOption === "TODAY") {
+    dueDate = new Date();
+  } else if (data.dueDateOption === "24H" || data.dueDateOption === "1") {
+    dueDate = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
+  } else if (data.dueDateOption === "3D" || data.dueDateOption === "3") {
+    dueDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  } else if (data.dueDateOption === "5D" || data.dueDateOption === "5") {
+    dueDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+  } else if (installmentIds.length > 0) {
     const linkedInstallments = await prisma.contractInstallment.findMany({
       where: { id: { in: installmentIds } },
       orderBy: { scheduledDate: "asc" },
@@ -1211,18 +1232,8 @@ export async function issueImmediateInvoiceAction(data: {
       dueDate = new Date(linkedInstallments[0].scheduledDate);
     }
   } else {
-    if (data.dueDateOption === "TODAY") {
-      dueDate = new Date();
-    } else if (data.dueDateOption === "24H" || data.dueDateOption === "1") {
-      dueDate = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
-    } else if (data.dueDateOption === "3D" || data.dueDateOption === "3") {
-      dueDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
-    } else if (data.dueDateOption === "5D" || data.dueDateOption === "5") {
-      dueDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
-    } else {
-      const days = typeof data.dueDateOption === "number" ? data.dueDateOption : (data.dueDateDays || 3);
-      dueDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-    }
+    const days = typeof data.dueDateOption === "number" ? data.dueDateOption : (data.dueDateDays || 3);
+    dueDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   }
 
   const isOverdue = isDateStrictlyOverdue(dueDate);

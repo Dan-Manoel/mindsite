@@ -3,11 +3,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin, createAdminClient } from "@/lib/supabase/admin";
 import { prisma } from "@/lib/prisma";
-import { ContractType, ContractStatus, InvoiceStatus, UserRole } from "@prisma/client";
+import { ContractType, ContractStatus, InvoiceStatus, PaymentMethod, UserRole } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { sendTransactionalEmail } from "@/lib/resend";
 import { renderWelcomeEmailHtml } from "@/lib/mail/welcomeTemplate";
 import { renderNewProjectNotificationEmailHtml } from "@/lib/mail/newProjectTemplate";
+import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
+import { renderContractSignatureEmailHtml } from "@/lib/mail/contractSignatureTemplate";
+import { getAutentiqueDocument } from "@/lib/integrations/autentique";
+import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
 import { parseLocalDate, isDateStrictlyOverdue, getAppBaseUrl } from "@/lib/utils";
 
 import type { ProjectInputDTO, ClientDTO } from "./adminClients.types";
@@ -430,16 +434,33 @@ export async function getClientByIdAction(clientId: string) {
   };
 }
 
-// 4. Atualizar Dados Cadastrais com Mapeamento Fidedigno
+// 4. Atualizar Dados Cadastrais com Mapeamento Fidedigno e E-mail Automático de Assinatura Digital Autentique
 export async function updateClientAction(clientId: string, data: Partial<ClientDTO>) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user || user.app_metadata?.role !== "ADMIN") {
-    return { success: false, error: "Acesso não autorizado." };
-  }
+  await assertAdminUser();
 
   try {
+    const existingClient = await prisma.user.findUnique({
+      where: { id: clientId },
+      include: {
+        projects: {
+          include: {
+            contracts: true,
+          },
+        },
+      },
+    });
+
+    if (!existingClient) {
+      return { success: false, error: "Cliente não localizado." };
+    }
+
+    const existingContractDocId =
+      existingClient.projects
+        .flatMap((p) => p.contracts)
+        .find((c) => c.autentiqueDocId)?.autentiqueDocId || "";
+    const previousDocId = (existingClient.autentiqueDocId || existingContractDocId || "").trim();
+    const newDocId = (data.autentiqueDocId || "").trim();
+
     await prisma.user.update({
       where: { id: clientId },
       data: {
@@ -449,14 +470,56 @@ export async function updateClientAction(clientId: string, data: Partial<ClientD
         phone: data.phone || null,
         document: data.document || null,
         address: data.address || null,
+        autentiqueDocId: newDocId || null,
       },
     });
 
-    if (data.autentiqueDocId?.trim()) {
+    if (data.autentiqueDocId !== undefined) {
       await prisma.contract.updateMany({
         where: { userId: clientId },
-        data: { autentiqueDocId: data.autentiqueDocId.trim() },
+        data: { autentiqueDocId: newDocId || null },
       });
+    }
+
+    // Dispara e-mail automático de assinatura digital caso autentiqueDocId seja novo ou alterado
+    if (newDocId.length > 0 && newDocId !== previousDocId && existingClient.email) {
+      try {
+        const autentiqueDoc = await getAutentiqueDocument(newDocId);
+        const signUrl =
+          autentiqueDoc?.signUrl ||
+          autentiqueDoc?.downloadUrl ||
+          `https://autentique.com.br/documentos/${newDocId}`;
+        const clientName =
+          data.fullName ||
+          existingClient.fullName ||
+          data.companyName ||
+          existingClient.companyName ||
+          "Cliente";
+        const projectName = existingClient.projects[0]?.name || "Projeto Digital MindSite";
+
+        const html = renderContractSignatureEmailHtml({
+          clientName,
+          projectName,
+          documentName: autentiqueDoc?.name || null,
+          signUrl,
+          portalUrl: `${getAppBaseUrl()}/portal/dashboard`,
+        });
+
+        const recipients = [existingClient.email];
+        const secEmail = data.secondaryEmail ?? existingClient.secondaryEmail;
+        if (secEmail && secEmail !== existingClient.email) {
+          recipients.push(secEmail);
+        }
+
+        await sendTransactionalEmail({
+          from: "MindSite <contato@mindsite.com.br>",
+          to: recipients,
+          subject: `Assinatura Digital Pendente: Contrato ${projectName} — MindSite`,
+          html,
+        });
+      } catch (mailErr: unknown) {
+        console.error("[Autentique Signature Email] Erro ao enviar e-mail de assinatura:", mailErr);
+      }
     }
 
     revalidatePath("/admin/dashboard");
@@ -605,37 +668,43 @@ export async function createProjectAction(clientId: string, proj: ProjectInputDT
   return addProjectToClientAction(clientId, proj);
 }
 
-// 6. Baixa Manual de Parcela
-export async function settleInstallmentManuallyAction(installmentId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: "Não autenticado." };
+// 6. Baixa Manual de Parcela (com Data Efetiva Retroativa e Método de Pagamento)
+export async function settleInstallmentManuallyAction(
+  installmentId: string,
+  options?: {
+    paymentDate?: string;
+    paymentMethod?: PaymentMethod;
   }
-
-  const role = user.app_metadata?.role || user.user_metadata?.role;
-  const isDanilo = user.email === "contato@mindsite.com.br";
-
-  if (!isDanilo && role !== "ADMIN") {
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-    if (!dbUser || dbUser.role !== "ADMIN") {
-      return { success: false, error: "Acesso não autorizado." };
-    }
-  }
-
+) {
   try {
+    await assertAdminUser();
+
     const installment = await prisma.contractInstallment.findUnique({
       where: { id: installmentId },
-      include: { contract: true },
+      include: {
+        contract: {
+          include: {
+            project: true,
+          },
+        },
+      },
     });
 
     if (!installment) {
       return { success: false, error: "Parcela não encontrada." };
     }
 
+    if (installment.status === "PAID") {
+      return { success: true, message: "Esta parcela já estava liquidada." };
+    }
+
+    const paidAtDate = options?.paymentDate
+      ? parseLocalDate(options.paymentDate)
+      : new Date();
+    const paymentMethod: PaymentMethod = options?.paymentMethod || "MANUAL_TRANSFER";
+
     await prisma.$transaction(async (tx) => {
-      // 1. Atualizar a parcela
+      // 1. Atualizar a parcela para PAID
       await tx.contractInstallment.update({
         where: { id: installmentId },
         data: { status: "PAID" },
@@ -647,7 +716,8 @@ export async function settleInstallmentManuallyAction(installmentId: string) {
         data: { paidAmount: { increment: installment.amount } },
       });
 
-      // 3. Localizar a Invoice correspondente via invoiceItemId
+      // 3. Se já possui InvoiceItem vinculada, liquida a Invoice correspondente com paidAt retroativo
+      let settledExistingInvoice = false;
       if (installment.invoiceItemId) {
         const invItem = await tx.invoiceItem.findUnique({
           where: { id: installment.invoiceItemId },
@@ -658,16 +728,56 @@ export async function settleInstallmentManuallyAction(installmentId: string) {
             where: { id: invItem.invoiceId },
             data: {
               status: "PAID",
-              paidAt: new Date(),
+              paidAt: paidAtDate,
+              paymentMethod,
             },
+          });
+          settledExistingInvoice = true;
+        }
+      }
+
+      // 4. Caso ainda não exista Invoice vinculada à parcela, cria uma Invoice liquidada com paidAt
+      // para que o gráfico de Receita Realizada contabilize o mês exato do pagamento retroativo
+      if (!settledExistingInvoice) {
+        const generatedInvoiceNumber = `INV-${Date.now().toString().slice(-6)}`;
+        const createdInvoice = await tx.invoice.create({
+          data: {
+            invoiceNumber: generatedInvoiceNumber,
+            dueDate: installment.scheduledDate,
+            totalAmount: installment.amount,
+            status: "PAID",
+            paidAt: paidAtDate,
+            paymentMethod,
+            userId: installment.contract.userId,
+            items: {
+              create: [
+                {
+                  description: `${
+                    installment.description || `Parcela ${installment.installmentNumber}`
+                  } (${installment.contract.project?.name || "Setup"})`,
+                  amount: installment.amount,
+                },
+              ],
+            },
+          },
+          select: {
+            id: true,
+            items: { select: { id: true } },
+          },
+        });
+
+        if (createdInvoice.items[0]) {
+          await tx.contractInstallment.update({
+            where: { id: installmentId },
+            data: { invoiceItemId: createdInvoice.items[0].id },
           });
         }
       }
     });
 
-    revalidatePath("/admin");
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/clients");
+    revalidatePath(`/admin/clients/${installment.contract.userId}/edit`);
     revalidatePath("/portal/dashboard");
     return { success: true, message: "Parcela baixada com sucesso!" };
   } catch (err: unknown) {
@@ -677,8 +787,198 @@ export async function settleInstallmentManuallyAction(installmentId: string) {
 }
 
 // Alias para padronização de nomenclatura
-export async function markInstallmentPaidAction(installmentId: string) {
-  return settleInstallmentManuallyAction(installmentId);
+export async function markInstallmentPaidAction(
+  installmentId: string,
+  options?: { paymentDate?: string; paymentMethod?: PaymentMethod }
+) {
+  return settleInstallmentManuallyAction(installmentId, options);
+}
+
+// 6.1. Baixa Manual de Fatura Emitida (com Data Retroativa e Método de Pagamento)
+export async function settleInvoiceManuallyAction(input: {
+  invoiceId: string;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+}) {
+  try {
+    await assertAdminUser();
+
+    if (!input.invoiceId) {
+      return { success: false, error: "Identificador da fatura é obrigatório." };
+    }
+
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: input.invoiceId },
+      include: {
+        items: {
+          include: {
+            installment: true,
+          },
+        },
+      },
+    });
+
+    if (!invoice) {
+      return { success: false, error: "Fatura não encontrada." };
+    }
+
+    if (invoice.status === "PAID") {
+      return { success: true, message: "Esta fatura já estava liquidada." };
+    }
+
+    const paidAtDate = input.paymentDate ? parseLocalDate(input.paymentDate) : new Date();
+
+    await prisma.$transaction(async (tx) => {
+      // 1. Atualiza Invoice para PAID
+      await tx.invoice.update({
+        where: { id: invoice.id },
+        data: {
+          status: "PAID",
+          paidAt: paidAtDate,
+          paymentMethod: input.paymentMethod,
+        },
+      });
+
+      // 2. Atualiza todas as ContractInstallment vinculadas aos InvoiceItem da fatura para PAID
+      const itemIds = invoice.items.map((it) => it.id);
+      if (itemIds.length > 0) {
+        await tx.contractInstallment.updateMany({
+          where: {
+            invoiceItemId: { in: itemIds },
+          },
+          data: { status: "PAID" },
+        });
+      }
+
+      // 3. Incrementa Contract.paidAmount nos contratos impactados
+      for (const item of invoice.items) {
+        if (item.installment?.contractId && item.installment.status !== "PAID") {
+          await tx.contract.update({
+            where: { id: item.installment.contractId },
+            data: { paidAmount: { increment: item.amount } },
+          });
+        }
+      }
+    });
+
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/clients");
+    revalidatePath(`/admin/clients/${invoice.userId}/edit`);
+    revalidatePath("/portal/dashboard");
+
+    return {
+      success: true,
+      message: `Fatura #${invoice.invoiceNumber} baixada com sucesso!`,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Erro ao baixar fatura manualmente.";
+    return { success: false, error: message };
+  }
+}
+
+// 6.2. Reenviar E-mail de Fatura Emitida
+export async function resendInvoiceEmailAction(invoiceId: string) {
+  try {
+    await assertAdminUser();
+
+    if (!invoiceId) {
+      return { success: false, error: "Identificador da fatura é obrigatório." };
+    }
+
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: invoiceId },
+      include: {
+        user: true,
+        items: true,
+      },
+    });
+
+    if (!invoice) {
+      return { success: false, error: "Fatura não encontrada." };
+    }
+
+    if (!invoice.user?.email) {
+      return { success: false, error: "Cliente não possui e-mail cadastrado." };
+    }
+
+    let checkoutUrl = invoice.gatewayInvoiceUrl;
+    const isFictitiousUrl =
+      !checkoutUrl || checkoutUrl.includes("pay.infinitepay.io/checkout/INV-");
+
+    if (isFictitiousUrl) {
+      const linkRes = await createInfinitePayCheckoutLink({
+        orderNsu: invoice.invoiceNumber,
+        amountInCents: Math.round(Number(invoice.totalAmount) * 100),
+        items: invoice.items.map((it) => ({
+          description: it.description,
+          price: Math.round(Number(it.amount) * 100),
+          quantity: 1,
+        })),
+        customer: {
+          name: invoice.user.fullName || invoice.user.companyName || "Cliente",
+          email: invoice.user.email,
+          phone: invoice.user.phone || undefined,
+        },
+      });
+
+      if (linkRes.success && linkRes.url) {
+        checkoutUrl = linkRes.url;
+        await prisma.invoice.update({
+          where: { id: invoice.id },
+          data: {
+            gatewayInvoiceUrl: checkoutUrl,
+            ...(linkRes.slug ? { gatewayPaymentId: linkRes.slug } : {}),
+          },
+        });
+      } else {
+        checkoutUrl = checkoutUrl || `${getAppBaseUrl()}/portal/dashboard`;
+      }
+    }
+
+    const dueDateFormatted = new Date(invoice.dueDate).toLocaleDateString("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+    });
+    const totalNum = Number(invoice.totalAmount);
+
+    const emailHtml = renderInvoiceEmailHtml({
+      clientName: invoice.user.fullName || invoice.user.companyName || "Cliente",
+      invoiceNumber: invoice.invoiceNumber,
+      totalAmount: totalNum,
+      dueDate: dueDateFormatted,
+      items: invoice.items.map((it) => ({
+        description: it.description,
+        amount: Number(it.amount),
+      })),
+      paymentUrl: checkoutUrl!,
+      pixCopyPaste: invoice.pixCopyPaste || undefined,
+    });
+
+    const recipients = [invoice.user.email];
+    if (
+      invoice.user.secondaryEmail &&
+      invoice.user.secondaryEmail !== invoice.user.email
+    ) {
+      recipients.push(invoice.user.secondaryEmail);
+    }
+
+    await sendTransactionalEmail({
+      from: "MindSite Financeiro <financeiro@mindsite.com.br>",
+      to: recipients,
+      subject: `Fatura Disponível: #${invoice.invoiceNumber} (R$ ${totalNum
+        .toFixed(2)
+        .replace(".", ",")})`,
+      html: emailHtml,
+    });
+
+    revalidatePath(`/admin/clients/${invoice.userId}/edit`);
+    return {
+      success: true,
+      message: `E-mail da fatura #${invoice.invoiceNumber} reenviado com sucesso!`,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Erro ao reenviar e-mail da fatura.";
+    return { success: false, error: message };
+  }
 }
 
 // 7. Adicionar Parcela Avulsa a Contrato Existente

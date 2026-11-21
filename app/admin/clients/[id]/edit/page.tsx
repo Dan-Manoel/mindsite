@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback, useTransition, use } from "react";
+import { useState, useEffect, useCallback, useTransition, useMemo, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   getClientByIdAction,
   updateClientAction,
   settleInstallmentManuallyAction,
+  settleInvoiceManuallyAction,
+  resendInvoiceEmailAction,
   addProjectToClientAction,
   addInstallmentToContractAction,
   resetClientPasswordAction,
@@ -16,8 +18,8 @@ import {
   updateInvoiceDueDateAction,
   updateSustainabilityStartDateAction,
 } from "@/app/actions/adminClients";
-import { ContractStatus } from "@prisma/client";
-import { issueImmediateInvoiceAction } from "@/app/actions/admin";
+import { ContractStatus, PaymentMethod } from "@prisma/client";
+import IssueInvoiceModal from "@/components/admin/IssueInvoiceModal";
 import { signOut } from "@/app/actions/auth";
 import { isValidDocument, maskDocument } from "@/lib/validators";
 
@@ -96,9 +98,28 @@ interface ProjectItem {
   const [instDesc, setInstDesc] = useState("");
 
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
-  const [invDesc, setInvDesc] = useState("");
-  const [invAmount, setInvAmount] = useState("");
-  const [invDays, setInvDays] = useState("3");
+
+  // Modal: Dar Baixa em Parcela de Contrato (Data Retroativa + Método)
+  const [settlingInstallment, setSettlingInstallment] = useState<{
+    id: string;
+    installmentNumber: number;
+    description: string;
+    amount: number;
+    scheduledDate: string;
+  } | null>(null);
+  const [installmentPaymentDate, setInstallmentPaymentDate] = useState("");
+  const [installmentPaymentMethod, setInstallmentPaymentMethod] = useState<PaymentMethod>("PIX");
+
+  // Modal: Dar Baixa em Fatura Emitida (Data Efetiva + Método) e Reenvio de E-mail
+  const [settlingInvoice, setSettlingInvoice] = useState<{
+    id: string;
+    invoiceNumber: string;
+    totalAmount: number;
+    dueDate: string;
+  } | null>(null);
+  const [invoicePaymentDate, setInvoicePaymentDate] = useState("");
+  const [invoicePaymentMethod, setInvoicePaymentMethod] = useState<PaymentMethod>("PIX");
+  const [resendingInvoiceId, setResendingInvoiceId] = useState<string | null>(null);
 
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -261,20 +282,86 @@ interface ProjectItem {
     });
   }, [reloadClient]);
 
-  const handleSettleInstallment = async (installmentId: string) => {
-    if (!confirm("Confirmar baixa manual desta parcela? O valor será contabilizado como pago no contrato correspondente.")) {
-      return;
-    }
+  const handleOpenSettleInstallmentModal = (inst: ContractInstallmentItem) => {
+    const scheduledIso = toBrasiliaInputDate(inst.scheduledDate);
+    setSettlingInstallment({
+      id: inst.id,
+      installmentNumber: inst.installmentNumber,
+      description: inst.description || `Parcela 0${inst.installmentNumber}`,
+      amount: Number(inst.amount) || 0,
+      scheduledDate: scheduledIso,
+    });
+    setInstallmentPaymentDate(scheduledIso);
+    setInstallmentPaymentMethod("PIX");
+  };
+
+  const handleConfirmSettleInstallment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settlingInstallment) return;
 
     startTransition(async () => {
-      const res = await settleInstallmentManuallyAction(installmentId);
+      const res = await settleInstallmentManuallyAction(settlingInstallment.id, {
+        paymentDate: installmentPaymentDate,
+        paymentMethod: installmentPaymentMethod,
+      });
       if (res.success) {
         showNotification(res.message || "Parcela baixada com sucesso!");
+        setSettlingInstallment(null);
         await reloadClient();
       } else {
         showNotification(res.error || "Erro ao baixar parcela.", "error");
       }
     });
+  };
+
+  const handleOpenSettleInvoiceModal = (inv: ClientInvoiceItem) => {
+    const todayIso = toBrasiliaInputDate(new Date());
+    setSettlingInvoice({
+      id: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      totalAmount: Number(inv.totalAmount) || 0,
+      dueDate: inv.dueDate,
+    });
+    setInvoicePaymentDate(todayIso);
+    setInvoicePaymentMethod("PIX");
+  };
+
+  const handleConfirmSettleInvoice = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settlingInvoice) return;
+
+    startTransition(async () => {
+      const res = await settleInvoiceManuallyAction({
+        invoiceId: settlingInvoice.id,
+        paymentDate: invoicePaymentDate,
+        paymentMethod: invoicePaymentMethod,
+      });
+      if (res.success) {
+        showNotification(res.message || "Fatura liquidada manualmente com sucesso!");
+        setSettlingInvoice(null);
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Erro ao dar baixa na fatura.", "error");
+      }
+    });
+  };
+
+  const handleResendInvoiceEmail = async (invoiceId: string) => {
+    setResendingInvoiceId(invoiceId);
+    try {
+      const res = await resendInvoiceEmailAction(invoiceId);
+      if (res.success) {
+        showNotification(res.message || "E-mail da fatura reenviado com sucesso!");
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Falha ao reenviar e-mail da fatura.", "error");
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro ao reenviar e-mail da fatura.";
+      showNotification(msg, "error");
+    } finally {
+      setResendingInvoiceId(null);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -409,31 +496,60 @@ interface ProjectItem {
     });
   };
 
-  const handleIssueImmediateInvoice = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!invAmount || !invDesc) {
-      showNotification("Preencha a descrição e o valor da fatura.", "error");
-      return;
-    }
-
-    startTransition(async () => {
-      const res = await issueImmediateInvoiceAction({
-        userId: resolvedParams.id,
-        description: invDesc,
-        amount: parseFloat(invAmount) || 0,
-        dueDateDays: parseInt(invDays) || 3,
-      });
-
-      if (res.success) {
-        showNotification(res.message || "Fatura emitida e enviada com sucesso!");
-        setIsInvoiceModalOpen(false);
-        setInvDesc("");
-        setInvAmount("");
-      } else {
-        showNotification(res.error || "Falha ao emitir fatura.", "error");
+  const clientSustainabilityDetails = useMemo(() => {
+    for (const proj of projects) {
+      for (const contract of proj.contracts || []) {
+        if (contract.contractType === "SUSTAINABILITY" && contract.status === "ACTIVE") {
+          const val = Number(contract.totalAmount) || 0;
+          let planName = "Custom";
+          if (contract.notes?.includes("ESSENTIAL") || val === 100) planName = "Essential";
+          else if (contract.notes?.includes("DEVELOPMENT") || val === 300) planName = "Development";
+          else if (contract.notes?.includes("ADVANCED") || val === 700) planName = "Advanced";
+          return {
+            contractId: contract.id,
+            planName,
+            monthlyAmount: val,
+          };
+        }
       }
-    });
-  };
+    }
+    return null;
+  }, [projects]);
+
+  const clientPendingInstallments = useMemo(() => {
+    const list: Array<{
+      id: string;
+      installmentNumber: number;
+      description: string;
+      amount: number;
+      scheduledDate: string;
+      projectName: string;
+      invoiceNumber?: string | null;
+      invoiceStatus?: string | null;
+    }> = [];
+    for (const proj of projects) {
+      for (const contract of proj.contracts || []) {
+        for (const inst of contract.installments || []) {
+          if (inst.status !== "PAID" && inst.status !== "CANCELLED") {
+            list.push({
+              id: inst.id,
+              installmentNumber: inst.installmentNumber,
+              description: inst.description || `Parcela 0${inst.installmentNumber}`,
+              amount: Number(inst.amount) || 0,
+              scheduledDate:
+                typeof inst.scheduledDate === "string"
+                  ? inst.scheduledDate
+                  : new Date(inst.scheduledDate).toISOString(),
+              projectName: proj.name,
+              invoiceNumber: inst.invoiceNumber || null,
+              invoiceStatus: inst.invoiceStatus || null,
+            });
+          }
+        }
+      }
+    }
+    return list;
+  }, [projects]);
 
   const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
@@ -501,7 +617,7 @@ interface ProjectItem {
               ← DASHBOARD // CLIENTES
             </Link>
 
-            <form action={signOut} style={{ margin: 0 }}>
+            <form action={signOut} style={{ width: "auto", margin: 0, display: "inline-flex", flexShrink: 0 }}>
               <button
                 type="submit"
                 className="btn btn-line-icon btn-line-icon-small btn-line-medium slide-left"
@@ -1190,7 +1306,7 @@ interface ProjectItem {
                                           <button
                                             type="button"
                                             disabled={isPending}
-                                            onClick={() => handleSettleInstallment(inst.id)}
+                                            onClick={() => handleOpenSettleInstallmentModal(inst)}
                                             style={{
                                               padding: "0.4rem 1rem",
                                               fontSize: "1.1rem",
@@ -1203,7 +1319,7 @@ interface ProjectItem {
                                               fontWeight: 600,
                                             }}
                                           >
-                                            Dar Baixa Manual
+                                            Dar Baixa
                                           </button>
                                         ) : (
                                           <span style={{ color: "var(--t-muted)", fontSize: "1.1rem" }}>Liquidada</span>
@@ -1381,7 +1497,7 @@ interface ProjectItem {
                             </span>
                           </td>
                           <td style={{ padding: "1rem 0.8rem", textAlign: "right" }}>
-                            <div style={{ display: "inline-flex", gap: "0.8rem" }}>
+                            <div style={{ display: "inline-flex", gap: "0.6rem", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center" }}>
                               {inv.receiptUrl && (
                                 <a
                                   href={inv.receiptUrl}
@@ -1399,6 +1515,46 @@ interface ProjectItem {
                                 >
                                   Comprovante
                                 </a>
+                              )}
+                              {!isPaid && inv.status !== "CANCELLED" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() => handleOpenSettleInvoiceModal(inv)}
+                                    style={{
+                                      padding: "0.4rem 0.9rem",
+                                      fontSize: "1rem",
+                                      backgroundColor: "rgba(16, 185, 129, 0.12)",
+                                      color: "#10b981",
+                                      border: "1px solid rgba(16, 185, 129, 0.35)",
+                                      borderRadius: "0.2rem",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--_font-accent)",
+                                      fontWeight: 700,
+                                    }}
+                                  >
+                                    Dar Baixa
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isPending || resendingInvoiceId === inv.id}
+                                    onClick={() => handleResendInvoiceEmail(inv.id)}
+                                    style={{
+                                      padding: "0.4rem 0.9rem",
+                                      fontSize: "1rem",
+                                      backgroundColor: "var(--base)",
+                                      color: "var(--t-bright)",
+                                      border: "1px solid var(--st-medium)",
+                                      borderRadius: "0.2rem",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--_font-accent)",
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    {resendingInvoiceId === inv.id ? "Enviando..." : "Reenviar E-mail"}
+                                  </button>
+                                </>
                               )}
                               {inv.gatewayInvoiceUrl && !isPaid && (
                                 <a
@@ -1848,79 +2004,76 @@ interface ProjectItem {
           </div>
         )}
 
-        {/* MODAL: EMITIR FATURA IMEDIATA */}
-        {isInvoiceModalOpen && (
-          <div style={{ position: "fixed", inset: 0, zIndex: 10000, backgroundColor: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-            <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", maxWidth: "520px", width: "100%", padding: "3.5rem", borderRadius: "0.4rem" }}>
+        {/* MODAL UNIFICADO: EMITIR FATURA IMEDIATA */}
+        <IssueInvoiceModal
+          isOpen={isInvoiceModalOpen}
+          onClose={() => setIsInvoiceModalOpen(false)}
+          userId={resolvedParams.id}
+          clientLabel={companyName || fullName || primaryEmail}
+          sustainabilityDetails={clientSustainabilityDetails}
+          pendingInstallments={clientPendingInstallments}
+          onSuccess={async (invNum, msg) => {
+            showNotification(msg || `Fatura #${invNum} emitida e enviada por e-mail!`);
+            await reloadClient();
+          }}
+          onError={(err) => showNotification(err, "error")}
+        />
+
+        {/* MODAL: DAR BAIXA EM PARCELA DE CONTRATO (DATA RETROATIVA + MÉTODO) */}
+        {settlingInstallment && (
+          <div style={{ position: "fixed", inset: 0, zIndex: 10000, backgroundColor: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+            <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", maxWidth: "480px", width: "100%", padding: "3.5rem", borderRadius: "0.4rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                 <h3 style={{ fontSize: "2rem", fontFamily: "var(--_font-default)", fontWeight: 700, color: "var(--t-bright)", margin: 0 }}>
-                  ⚡ Emitir Fatura Imediata
+                  Liquidar Parcela #{settlingInstallment.installmentNumber}
                 </h3>
                 <button
                   type="button"
-                  onClick={() => setIsInvoiceModalOpen(false)}
+                  onClick={() => setSettlingInstallment(null)}
                   style={{ background: "none", border: "none", color: "var(--t-muted)", fontSize: "2rem", cursor: "pointer" }}
                 >
                   ✕
                 </button>
               </div>
               <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0 0 2rem 0" }}>
-                Gera checkout na InfinitePay com Pix/Cartão e dispara o e-mail de cobrança instantaneamente para <strong>{fullName || primaryEmail}</strong>.
+                Confirme a data efetiva do pagamento de <strong style={{ color: "var(--t-bright)" }}>{settlingInstallment.description}</strong>{" "}
+                (<strong style={{ color: "var(--accent)" }}>R$ {settlingInstallment.amount.toFixed(2).replace(".", ",")}</strong>) para contabilização no Fluxo Realizado.
               </p>
 
-              <form onSubmit={handleIssueImmediateInvoice} className="form" style={{ display: "flex", flexDirection: "column", gap: "1.8rem" }}>
+              <form onSubmit={handleConfirmSettleInstallment} className="form" style={{ display: "flex", flexDirection: "column", gap: "1.8rem" }}>
                 <div>
-                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
-                    Descrição da Cobrança / Parcela *
+                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem", fontWeight: 700 }}>
+                    Data Efetiva do Pagamento *
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     required
-                    value={invDesc}
-                    onChange={(e) => setInvDesc(e.target.value)}
-                    placeholder="Ex: Adiantamento Parcela 02 - Setup Plataforma"
-                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
+                    value={installmentPaymentDate}
+                    onChange={(e) => setInstallmentPaymentDate(e.target.value)}
+                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", outline: "none" }}
                   />
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
-                  <div>
-                    <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
-                      Valor (R$) *
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
-                      value={invAmount}
-                      onChange={(e) => setInvAmount(e.target.value)}
-                      placeholder="0.00"
-                      style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", outline: "none" }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
-                      Vencimento
-                    </label>
-                    <select
-                      value={invDays}
-                      onChange={(e) => setInvDays(e.target.value)}
-                      style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
-                    >
-                      <option value="1">Em 24 horas (Amanhã)</option>
-                      <option value="3">Em 3 dias</option>
-                      <option value="5">Em 5 dias</option>
-                      <option value="7">Em 7 dias (1 semana)</option>
-                      <option value="15">Em 15 dias</option>
-                    </select>
-                  </div>
+                <div>
+                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem", fontWeight: 700 }}>
+                    Método de Pagamento *
+                  </label>
+                  <select
+                    value={installmentPaymentMethod}
+                    onChange={(e) => setInstallmentPaymentMethod(e.target.value as PaymentMethod)}
+                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
+                  >
+                    <option value="PIX">PIX</option>
+                    <option value="MANUAL_TRANSFER">Transferência Manual / TED</option>
+                    <option value="CREDIT_CARD">Cartão de Crédito</option>
+                    <option value="BOLETO">Boleto Bancário</option>
+                  </select>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "1.5rem", marginTop: "1rem" }}>
                   <button
                     type="button"
-                    onClick={() => setIsInvoiceModalOpen(false)}
+                    onClick={() => setSettlingInstallment(null)}
                     style={{ padding: "1rem 2rem", background: "none", border: "none", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", color: "var(--t-medium)", cursor: "pointer" }}
                   >
                     Cancelar
@@ -1929,14 +2082,87 @@ interface ProjectItem {
                     type="submit"
                     disabled={isPending}
                     className="btn btn-default-icon btn-default-accent"
-                    style={{ height: "4.6rem", padding: "0.4rem 0.4rem 0.4rem 1.6rem", fontSize: "1.3rem" }}
+                    style={{ height: "4.6rem", padding: "0.4rem 0.4rem 0.4rem 1.8rem", fontSize: "1.3rem" }}
                   >
-                    <span className="btn-caption">{isPending ? "Processando..." : "Gerar Link & Enviar E-mail"}</span>
-                    <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="14" height="14" fill="currentColor">
-                        <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
-                      </svg>
-                    </i>
+                    <span className="btn-caption">{isPending ? "Liquidando..." : "Confirmar Baixa"}</span>
+                    <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>✓</i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: DAR BAIXA EM FATURA EMITIDA (#INV-XXXXXX) */}
+        {settlingInvoice && (
+          <div style={{ position: "fixed", inset: 0, zIndex: 10000, backgroundColor: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+            <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", maxWidth: "480px", width: "100%", padding: "3.5rem", borderRadius: "0.4rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                <h3 style={{ fontSize: "2rem", fontFamily: "var(--_font-default)", fontWeight: 700, color: "var(--t-bright)", margin: 0 }}>
+                  Dar Baixa na Fatura #{settlingInvoice.invoiceNumber}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSettlingInvoice(null)}
+                  style={{ background: "none", border: "none", color: "var(--t-muted)", fontSize: "2rem", cursor: "pointer" }}
+                >
+                  ✕
+                </button>
+              </div>
+              <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0 0 2rem 0" }}>
+                Confirme a data de recebimento e método de pagamento da fatura{" "}
+                <strong style={{ color: "var(--accent)", fontFamily: "var(--_font-mono, monospace)" }}>
+                  [ #{settlingInvoice.invoiceNumber} ]
+                </strong>{" "}
+                no valor de <strong style={{ color: "var(--t-bright)" }}>R$ {settlingInvoice.totalAmount.toFixed(2).replace(".", ",")}</strong>.
+              </p>
+
+              <form onSubmit={handleConfirmSettleInvoice} className="form" style={{ display: "flex", flexDirection: "column", gap: "1.8rem" }}>
+                <div>
+                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem", fontWeight: 700 }}>
+                    Data Efetiva do Pagamento *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={invoicePaymentDate}
+                    onChange={(e) => setInvoicePaymentDate(e.target.value)}
+                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", outline: "none" }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem", fontWeight: 700 }}>
+                    Método de Pagamento *
+                  </label>
+                  <select
+                    value={invoicePaymentMethod}
+                    onChange={(e) => setInvoicePaymentMethod(e.target.value as PaymentMethod)}
+                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
+                  >
+                    <option value="PIX">PIX</option>
+                    <option value="MANUAL_TRANSFER">Transferência Manual / TED</option>
+                    <option value="CREDIT_CARD">Cartão de Crédito</option>
+                    <option value="BOLETO">Boleto Bancário</option>
+                  </select>
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "1.5rem", marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setSettlingInvoice(null)}
+                    style={{ padding: "1rem 2rem", background: "none", border: "none", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", color: "var(--t-medium)", cursor: "pointer" }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="btn btn-default-icon btn-default-accent"
+                    style={{ height: "4.6rem", padding: "0.4rem 0.4rem 0.4rem 1.8rem", fontSize: "1.3rem" }}
+                  >
+                    <span className="btn-caption">{isPending ? "Liquidando..." : "Confirmar Baixa"}</span>
+                    <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>✓</i>
                   </button>
                 </div>
               </form>

@@ -185,3 +185,91 @@ export async function updateExpenseAction(expenseId: string, input: UpdateExpens
     return { success: false, error: message };
   }
 }
+
+/**
+ * 4. Dar Baixa em Despesa Operacional com Data Retroativa, Valor Efetivo Pago e Comprovante Opcional (FormData).
+ */
+export async function settleExpenseWithReceiptAction(formData: FormData) {
+  try {
+    await assertAdminUser();
+
+    const expenseId = (formData.get("expenseId") as string) || "";
+    const paymentDateRaw = (formData.get("paymentDate") as string) || "";
+    const actualAmountRaw = formData.get("actualAmountPaid") as string;
+    const file = formData.get("file") as File | null;
+
+    if (!expenseId) {
+      return { success: false, error: "ID da despesa não fornecido." };
+    }
+
+    const expense = await prisma.companyExpense.findUnique({
+      where: { id: expenseId },
+    });
+
+    if (!expense) {
+      return { success: false, error: "Despesa não localizada." };
+    }
+
+    const actualAmountPaid =
+      actualAmountRaw !== null && actualAmountRaw !== ""
+        ? Number(actualAmountRaw)
+        : Number(expense.estimatedAmount);
+
+    const paymentDateParsed = paymentDateRaw
+      ? parseLocalDate(paymentDateRaw)
+      : new Date();
+
+    let receiptUrl: string | undefined = undefined;
+
+    if (file && file instanceof File && file.size > 0) {
+      try {
+        await supabaseAdmin.storage.createBucket("expense-receipts", {
+          public: false,
+          fileSizeLimit: 25 * 1024 * 1024,
+        });
+      } catch {
+        // Ignora erro caso o bucket já exista
+      }
+
+      const bytes = await file.arrayBuffer();
+      const buffer = Buffer.from(bytes);
+      const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `expenses/${expenseId}/${Date.now()}_${cleanFileName}`;
+
+      const { error: uploadError } = await supabaseAdmin.storage
+        .from("expense-receipts")
+        .upload(storagePath, buffer, {
+          contentType: file.type || "application/octet-stream",
+          upsert: true,
+        });
+
+      if (uploadError) {
+        console.error("[Expenses Storage] Falha no upload do comprovante na baixa:", uploadError);
+        return { success: false, error: `Falha no upload do comprovante: ${uploadError.message}` };
+      }
+
+      receiptUrl = storagePath;
+    }
+
+    await prisma.companyExpense.update({
+      where: { id: expenseId },
+      data: {
+        isPaid: true,
+        paymentDate: paymentDateParsed,
+        actualAmountPaid,
+        ...(receiptUrl ? { receiptUrl } : {}),
+      },
+    });
+
+    revalidatePath("/admin/dashboard");
+    return {
+      success: true,
+      receiptUrl: receiptUrl || expense.receiptUrl || null,
+      paymentDate: paymentDateParsed.toISOString(),
+      actualAmountPaid,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Erro ao dar baixa na despesa.";
+    return { success: false, error: message };
+  }
+}
