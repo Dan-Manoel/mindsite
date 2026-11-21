@@ -626,12 +626,31 @@ export async function getAttachmentSignedUrlAction(attachmentIdOrUrl: string) {
   }
 
   try {
-    let filePath = attachmentIdOrUrl;
+    let normalizedLookup = attachmentIdOrUrl;
+    if (normalizedLookup.includes("ticket-attachments/")) {
+      normalizedLookup = normalizedLookup.split("ticket-attachments/")[1];
+    } else if (normalizedLookup.startsWith("http://") || normalizedLookup.startsWith("https://")) {
+      const urlObj = new URL(normalizedLookup);
+      const segments = urlObj.pathname.split("/").filter(Boolean);
+      const bucketIdx = segments.indexOf("ticket-attachments");
+      if (bucketIdx !== -1 && bucketIdx < segments.length - 1) {
+        normalizedLookup = segments.slice(bucketIdx + 1).join("/");
+      } else {
+        normalizedLookup = segments.slice(-2).join("/");
+      }
+    }
+    if (normalizedLookup.includes("?")) {
+      normalizedLookup = normalizedLookup.split("?")[0];
+    }
 
-    // Localiza registro do anexo no banco caso seja passado o ID ou a URL
+    // Localiza obrigatoriamente o registro do anexo no banco
     const attachment = await prisma.ticketAttachment.findFirst({
       where: {
-        OR: [{ id: attachmentIdOrUrl }, { fileUrl: attachmentIdOrUrl }],
+        OR: [
+          { id: attachmentIdOrUrl },
+          { fileUrl: attachmentIdOrUrl },
+          { fileUrl: normalizedLookup },
+        ],
       },
       select: {
         fileUrl: true,
@@ -643,16 +662,20 @@ export async function getAttachmentSignedUrlAction(attachmentIdOrUrl: string) {
       },
     });
 
-    if (attachment) {
-      const isAdmin =
-        user.app_metadata?.role === "ADMIN" ||
-        user.user_metadata?.role === "ADMIN" ||
-        user.email === "contato@mindsite.com.br";
-      if (!isAdmin && attachment.ticket.userId !== user.id) {
-        return { success: false, error: "Acesso não autorizado a este anexo." };
-      }
-      filePath = attachment.fileUrl;
+    if (!attachment) {
+      return { success: false, error: "Anexo não localizado no banco de dados." };
     }
+
+    const isAdmin =
+      user.app_metadata?.role === "ADMIN" ||
+      user.user_metadata?.role === "ADMIN" ||
+      user.email === "contato@mindsite.com.br";
+
+    if (!isAdmin && attachment.ticket.userId !== user.id) {
+      return { success: false, error: "Acesso não autorizado a este anexo." };
+    }
+
+    let filePath = attachment.fileUrl;
 
     // Normaliza o caminho caso venha com URL pública estática antiga do Supabase
     if (filePath.includes("ticket-attachments/")) {

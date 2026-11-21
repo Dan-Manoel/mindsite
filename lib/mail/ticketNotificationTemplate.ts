@@ -1,4 +1,4 @@
-import { resend } from "@/lib/resend";
+import { sendTransactionalEmail } from "@/lib/resend";
 
 export type TicketNotificationType = "NOVA_MENSAGEM" | "AGUARDANDO_CLIENTE";
 
@@ -12,7 +12,7 @@ export interface TicketNotificationEmailProps {
 }
 
 export function renderTicketNotificationEmailHtml(params: TicketNotificationEmailProps): string {
-  const portalUrl = params.actionUrl || "https://mindsite.com.br/portal/chamados";
+  const portalUrl = params.actionUrl || "https://www.mindsite.com.br/portal/dashboard";
   const isAwaiting = params.type === "AGUARDANDO_CLIENTE";
 
   const badgeText = isAwaiting ? "HOMOLOGAÇÃO" : "NOVA RESPOSTA TÉCNICA";
@@ -199,18 +199,13 @@ export async function sendTicketNotificationEmail(params: {
   const html = renderTicketNotificationEmailHtml(params);
 
   try {
-    const { data, error } = await resend.emails.send({
+    const data = await sendTransactionalEmail({
       from: "MindSite <no-reply@mindsite.com.br>",
       to: params.to,
       subject,
       html,
       ...(params.attachments && params.attachments.length > 0 ? { attachments: params.attachments } : {}),
     });
-
-    if (error) {
-      console.error("[MindSite Mail] Erro ao disparar notificação via Resend:", error);
-      return { success: false, error: error.message };
-    }
 
     return { success: true, messageId: data?.id };
   } catch (err: unknown) {

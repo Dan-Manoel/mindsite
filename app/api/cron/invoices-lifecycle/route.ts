@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { resend } from "@/lib/resend";
+import { sendTransactionalEmail } from "@/lib/resend";
 import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
+import { getAppBaseUrl } from "@/lib/utils";
 import {
   renderInvoiceReminderEmailHtml,
   getInvoiceReminderSubject,
@@ -35,17 +36,15 @@ function getBrasiliaDateParts(date: Date = new Date()): { year: number; month: n
 }
 
 /**
- * Calcula a janela de início e fim para um dia específico (com deslocamento em dias)
- * no fuso de Brasília, ampliando a margem para cobrir fuso UTC/BRT no banco.
+ * Calcula a janela estrita de 24h de um dia civil no fuso de Brasília (America/Sao_Paulo):
+ * - queryStart: 00:00:00.000 BRT (03:00:00.000 UTC)
+ * - queryEnd:   23:59:59.999 BRT (02:59:59.999 UTC do dia seguinte)
  */
 function getBrasiliaDayRange(offsetDays: number, baseDate: Date = new Date()) {
   const { year, month, day } = getBrasiliaDateParts(baseDate);
 
-  // Início do dia em Brasília (00:00:00 BRT = 03:00:00 UTC)
-  // Expandimos a janela de consulta para assegurar compatibilidade com datas salvas em UTC puro
-  const targetMidnightUtc = Date.UTC(year, month, day + offsetDays, 0, 0, 0, 0);
-  const queryStart = new Date(targetMidnightUtc - 4 * 60 * 60 * 1000);
-  const queryEnd = new Date(targetMidnightUtc + 27 * 60 * 60 * 1000);
+  const queryStart = new Date(Date.UTC(year, month, day + offsetDays, 3, 0, 0, 0));
+  const queryEnd = new Date(Date.UTC(year, month, day + offsetDays + 1, 2, 59, 59, 999));
 
   const targetDateForDisplay = new Date(Date.UTC(year, month, day + offsetDays, 12, 0, 0));
   const dateFormatted = new Intl.DateTimeFormat("pt-BR", {
@@ -108,7 +107,10 @@ async function ensureInvoiceCheckoutUrl(inv: {
     if (linkRes.success && linkRes.url) {
       await prisma.invoice.update({
         where: { id: inv.id },
-        data: { gatewayInvoiceUrl: linkRes.url },
+        data: {
+          gatewayInvoiceUrl: linkRes.url,
+          ...(linkRes.slug ? { gatewayPaymentId: linkRes.slug } : {}),
+        },
       });
       return linkRes.url;
     }
@@ -116,18 +118,244 @@ async function ensureInvoiceCheckoutUrl(inv: {
     console.warn(`[Cron Lifecycle] Erro ao gerar link InfinitePay para fatura ${inv.invoiceNumber}:`, err);
   }
 
-  return `${process.env.NEXT_PUBLIC_APP_URL || "https://mindsite.com.br"}/portal`;
+  return `${getAppBaseUrl()}/portal/dashboard`;
+}
+
+/**
+ * Gera automaticamente faturas (Invoice) para:
+ * 1) Contratos SUSTAINABILITY ativos com totalAmount > 0 a <= 5 dias do vencimento no mês vigente (America/Sao_Paulo)
+ * 2) Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (ou já vencidas)
+ */
+async function generateUpcomingInvoices(now: Date, errors: string[]) {
+  let generatedSustainability = 0;
+  let generatedInstallments = 0;
+
+  const { year, month, day } = getBrasiliaDateParts(now);
+  const range5D = getBrasiliaDayRange(5, now);
+
+  // Limites do mês civil corrente em Brasília
+  const currentMonthStart = new Date(Date.UTC(year, month, 1, 3, 0, 0, 0));
+  const currentMonthEnd = new Date(Date.UTC(year, month + 1, 1, 2, 59, 59, 999));
+  const daysInCurrentMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const monthYearLabel = `${String(month + 1).padStart(2, "0")}/${year}`;
+
+  // 1. Contratos de Sustentação Mensal (ACTIVE e totalAmount > 0)
+  try {
+    const activeSustContracts = await prisma.contract.findMany({
+      where: {
+        contractType: "SUSTAINABILITY",
+        status: "ACTIVE",
+        totalAmount: { gt: 0 },
+      },
+      include: {
+        user: true,
+        project: true,
+      },
+    });
+
+    for (const contract of activeSustContracts) {
+      try {
+        const rawDueDay = contract.startDate.getUTCDate();
+        const effectiveDueDay = Math.min(rawDueDay, daysInCurrentMonth);
+
+        // Só gera se estivermos a <= 5 dias do dia de vencimento no mês vigente (ou se o dia já chegou neste mês)
+        if (effectiveDueDay - day > 5) {
+          continue;
+        }
+
+        // Verifica se já existe Invoice emitida para o cliente no mês/ano vigente referente à sustentação
+        const existingSustInvoice = await prisma.invoice.findFirst({
+          where: {
+            userId: contract.userId,
+            status: { not: "CANCELLED" },
+            dueDate: {
+              gte: currentMonthStart,
+              lte: currentMonthEnd,
+            },
+            items: {
+              some: {
+                description: {
+                  contains: "Sustentação",
+                  mode: "insensitive",
+                },
+              },
+            },
+          },
+          select: { id: true },
+        });
+
+        if (existingSustInvoice) {
+          continue;
+        }
+
+        const amountNum = Number(contract.totalAmount);
+        const dueDate = new Date(Date.UTC(year, month, effectiveDueDay, 12, 0, 0, 0));
+        const invoiceNumber = `INV-${year}${String(month + 1).padStart(2, "0")}-${Math.floor(
+          1000 + Math.random() * 9000
+        )}`;
+        const itemDescription = `${contract.title || `Sustentação Mensal — ${contract.project.name}`} (${monthYearLabel})`;
+
+        const linkRes = await createInfinitePayCheckoutLink({
+          orderNsu: invoiceNumber,
+          amountInCents: Math.round(amountNum * 100),
+          items: [
+            {
+              description: itemDescription,
+              price: Math.round(amountNum * 100),
+              quantity: 1,
+            },
+          ],
+          customer: {
+            name: contract.user.fullName || contract.user.companyName || "Cliente",
+            email: contract.user.email,
+            phone: contract.user.phone || undefined,
+          },
+        });
+
+        await prisma.invoice.create({
+          data: {
+            invoiceNumber,
+            dueDate,
+            totalAmount: amountNum,
+            status: "PENDING",
+            gatewayPaymentId: linkRes.slug || invoiceNumber,
+            gatewayInvoiceUrl: linkRes.success && linkRes.url ? linkRes.url : null,
+            userId: contract.userId,
+            items: {
+              create: [
+                {
+                  description: itemDescription,
+                  amount: amountNum,
+                },
+              ],
+            },
+          },
+        });
+
+        generatedSustainability++;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`Erro ao gerar fatura de sustentação (contrato ${contract.id}): ${msg}`);
+      }
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    errors.push(`Erro ao buscar contratos SUSTAINABILITY: ${msg}`);
+  }
+
+  // 2. Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (ou já vencidas)
+  try {
+    const dueInstallments = await prisma.contractInstallment.findMany({
+      where: {
+        status: "SCHEDULED",
+        invoiceItemId: null,
+        scheduledDate: {
+          lte: range5D.queryEnd,
+        },
+        contract: {
+          status: "ACTIVE",
+        },
+      },
+      include: {
+        contract: {
+          include: {
+            user: true,
+            project: true,
+          },
+        },
+      },
+    });
+
+    for (const inst of dueInstallments) {
+      try {
+        const amountNum = Number(inst.amount);
+        if (amountNum <= 0) continue;
+
+        const invoiceNumber = `INV-${Date.now().toString().slice(-6)}-${Math.floor(
+          100 + Math.random() * 900
+        )}`;
+        const itemDescription = `${inst.description || `Parcela ${inst.installmentNumber}`} (${
+          inst.contract.project.name
+        })`;
+
+        const linkRes = await createInfinitePayCheckoutLink({
+          orderNsu: invoiceNumber,
+          amountInCents: Math.round(amountNum * 100),
+          items: [
+            {
+              description: itemDescription,
+              price: Math.round(amountNum * 100),
+              quantity: 1,
+            },
+          ],
+          customer: {
+            name: inst.contract.user.fullName || inst.contract.user.companyName || "Cliente",
+            email: inst.contract.user.email,
+            phone: inst.contract.user.phone || undefined,
+          },
+        });
+
+        await prisma.$transaction(async (tx) => {
+          const createdInvoice = await tx.invoice.create({
+            data: {
+              invoiceNumber,
+              dueDate: inst.scheduledDate,
+              totalAmount: amountNum,
+              status: "PENDING",
+              gatewayPaymentId: linkRes.slug || invoiceNumber,
+              gatewayInvoiceUrl: linkRes.success && linkRes.url ? linkRes.url : null,
+              userId: inst.contract.userId,
+              items: {
+                create: [
+                  {
+                    description: itemDescription,
+                    amount: amountNum,
+                  },
+                ],
+              },
+            },
+            select: {
+              id: true,
+              items: { select: { id: true } },
+            },
+          });
+
+          if (createdInvoice.items[0]) {
+            await tx.contractInstallment.update({
+              where: { id: inst.id },
+              data: {
+                status: "BILLED",
+                invoiceItemId: createdInvoice.items[0].id,
+              },
+            });
+          }
+        });
+
+        generatedInstallments++;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`Erro ao gerar fatura para parcela ${inst.id}: ${msg}`);
+      }
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    errors.push(`Erro ao buscar parcelas SCHEDULED: ${msg}`);
+  }
+
+  return { generatedSustainability, generatedInstallments };
 }
 
 export async function GET(req: NextRequest) {
   // 1. Validação de segurança via CRON_SECRET
   const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Acesso não autorizado." }, { status: 401 });
   }
 
   const now = new Date();
   const results = {
+    generatedSustainability: 0,
+    generatedInstallments: 0,
     abandoned3H: 0,
     upcoming5D: 0,
     dueToday: 0,
@@ -138,6 +366,13 @@ export async function GET(req: NextRequest) {
   };
 
   try {
+    // =========================================================================
+    // ETAPA PRÉVIA: Geração automática de faturas mensais de sustentação e parcelas SCHEDULED
+    // =========================================================================
+    const generated = await generateUpcomingInvoices(now, results.errors);
+    results.generatedSustainability = generated.generatedSustainability;
+    results.generatedInstallments = generated.generatedInstallments;
+
     // =========================================================================
     // BUSCA 0 (Abandono recente de checkout 3h - 24h):
     // status PENDING, createdAt <= now - 3h e createdAt >= now - 24h, reminderSentAt == null
@@ -183,7 +418,7 @@ export async function GET(req: NextRequest) {
           recipients.push(inv.user.secondaryEmail);
         }
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
@@ -205,14 +440,14 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Janelas de datas com timezone America/Sao_Paulo
+    // Janelas estritas de 24h com timezone America/Sao_Paulo
     const range5D = getBrasiliaDayRange(5, now);
     const rangeToday = getBrasiliaDayRange(0, now);
     const rangeYesterday = getBrasiliaDayRange(-1, now);
     const range3DaysAgo = getBrasiliaDayRange(-3, now);
 
     // =========================================================================
-    // BUSCA 1 (5 dias antes): status PENDING onde dueDate == NOW + 5 dias e reminderSentAt == null
+    // BUSCA 1 (5 dias antes): status PENDING onde dueDate == NOW + 5 dias e reminder5DaysSent == false
     // =========================================================================
     const upcomingInvoices = await prisma.invoice.findMany({
       where: {
@@ -221,7 +456,7 @@ export async function GET(req: NextRequest) {
           gte: range5D.queryStart,
           lte: range5D.queryEnd,
         },
-        reminderSentAt: null,
+        reminder5DaysSent: false,
       },
       include: {
         user: { include: { projects: true } },
@@ -252,7 +487,7 @@ export async function GET(req: NextRequest) {
           recipients.push(inv.user.secondaryEmail);
         }
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
@@ -316,7 +551,7 @@ export async function GET(req: NextRequest) {
           recipients.push(inv.user.secondaryEmail);
         }
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
@@ -386,7 +621,7 @@ export async function GET(req: NextRequest) {
           recipients.push(inv.user.secondaryEmail);
         }
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
@@ -406,10 +641,10 @@ export async function GET(req: NextRequest) {
           daysOverdue: 1,
           clientEmail: inv.user.email,
           clientPhone: inv.user.phone,
-          adminInvoiceUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://mindsite.com.br"}/admin`,
+          adminInvoiceUrl: `${getAppBaseUrl()}/admin/dashboard`,
         });
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: ADMIN_ALERT_EMAIL,
@@ -480,7 +715,7 @@ export async function GET(req: NextRequest) {
           recipients.push(inv.user.secondaryEmail);
         }
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,

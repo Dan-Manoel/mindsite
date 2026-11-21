@@ -293,14 +293,14 @@ export function renderInvoiceReminderEmailHtml(params: InvoiceReminderProps): st
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://mindsite.com.br/portal" target="_blank" rel="noopener noreferrer" style="font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                    <a href="https://www.mindsite.com.br/portal/dashboard" target="_blank" rel="noopener noreferrer" style="font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
                       → Acessar Área do Cliente (Portal)
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://mindsite.com.br" target="_blank" rel="noopener noreferrer" style="font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                    <a href="https://www.mindsite.com.br" target="_blank" rel="noopener noreferrer" style="font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
                       → Visitar Site Oficial da MindSite
                     </a>
                   </td>

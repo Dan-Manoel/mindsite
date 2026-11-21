@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/resend";
 import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
 import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
 import { renderTicketNotificationEmailHtml } from "@/lib/mail/ticketCreatedTemplate";
@@ -21,7 +21,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import { settleInstallmentManuallyAction as settleAction } from "@/app/actions/adminClients";
-import { parseLocalDate, isDateStrictlyOverdue } from "@/lib/utils";
+import { parseLocalDate, isDateStrictlyOverdue, getAppBaseUrl } from "@/lib/utils";
 import { calculateRevenueAnalytics } from "./finance";
 
 
@@ -731,7 +731,7 @@ export async function updateTicketStatusAction(
       ticketNumber: updatedTicket.ticketNumber,
       ticketTitle: updatedTicket.title,
       messageSnippet: "A equipe concluiu o atendimento desta demanda e aguarda sua homologação no portal.",
-      actionUrl: "https://mindsite.com.br/portal/chamados",
+      actionUrl: `${getAppBaseUrl()}/portal/dashboard`,
       type: "AGUARDANDO_CLIENTE",
     }).catch((mailErr) => {
       console.error("Erro ao enviar email de aguardando cliente:", mailErr);
@@ -1019,7 +1019,6 @@ export async function createTicketForClientAction(
   // Notificar cliente por e-mail com template institucional
   try {
     if (process.env.RESEND_API_KEY) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
       const emailHtml = renderTicketNotificationEmailHtml({
         clientName: client.fullName || client.companyName || "Cliente",
         ticketNumber: ticket.ticketNumber,
@@ -1029,10 +1028,10 @@ export async function createTicketForClientAction(
         slaDueAt: slaDueAt.toLocaleString("pt-BR"),
         description: ticket.description,
         projectName: project.name,
-        portalUrl: "https://mindsite.com.br/portal/dashboard",
+        portalUrl: `${getAppBaseUrl()}/portal/dashboard`,
       });
 
-      await resend.emails.send({
+      await sendTransactionalEmail({
         from: "MindSite Suporte <suporte@mindsite.com.br>",
         to: client.email,
         subject: `[Chamado #${ticket.ticketNumber}] ${ticket.title} — MindSite Suporte`,
@@ -1295,7 +1294,6 @@ export async function issueImmediateInvoiceAction(data: {
 
   // 3. Dispara e-mail profissional via Resend usando o template estilizado
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
     const emailHtml = renderInvoiceEmailHtml({
       clientName: client.fullName || "Cliente",
       invoiceNumber,
@@ -1308,7 +1306,7 @@ export async function issueImmediateInvoiceAction(data: {
       paymentUrl: checkoutUrl,
     });
 
-    await resend.emails.send({
+    await sendTransactionalEmail({
       from: "MindSite Financeiro <financeiro@mindsite.com.br>",
       to: client.email,
       subject: `Nova Fatura Disponível: #${invoiceNumber} (R$ ${totalAmount.toFixed(2).replace(".", ",")})`,
@@ -1345,13 +1343,16 @@ export async function addTicketCommentAction(ticketId: string, message: string) 
     return { success: false, error: "O comentário não pode ser vazio." };
   }
 
-  const isAdmin = user.app_metadata?.role === "ADMIN" || user.email === "contato@mindsite.com.br";
+  const isAdmin =
+    user.app_metadata?.role === "ADMIN" ||
+    user.user_metadata?.role === "ADMIN" ||
+    user.email === "contato@mindsite.com.br";
   const authorName = isAdmin
     ? "Danilo (MindSite)"
     : user.user_metadata?.full_name || user.email || "Cliente";
 
   try {
-    const [comment] = await Promise.all([
+    const [comment, updatedTicket] = await Promise.all([
       prisma.ticketComment.create({
         data: {
           ticketId,
@@ -1372,9 +1373,34 @@ export async function addTicketCommentAction(ticketId: string, message: string) 
           updatedAt: new Date(),
           ...(isAdmin ? { status: TicketStatus.IN_PROGRESS } : { status: TicketStatus.OPEN }),
         },
-        select: { id: true },
+        select: {
+          id: true,
+          ticketNumber: true,
+          title: true,
+          user: {
+            select: {
+              email: true,
+              fullName: true,
+              companyName: true,
+            },
+          },
+        },
       }),
     ]);
+
+    if (isAdmin && updatedTicket.user?.email) {
+      sendTicketNotificationEmail({
+        to: updatedTicket.user.email,
+        clientName: updatedTicket.user.fullName || updatedTicket.user.companyName || "Cliente",
+        ticketNumber: updatedTicket.ticketNumber,
+        ticketTitle: updatedTicket.title,
+        messageSnippet: message.trim(),
+        actionUrl: `${getAppBaseUrl()}/portal/dashboard`,
+        type: "NOVA_MENSAGEM",
+      }).catch((mailErr) => {
+        console.error("Falha ao enviar notificação de comentário admin:", mailErr);
+      });
+    }
 
     revalidatePath("/admin/dashboard");
     revalidatePath("/portal/dashboard");

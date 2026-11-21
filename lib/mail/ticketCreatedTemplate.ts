@@ -11,7 +11,7 @@ export interface TicketNotificationEmailProps {
 }
 
 export function renderTicketNotificationEmailHtml(params: TicketNotificationEmailProps): string {
-  const portalLink = params.portalUrl || "https://mindsite.com.br/portal";
+  const portalLink = params.portalUrl || "https://www.mindsite.com.br/portal/dashboard";
 
   const categoryLabels = {
     BASIC: "BÁSICO (SLA: 24h)",

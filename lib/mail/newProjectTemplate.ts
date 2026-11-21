@@ -21,7 +21,7 @@ export interface NewProjectEmailProps {
 }
 
 export function renderNewProjectNotificationEmailHtml(params: NewProjectEmailProps): string {
-  const portalUrl = params.portalUrl || "https://mindsite.com.br/portal";
+  const portalUrl = params.portalUrl || "https://www.mindsite.com.br/portal/dashboard";
 
   // Montagem da tabela de parcelas de implantação
   const installmentsHtml =

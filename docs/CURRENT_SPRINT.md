@@ -87,6 +87,14 @@
   - **Melhorias de UI/UX (`app/admin/clients/[id]/edit/page.tsx`):**
     - Edição rápida inline (`✎` $\rightarrow$ `<input type="date">` + `✓` / `✕`) na coluna **Vencimento** das tabelas de **Parcelas de Contrato** e **Faturas Emitidas** para itens não liquidados (`status !== 'PAID'`).
     - Exibição e edição inline (`✎ Alterar Início`) da **Data de Início/Vigência** nos cards de contrato de `SUSTAINABILITY`.
+- [x] Blindagem de Pagamentos InfinitePay (`payment_check`), Padronização de Domínio Canônico (`www.mindsite.com.br`), Wrapper Seguro Resend e Automação do Ciclo de Faturas:
+  - **Arquivos modificados/criados:** `lib/utils.ts`, `src/lib/utils.ts`, `lib/prisma.ts`, `src/lib/prisma.ts`, `lib/resend.ts`, `lib/payment/infinitepay.ts`, `app/api/webhooks/infinitepay/route.ts`, `app/portal/dashboard/page.tsx`, `app/api/cron/invoices-lifecycle/route.ts`, `app/api/cron/tickets-autoclose/route.ts`, `app/actions/tickets.ts`, `app/actions/portal.ts`, `app/actions/admin.ts`, `app/actions/adminClients.ts`, `lib/mail/invoiceTemplate.ts`, `src/lib/mail/invoiceReminderTemplate.ts`, `src/lib/mail/adminInvoiceOverdueTemplate.ts`, `lib/mail/newProjectTemplate.ts`, `lib/mail/ticketCreatedTemplate.ts`, `lib/mail/ticketNotificationTemplate.ts`, `DIAGNOSTICO_AREA_LOGADA.md`, `docs/CURRENT_SPRINT.md`.
+  - **Novas funções e melhorias implementadas:**
+    - `getAppBaseUrl()` (`lib/utils.ts` e `src/lib/utils.ts`): Normalização canônica para `https://www.mindsite.com.br`, prevenindo redirect 308 em webhooks POST e corrigindo links `/portal/dashboard` e `/admin/dashboard` nos templates de e-mail.
+    - `verifyInfinitePayPayment()` (`lib/payment/infinitepay.ts`): Consulta oficial a `POST https://api.infinitepay.io/invoices/public/checkout/payment_check` exigida tanto no webhook quanto no `[Sync Settle]` (`app/portal/dashboard/page.tsx`), com baixa transacional atômica (`Invoice`, `ContractInstallment`, `Contract.paidAmount` e registro `WEBHOOK_PAYMENT_CONFIRMED` em `AuditLog`).
+    - `sendTransactionalEmail()` (`lib/resend.ts`): Validação estrita de `{ data, error }` da SDK do Resend em todos os fluxos de mensageria.
+    - `generateUpcomingInvoices()` (`app/api/cron/invoices-lifecycle/route.ts`): Emissão automática de faturas mensais de contratos `SUSTAINABILITY` e parcelas `SCHEDULED` a <= 5 dias do vencimento, desacoplamento de `reminder5DaysSent` e janelas exatas de 24h em `America/Sao_Paulo` (`00:00:00.000 BRT` a `23:59:59.999 BRT`).
+    - Bloqueio estrito de autorização em `getAttachmentSignedUrlAction` (`app/actions/tickets.ts` e `app/actions/portal.ts`), exigência obrigatória de `CRON_SECRET` em `tickets-autoclose` e notificação por e-mail em `addTicketCommentAction` (`app/actions/admin.ts`).
 - [x] Linter e Typecheck auditados: `0 errors / 0 warnings`.
 
 ## 4. Próximas Implementações Planejadas

@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { getClientDashboardData } from "@/app/actions/portal";
 import PortalDashboardView from "./PortalDashboardView";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
+import { verifyInfinitePayPayment } from "@/lib/payment/infinitepay";
 
 export const metadata: Metadata = {
   title: "Área do Cliente | MindSite",
@@ -41,101 +41,202 @@ export default async function ClientDashboardPage({
         ? params.transaction_id
         : undefined;
 
-    const slug = typeof params.slug === "string" ? params.slug : undefined;
+    const slug =
+      typeof params.slug === "string"
+        ? params.slug
+        : typeof params.invoice_slug === "string"
+        ? params.invoice_slug
+        : undefined;
+
     const receiptUrl =
       typeof params.receipt_url === "string" ? params.receipt_url : undefined;
-    const captureMethod =
+    const captureMethodParam =
       typeof params.capture_method === "string"
         ? params.capture_method.toLowerCase()
         : "pix";
 
-    if (isPaymentSuccess) {
-      console.info("[Sync Settle] Retorno de pagamento detectado:", {
+    if (isPaymentSuccess && (orderNsu || transactionNsu || slug)) {
+      console.info("[Sync Settle] Retorno de pagamento detectado. Verificando na InfinitePay:", {
         orderNsu,
         slug,
         transactionNsu,
         userId: user?.id,
       });
 
-      const orConditions: Array<Record<string, unknown>> = [];
+      // Exige confirmação real da API da InfinitePay antes de qualquer baixa no banco
+      const verification = await verifyInfinitePayPayment({
+        orderNsu,
+        transactionNsu,
+        slug,
+      });
 
-      if (orderNsu) {
-        orConditions.push({ invoiceNumber: orderNsu });
-        orConditions.push({ gatewayPaymentId: orderNsu });
-        orConditions.push({ id: orderNsu });
-      }
+      if (verification.verified && verification.paid) {
+        const finalCaptureMethod = (
+          verification.captureMethod ||
+          captureMethodParam ||
+          "pix"
+        ).toLowerCase();
+        const paymentMethodEnum = finalCaptureMethod === "pix" ? "PIX" : "CREDIT_CARD";
+        const finalReceiptUrl = verification.receiptUrl || receiptUrl;
 
-      if (slug) {
-        orConditions.push({ gatewayInvoiceUrl: { contains: slug } });
-        orConditions.push({ gatewayPaymentId: slug });
-      }
+        const orConditions: Array<Record<string, unknown>> = [];
 
-      if (transactionNsu) {
-        orConditions.push({ gatewayPaymentId: transactionNsu });
-      }
-
-      // 1. Tenta localizar pelos identificadores específicos retornados
-      let invoice =
-        orConditions.length > 0
-          ? await prisma.invoice.findFirst({
-              where: { OR: orConditions },
-              include: { items: { include: { installment: true } } },
-            })
-          : null;
-
-      // 2. Fallback de Segurança por Sessão: Se os identificadores da URL divergirem,
-      // busca a fatura em aberto (PENDING ou OVERDUE) mais recente do próprio usuário logado
-      if (!invoice && user?.id) {
-        console.warn(
-          "[Sync Settle] Identificador direto não coincidiu. Ativando fallback de fatura em aberto do usuário autenticado."
-        );
-        invoice = await prisma.invoice.findFirst({
-          where: {
-            userId: user.id,
-            status: { in: ["PENDING", "OVERDUE"] },
-          },
-          orderBy: { createdAt: "desc" },
-          include: { items: { include: { installment: true } } },
-        });
-      }
-
-      // 3. Executa a liquidação atômica no PostgreSQL via Prisma
-      if (invoice && invoice.status !== "PAID") {
-        await prisma.$transaction([
-          prisma.invoice.update({
-            where: { id: invoice.id },
-            data: {
-              status: "PAID",
-              paidAt: new Date(),
-              receiptUrl: receiptUrl || invoice.receiptUrl,
-              paymentMethod: captureMethod === "pix" ? "PIX" : "CREDIT_CARD",
-              gatewayPaymentId:
-                transactionNsu || orderNsu || slug || invoice.gatewayPaymentId,
-            },
-          }),
-          prisma.contractInstallment.updateMany({
-            where: {
-              invoiceItemId: { in: invoice.items.map((it) => it.id) },
-            },
-            data: { status: "PAID" },
-          }),
-        ]);
-
-        for (const item of invoice.items) {
-          if (item.installment?.contractId) {
-            await prisma.contract.update({
-              where: { id: item.installment.contractId },
-              data: { paidAmount: { increment: item.amount } },
-            });
-          }
+        if (orderNsu) {
+          orConditions.push({ invoiceNumber: orderNsu });
+          orConditions.push({ gatewayPaymentId: orderNsu });
+          orConditions.push({ id: orderNsu });
         }
 
-        console.info(
-          `[Sync Settle Success] Fatura #${invoice.invoiceNumber} liquidada com sucesso!`
-        );
+        if (slug) {
+          orConditions.push({ gatewayInvoiceUrl: { contains: slug } });
+          orConditions.push({ gatewayPaymentId: slug });
+        }
 
-        // Invalida o cache do App Router para renderizar os dados atualizados imediatamente
-        revalidatePath("/portal/dashboard");
+        if (transactionNsu) {
+          orConditions.push({ gatewayPaymentId: transactionNsu });
+        }
+
+        // 1. Tenta localizar a Invoice diretamente pelos identificadores retornados
+        let invoice =
+          orConditions.length > 0
+            ? await prisma.invoice.findFirst({
+                where: { OR: orConditions },
+                include: { items: { include: { installment: true } } },
+              })
+            : null;
+
+        // 2. Fallback caso o orderNsu seja um UUID externo sem Invoice correspondente:
+        // busca a Invoice em aberto mais próxima do vencimento do usuário autenticado
+        if (!invoice && user?.id) {
+          console.warn(
+            "[Sync Settle] Pagamento confirmado na InfinitePay para orderNsu externo. Localizando fatura/parcela aberta do usuário autenticado."
+          );
+          invoice = await prisma.invoice.findFirst({
+            where: {
+              userId: user.id,
+              status: { in: ["PENDING", "OVERDUE"] },
+            },
+            orderBy: { dueDate: "asc" },
+            include: { items: { include: { installment: true } } },
+          });
+        }
+
+        if (invoice && invoice.status !== "PAID") {
+          await prisma.$transaction(async (tx) => {
+            await tx.invoice.update({
+              where: { id: invoice.id },
+              data: {
+                status: "PAID",
+                paidAt: new Date(),
+                receiptUrl: finalReceiptUrl || invoice.receiptUrl,
+                paymentMethod: paymentMethodEnum,
+                gatewayPaymentId:
+                  transactionNsu || orderNsu || slug || invoice.gatewayPaymentId,
+              },
+            });
+
+            await tx.contractInstallment.updateMany({
+              where: {
+                invoiceItemId: { in: invoice.items.map((it) => it.id) },
+              },
+              data: { status: "PAID" },
+            });
+
+            for (const item of invoice.items) {
+              if (item.installment?.contractId) {
+                await tx.contract.update({
+                  where: { id: item.installment.contractId },
+                  data: { paidAmount: { increment: item.amount } },
+                });
+              }
+            }
+          });
+
+          console.info(
+            `[Sync Settle Success] Fatura #${invoice.invoiceNumber} confirmada e liquidada com sucesso!`
+          );
+        } else if (!invoice && user?.id) {
+          // 3. Caso não haja Invoice aberta mas exista uma parcela SCHEDULED/BILLED mais próxima do vencimento,
+          // cria e liquida a Invoice e atualiza ContractInstallment + Contract.paidAmount atomicamente
+          const nextInstallment = await prisma.contractInstallment.findFirst({
+            where: {
+              status: { in: ["SCHEDULED", "BILLED"] },
+              contract: {
+                userId: user.id,
+                status: "ACTIVE",
+              },
+            },
+            orderBy: { scheduledDate: "asc" },
+            include: {
+              contract: {
+                include: { project: true },
+              },
+            },
+          });
+
+          if (nextInstallment) {
+            const generatedInvoiceNumber =
+              orderNsu && !orderNsu.includes("-")
+                ? `INV-${orderNsu.slice(-6).toUpperCase()}`
+                : `INV-${Date.now().toString().slice(-6)}`;
+
+            await prisma.$transaction(async (tx) => {
+              const createdInvoice = await tx.invoice.create({
+                data: {
+                  invoiceNumber: generatedInvoiceNumber,
+                  dueDate: nextInstallment.scheduledDate,
+                  totalAmount: nextInstallment.amount,
+                  status: "PAID",
+                  paidAt: new Date(),
+                  paymentMethod: paymentMethodEnum,
+                  gatewayPaymentId: transactionNsu || orderNsu || slug || generatedInvoiceNumber,
+                  receiptUrl: finalReceiptUrl || null,
+                  userId: user.id,
+                  items: {
+                    create: [
+                      {
+                        description: `${
+                          nextInstallment.description ||
+                          `Parcela ${nextInstallment.installmentNumber}`
+                        } (${nextInstallment.contract.project.name})`,
+                        amount: nextInstallment.amount,
+                      },
+                    ],
+                  },
+                },
+                select: {
+                  id: true,
+                  invoiceNumber: true,
+                  items: { select: { id: true } },
+                },
+              });
+
+              await tx.contractInstallment.update({
+                where: { id: nextInstallment.id },
+                data: {
+                  status: "PAID",
+                  invoiceItemId: createdInvoice.items[0]?.id,
+                },
+              });
+
+              await tx.contract.update({
+                where: { id: nextInstallment.contractId },
+                data: {
+                  paidAmount: { increment: nextInstallment.amount },
+                },
+              });
+            });
+
+            console.info(
+              `[Sync Settle Success] Parcela #${nextInstallment.installmentNumber} reconciliada e liquidada via pagamento confirmado!`
+            );
+          }
+        }
+      } else {
+        console.warn(
+          "[Sync Settle] Retorno ignorado: pagamento não confirmado pela API da InfinitePay.",
+          { orderNsu, transactionNsu, slug }
+        );
       }
     }
   } catch (reconcileError: unknown) {

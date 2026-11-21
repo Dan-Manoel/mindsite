@@ -27,7 +27,7 @@ export function getAdminInvoiceOverdueSubject(params: {
 export function renderAdminInvoiceOverdueEmailHtml(params: AdminInvoiceOverdueProps): string {
   const finalAmount = params.totalAmount ?? params.amount ?? 0;
   const formattedAmount = `R$ ${Number(finalAmount).toFixed(2).replace(".", ",")}`;
-  const adminUrl = params.adminInvoiceUrl || "https://mindsite.com.br/admin";
+  const adminUrl = params.adminInvoiceUrl || "https://www.mindsite.com.br/admin/dashboard";
 
   // Formatação do telefone e link WhatsApp do cliente
   const rawPhone = params.clientPhone || "";

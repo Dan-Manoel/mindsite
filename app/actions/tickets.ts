@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { reopenTicketSchema, resolveTicketSchema } from "./tickets.schema";
 import { sendTicketNotificationEmail } from "@/lib/mail/ticketNotificationTemplate";
+import { getAppBaseUrl } from "@/lib/utils";
 
 const PRIVATE_BUCKET = "ticket-attachments";
 
@@ -146,7 +147,7 @@ export async function addTicketReplyAction(formData: FormData) {
         ticketNumber: ticket.ticketNumber,
         ticketTitle: ticket.title,
         messageSnippet: message || (attachmentPaths.length > 0 ? "A equipe anexou novos arquivos à sua demanda." : "Nova resposta postada pela equipe técnica."),
-        actionUrl: "https://mindsite.com.br/portal/chamados",
+        actionUrl: `${getAppBaseUrl()}/portal/dashboard`,
         type: "NOVA_MENSAGEM",
       }).catch((mailErr) => {
         console.error("Falha ao despachar notificação de nova mensagem:", mailErr);
@@ -291,7 +292,7 @@ export async function setTicketAwaitingClientAction(input: FormData | { ticketId
         ticketNumber: ticket.ticketNumber,
         ticketTitle: ticket.title,
         messageSnippet: message,
-        actionUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://mindsite.com.br"}/portal/dashboard`,
+        actionUrl: `${getAppBaseUrl()}/portal/dashboard`,
         type: "AGUARDANDO_CLIENTE",
         subject: `[Chamado #${ticket.ticketNumber}] Resolução Disponível para Validação`,
         attachments: emailAttachments.length > 0 ? emailAttachments : undefined,
@@ -527,26 +528,55 @@ export async function getAttachmentSignedUrlAction(attachmentIdOrPath: string) {
       return { success: false, error: "Usuário não autenticado." };
     }
 
-    let filePath = attachmentIdOrPath;
+    const isAdmin =
+      user.app_metadata?.role === "ADMIN" ||
+      user.user_metadata?.role === "ADMIN" ||
+      user.email === "contato@mindsite.com.br";
 
-    // Se for UUID, busca o registro do anexo no banco para checar autorização
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attachmentIdOrPath);
-    if (isUuid) {
-      const attachment = await prisma.ticketAttachment.findUnique({
-        where: { id: attachmentIdOrPath },
-        include: { ticket: true },
-      });
-      if (attachment) {
-        const isAdmin =
-          user.app_metadata?.role === "ADMIN" ||
-          user.user_metadata?.role === "ADMIN" ||
-          user.email === "contato@mindsite.com.br";
-        if (!isAdmin && attachment.ticket.userId !== user.id) {
-          return { success: false, error: "Acesso não autorizado a este anexo." };
-        }
-        filePath = attachment.fileUrl;
+    // Normaliza o path de entrada para busca no banco
+    let normalizedLookup = attachmentIdOrPath;
+    if (normalizedLookup.includes("ticket-attachments/")) {
+      normalizedLookup = normalizedLookup.split("ticket-attachments/")[1];
+    } else if (normalizedLookup.startsWith("http://") || normalizedLookup.startsWith("https://")) {
+      const urlObj = new URL(normalizedLookup);
+      const segments = urlObj.pathname.split("/").filter(Boolean);
+      const bucketIdx = segments.indexOf("ticket-attachments");
+      if (bucketIdx !== -1 && bucketIdx < segments.length - 1) {
+        normalizedLookup = segments.slice(bucketIdx + 1).join("/");
+      } else {
+        normalizedLookup = segments.slice(-2).join("/");
       }
     }
+    if (normalizedLookup.includes("?")) {
+      normalizedLookup = normalizedLookup.split("?")[0];
+    }
+
+    const attachment = await prisma.ticketAttachment.findFirst({
+      where: {
+        OR: [
+          { id: attachmentIdOrPath },
+          { fileUrl: attachmentIdOrPath },
+          { fileUrl: normalizedLookup },
+        ],
+      },
+      include: { ticket: true },
+    });
+
+    if (!attachment) {
+      return {
+        success: false,
+        error: "Anexo não localizado no banco de dados.",
+      };
+    }
+
+    if (!isAdmin && attachment.ticket.userId !== user.id) {
+      return {
+        success: false,
+        error: "Acesso não autorizado a este anexo.",
+      };
+    }
+
+    let filePath = attachment.fileUrl;
 
     // Normalização de path
     if (filePath.includes("ticket-attachments/")) {

@@ -5,12 +5,10 @@ import { supabaseAdmin, createAdminClient } from "@/lib/supabase/admin";
 import { prisma } from "@/lib/prisma";
 import { ContractType, ContractStatus, InvoiceStatus, UserRole } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/resend";
 import { renderWelcomeEmailHtml } from "@/lib/mail/welcomeTemplate";
 import { renderNewProjectNotificationEmailHtml } from "@/lib/mail/newProjectTemplate";
-import { parseLocalDate, isDateStrictlyOverdue } from "@/lib/utils";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { parseLocalDate, isDateStrictlyOverdue, getAppBaseUrl } from "@/lib/utils";
 
 import type { ProjectInputDTO, ClientDTO } from "./adminClients.types";
 
@@ -179,7 +177,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
     try {
       const primaryProject = data.projects[0];
       const planName = primaryProject?.sustainabilityPlan || "Essential";
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://mindsite.com.br";
+      const appUrl = getAppBaseUrl();
 
       const benefits = [
         "Acesso à Área do Cliente para abertura e triagem de chamados",
@@ -199,18 +197,14 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
 
       console.log(`[Resend Dispatch] Enviando boas-vindas para: ${data.primaryEmail}...`);
 
-      const emailResult = await resend.emails.send({
+      const emailData = await sendTransactionalEmail({
         from: "MindSite <contato@mindsite.com.br>",
         to: data.primaryEmail,
         subject: "Bem-vindo(a) à MindSite // Acesso ao seu painel do cliente",
         html: htmlContent,
       });
 
-      if (emailResult.error) {
-        console.error("❌ [Resend Error]:", JSON.stringify(emailResult.error, null, 2));
-      } else {
-        console.log("✅ [Resend Success] E-mail despachado! ID:", emailResult.data?.id);
-      }
+      console.log("✅ [Resend Success] E-mail despachado! ID:", emailData?.id);
     } catch (mailError: unknown) {
       const message = mailError instanceof Error ? mailError.message : "Erro desconhecido";
       console.error("❌ [Resend Exception]:", message);
@@ -583,10 +577,10 @@ export async function addProjectToClientAction(clientId: string, proj: ProjectIn
           sustainabilityPlan: proj.sustainabilityPlan,
           sustainabilityAmount: sustAmount,
           sustainabilityStartDate: proj.sustainabilityStartDate,
-          portalUrl: "https://mindsite.com.br/portal",
+          portalUrl: `${getAppBaseUrl()}/portal/dashboard`,
         });
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: "MindSite <no-reply@mindsite.com.br>",
           to: recipients,
           subject: `Novo Projeto Registrado na sua Conta: ${proj.name} — MindSite`,

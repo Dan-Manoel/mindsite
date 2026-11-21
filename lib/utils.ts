@@ -3,6 +3,32 @@
  */
 
 /**
+ * Retorna a URL base canônica da aplicação em produção/desenvolvimento,
+ * removendo barras finais e normalizando 'mindsite.com.br' sem subdomínio
+ * para 'https://www.mindsite.com.br' (evitando redirect 308 que descarta payloads POST).
+ */
+export function getAppBaseUrl(): string {
+  const raw = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://www.mindsite.com.br"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
+  try {
+    const parsed = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    if (parsed.hostname.toLowerCase() === "mindsite.com.br") {
+      parsed.protocol = "https:";
+      parsed.hostname = "www.mindsite.com.br";
+    }
+    return parsed.toString().replace(/\/+$/, "");
+  } catch {
+    return "https://www.mindsite.com.br";
+  }
+}
+
+/**
  * Converte uma string de data no formato "YYYY-MM-DD" (ou ISO) para um objeto Date
  * fixado rigorosamente ao meio-dia UTC (12:00:00).
  * 

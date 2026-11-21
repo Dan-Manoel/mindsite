@@ -182,21 +182,21 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://mindsite.com.br/portal" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                    <a href="https://www.mindsite.com.br/portal/dashboard" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
                       → Acessar Área do Cliente / Portal
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://mindsite.com.br" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                    <a href="https://www.mindsite.com.br" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
                       → Conhecer nossos Serviços / Visitar Site Oficial
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0 0 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
-                    Dúvidas ou Suporte? <a href="https://mindsite.com.br/portal" target="_blank" style="color: #002bba; font-weight: 600; text-decoration: underline;">Abra um chamado no portal</a> ou responda diretamente a este e-mail (<a href="mailto:contato@mindsite.com.br" style="color: #002bba; text-decoration: underline;">contato@mindsite.com.br</a>).
+                    Dúvidas ou Suporte? <a href="https://www.mindsite.com.br/portal/dashboard" target="_blank" style="color: #002bba; font-weight: 600; text-decoration: underline;">Abra um chamado no portal</a> ou responda diretamente a este e-mail (<a href="mailto:contato@mindsite.com.br" style="color: #002bba; text-decoration: underline;">contato@mindsite.com.br</a>).
                   </td>
                 </tr>
               </table>

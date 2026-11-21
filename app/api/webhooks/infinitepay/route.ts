@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/resend";
+import { verifyInfinitePayPayment } from "@/lib/payment/infinitepay";
 import { revalidatePath } from "next/cache";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 interface WebhookPayload {
   event?: string;
   event_type?: string;
   type?: string;
   status?: string;
+  paid?: boolean;
   order_nsu?: string;
   transaction_nsu?: string;
   transaction_id?: string;
@@ -42,9 +42,29 @@ interface WebhookPayload {
     capture_method?: string;
     payment_method?: string;
     status?: string;
+    paid?: boolean;
     id?: string;
     [key: string]: unknown;
   };
+}
+
+/**
+ * Normaliza valor bruto recebido do gateway (em centavos ou reais) comparando com o totalAmount da fatura.
+ */
+function resolvePaidAmountInBrl(rawAmount: number, invoiceTotalAmount: number): number {
+  if (!rawAmount || rawAmount <= 0) {
+    return invoiceTotalAmount;
+  }
+
+  // Se rawAmount / 100 coincide (com margem de centavos/juros) ou é >= 10x o valor em reais da fatura, está em centavos
+  if (
+    Math.abs(rawAmount / 100 - invoiceTotalAmount) < 0.05 ||
+    (invoiceTotalAmount > 0 && rawAmount >= invoiceTotalAmount * 10)
+  ) {
+    return rawAmount / 100;
+  }
+
+  return rawAmount;
 }
 
 export async function POST(req: NextRequest) {
@@ -63,11 +83,52 @@ export async function POST(req: NextRequest) {
     // Telemetria bruta estruturada para auditoria nos Runtime Logs da Vercel
     console.info("[InfinitePay Webhook RAW Body]:", JSON.stringify(body));
 
-    // 1. Filtragem de eventos preliminares ou não faturáveis
+    // 1. Filtragem de eventos preliminares, falhas, estornos ou cancelamentos
     const eventName = (body.event || body.event_type || body.type || "").toLowerCase();
-    const ignoredEvents = ["payment.created", "charge.pending", "order.created", "invoice.created"];
-    if (ignoredEvents.includes(eventName)) {
-      console.info(`[InfinitePay Webhook] [${timestamp}] Evento preliminar ignorado: ${eventName}`);
+    const rawStatus = (body.status || body.data?.status || "").toLowerCase();
+
+    const ignoredEvents = [
+      "payment.created",
+      "charge.pending",
+      "order.created",
+      "invoice.created",
+      "payment.failed",
+      "payment.refused",
+      "payment.refunded",
+      "payment.canceled",
+      "payment.cancelled",
+      "charge.failed",
+      "charge.refunded",
+      "order.canceled",
+      "order.cancelled",
+    ];
+    const rejectedStatuses = [
+      "pending",
+      "waiting_payment",
+      "failed",
+      "refused",
+      "denied",
+      "rejected",
+      "canceled",
+      "cancelled",
+      "refunded",
+      "chargeback",
+      "expired",
+    ];
+
+    if (
+      ignoredEvents.includes(eventName) ||
+      rejectedStatuses.includes(rawStatus) ||
+      body.paid === false ||
+      body.data?.paid === false ||
+      eventName.includes("fail") ||
+      eventName.includes("refund") ||
+      eventName.includes("cancel") ||
+      eventName.includes("chargeback")
+    ) {
+      console.info(
+        `[InfinitePay Webhook] [${timestamp}] Evento não-liquidável ignorado: event=${eventName || "N/A"} status=${rawStatus || "N/A"}`
+      );
       return NextResponse.json({ received: true, ignored: true }, { status: 200 });
     }
 
@@ -96,30 +157,30 @@ export async function POST(req: NextRequest) {
       body.id ||
       body.data?.id;
 
-    const receiptUrl =
-      body.receipt_url ||
-      body.data?.receipt_url ||
-      null;
+    const payloadReceiptUrl = body.receipt_url || body.data?.receipt_url || null;
 
-    const rawAmount =
+    const payloadRawAmount =
       body.paid_amount ??
       body.amount ??
       body.data?.paid_amount ??
       body.data?.amount ??
       0;
 
-    const captureMethod = (
+    const payloadCaptureMethod = (
       body.capture_method ||
       body.payment_method ||
       body.data?.capture_method ||
       body.data?.payment_method ||
-      "pix"
+      ""
     ).toLowerCase();
 
     // Validação de identificador mínimo para busca relacional
     if (!orderNsu && !slug && !transactionId) {
       console.warn(`[InfinitePay Webhook] [${timestamp}] Rejeitado: Nenhum identificador presente no payload.`);
-      return NextResponse.json({ error: "Missing identifying parameters (order_nsu, slug, transaction_nsu)" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing identifying parameters (order_nsu, slug, transaction_nsu)" },
+        { status: 400 }
+      );
     }
 
     // 3. Montagem da query relacional flexível no PostgreSQL
@@ -132,6 +193,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (slug) {
+      orConditions.push({ gatewayPaymentId: slug });
       orConditions.push({ gatewayInvoiceUrl: { contains: slug } });
     }
 
@@ -162,62 +224,124 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true, alreadyPaid: true }, { status: 200 });
     }
 
-    const isPixPayment = captureMethod === "pix";
+    // 5. Verificação oficial na API da InfinitePay + validação explícita de status de aprovação
+    const paymentCheck = await verifyInfinitePayPayment({
+      orderNsu: orderNsu || invoice.invoiceNumber,
+      transactionNsu: transactionId,
+      slug,
+    });
 
-    // 5. Transação Atômica de Liquidação Financeira
-    await prisma.$transaction([
+    if (paymentCheck.verified && !paymentCheck.paid) {
+      console.warn(
+        `[InfinitePay Webhook] [${timestamp}] Pagamento NÃO confirmado pela API oficial para fatura #${invoice.invoiceNumber}.`
+      );
+      return NextResponse.json(
+        { error: "Payment not confirmed by InfinitePay payment_check" },
+        { status: 400 }
+      );
+    }
+
+    const hasExplicitApprovalInBody =
+      body.paid === true ||
+      body.data?.paid === true ||
+      rawStatus === "paid" ||
+      rawStatus === "approved" ||
+      rawStatus === "captured" ||
+      eventName.includes("paid") ||
+      eventName.includes("approved") ||
+      (Boolean(transactionId) && Number(payloadRawAmount) > 0 && !rawStatus);
+
+    if (!paymentCheck.paid && !hasExplicitApprovalInBody) {
+      console.warn(
+        `[InfinitePay Webhook] [${timestamp}] Payload sem confirmação de aprovação para fatura #${invoice.invoiceNumber}.`
+      );
+      return NextResponse.json(
+        { error: "Unverified payment approval status" },
+        { status: 400 }
+      );
+    }
+
+    const finalCaptureMethod = (
+      paymentCheck.captureMethod ||
+      payloadCaptureMethod ||
+      "pix"
+    ).toLowerCase();
+    const isPixPayment = finalCaptureMethod === "pix";
+    const finalReceiptUrl = paymentCheck.receiptUrl || payloadReceiptUrl || invoice.receiptUrl;
+    const effectiveRawAmount = paymentCheck.paidAmount ?? paymentCheck.amount ?? payloadRawAmount;
+    const invoiceTotalNum = Number(invoice.totalAmount);
+    const paidAmountInBrl = resolvePaidAmountInBrl(effectiveRawAmount, invoiceTotalNum);
+
+    // 6. Transação Atômica de Liquidação Financeira + Auditoria Permanente
+    await prisma.$transaction(async (tx) => {
       // A) Atualiza o status da Invoice para PAID
-      prisma.invoice.update({
+      await tx.invoice.update({
         where: { id: invoice.id },
         data: {
           status: "PAID",
           paidAt: new Date(),
-          receiptUrl: receiptUrl || invoice.receiptUrl,
+          receiptUrl: finalReceiptUrl,
           paymentMethod: isPixPayment ? "PIX" : "CREDIT_CARD",
           gatewayPaymentId: transactionId || slug || invoice.gatewayPaymentId,
         },
-      }),
-      // B) Atualiza todas as parcelas de implantação vinculadas aos itens da fatura para PAID
-      prisma.contractInstallment.updateMany({
+      });
+
+      // B) Atualiza todas as parcelas vinculadas aos itens da fatura para PAID
+      await tx.contractInstallment.updateMany({
         where: {
           invoiceItemId: { in: invoice.items.map((it) => it.id) },
         },
         data: { status: "PAID" },
-      }),
-    ]);
+      });
 
-    // C) Incrementa o saldo quitado (paidAmount) nos contratos impactados
-    for (const item of invoice.items) {
-      if (item.installment?.contractId) {
-        await prisma.contract.update({
-          where: { id: item.installment.contractId },
-          data: { paidAmount: { increment: item.amount } },
-        });
+      // C) Incrementa o saldo quitado (paidAmount) nos contratos impactados dentro da mesma transação
+      for (const item of invoice.items) {
+        if (item.installment?.contractId) {
+          await tx.contract.update({
+            where: { id: item.installment.contractId },
+            data: { paidAmount: { increment: item.amount } },
+          });
+        }
       }
-    }
+
+      // D) Registra evento WEBHOOK_PAYMENT_CONFIRMED na tabela AuditLog (audit_logs)
+      await tx.auditLog.create({
+        data: {
+          userId: invoice.userId,
+          action: "WEBHOOK_PAYMENT_CONFIRMED",
+          details: {
+            invoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            orderNsu: orderNsu || null,
+            transactionId: transactionId || null,
+            slug: slug || null,
+            captureMethod: finalCaptureMethod,
+            rawAmount: effectiveRawAmount,
+            paidAmountBrl: paidAmountInBrl,
+            verifiedByApi: paymentCheck.verified,
+            timestamp,
+          },
+        },
+      });
+    });
 
     console.info(`[InfinitePay Webhook] [${timestamp}] Baixa atômica homologada para a fatura #${invoice.invoiceNumber}.`);
 
-    // 6. Purga de cache do Next.js App Router para atualização instantânea da UI
+    // 7. Purga de cache do Next.js App Router para atualização instantânea da UI
     try {
-      revalidatePath("/admin");
       revalidatePath("/admin/dashboard");
-      revalidatePath("/portal");
       revalidatePath("/portal/dashboard");
       revalidatePath("/admin/clients");
     } catch (revalErr) {
       console.warn(`[InfinitePay Webhook] [${timestamp}] Aviso na revalidação de caminhos:`, revalErr);
     }
 
-    // 7. Disparo do Recibo Fiscal / Transacional via Resend
+    // 8. Disparo do Recibo Fiscal / Transacional via Resend (com verificação estrita de erro)
     if (invoice.user?.email) {
       try {
-        const valorExibicao =
-          rawAmount > 0
-            ? (rawAmount > 1000 ? rawAmount / 100 : rawAmount).toFixed(2).replace(".", ",")
-            : Number(invoice.totalAmount).toFixed(2).replace(".", ",");
+        const valorExibicao = paidAmountInBrl.toFixed(2).replace(".", ",");
 
-        await resend.emails.send({
+        await sendTransactionalEmail({
           from: "MindSite Financeiro <financeiro@mindsite.com.br>",
           to: invoice.user.email,
           bcc: ["contato@mindsite.com.br", "financeiro@mindsite.com.br"],
@@ -238,8 +362,8 @@ export async function POST(req: NextRequest) {
                 <p style="margin: 0; font-size: 13px; color: #0f0f0f;"><strong>Data e Hora:</strong> ${new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} às ${new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
               </div>
               ${
-                receiptUrl
-                  ? `<p style="margin: 24px 0;"><a href="${receiptUrl}" target="_blank" style="background:#002bba; color:#ffffff; padding:12px 20px; text-decoration:none; border-radius:4px; font-weight:700; font-size:13px; display:inline-block;">Acessar Comprovante Oficial ↗</a></p>`
+                finalReceiptUrl
+                  ? `<p style="margin: 24px 0;"><a href="${finalReceiptUrl}" target="_blank" style="background:#002bba; color:#ffffff; padding:12px 20px; text-decoration:none; border-radius:4px; font-weight:700; font-size:13px; display:inline-block;">Acessar Comprovante Oficial ↗</a></p>`
                   : ""
               }
               <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 24px 0;" />
