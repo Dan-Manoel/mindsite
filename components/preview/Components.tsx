@@ -161,9 +161,9 @@ export default function Components() {
                     className="mxd-split-lines"
                     animation="splitLines"
                   >
-                    Engenharia
+                    Tudo Conectado
                     <br />
-                    Modular
+                    ao Seu Negócio
                   </CommonAnimatedText>
                 </CommonScrollAnimated>
               </div>
@@ -174,42 +174,42 @@ export default function Components() {
                     as="span"
                     animation="inUp"
                   >
-                    Arquitetura Escalável
+                    Pagamentos Pix & Cartão
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Performance Extrema
+                    Automação WhatsApp
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Código Modular
+                    Painel do Cliente
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Componentes Isolados
+                    Google Ads & SEO
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Animações Nativas
+                    Lojas Virtuais
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Integração Contínua
+                    Sistemas Web & SaaS
                   </CommonScrollAnimated>
                 </div>
                 <div className="tags-column">
@@ -218,42 +218,42 @@ export default function Components() {
                     as="span"
                     animation="inUp"
                   >
-                    Otimização de Render
+                    Integrações com ERPs
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Acessibilidade
+                    IA & Automações
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Padrões W3C
+                    Assinatura Digital
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Clean Code
+                    E-mails Corporativos
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    Lógica de UI
+                    Hospedagem Premium
                   </CommonScrollAnimated>
                   <CommonScrollAnimated
                     className="tag tag-s tag-medium mxd-scramble anim-uni-in-up"
                     as="span"
                     animation="inUp"
                   >
-                    APIs Resilientes
+                    Suporte Dedicado
                   </CommonScrollAnimated>
                 </div>
               </div>

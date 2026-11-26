@@ -159,7 +159,7 @@ function TemplateCard({ template, isDragging = false }: { template: TemplateItem
         href={template.href}
         target="_blank"
         className="active-cursor-permanent"
-        data-cursor-text="Analisar Projeto"
+        data-cursor-text="Testar ao Vivo ↗"
         style={{
           position: 'relative',
           width: '100%',
@@ -204,15 +204,38 @@ function TemplateCard({ template, isDragging = false }: { template: TemplateItem
         )}
       </Link>
 
-      <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div style={{ flex: 1, paddingRight: '1rem' }}>
+      <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
+        <div style={{ flex: 1, paddingRight: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.8rem' }}>
           <Link
             href={template.href}
             target="_blank"
-            style={{ fontSize: '1.25rem', fontWeight: 'bold', textDecoration: 'none', color: 'inherit' }}
+            style={{ fontSize: '1.8rem', fontWeight: 'bold', textDecoration: 'none', color: 'inherit', lineHeight: 1.2 }}
             draggable={false}
           >
             {template.name}
+          </Link>
+          <Link
+            href={template.href}
+            target="_blank"
+            draggable={false}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.6rem',
+              padding: '0.5rem 1.2rem',
+              fontFamily: 'var(--_font-accent)',
+              fontSize: '1.15rem',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              color: '#ffffff',
+              backgroundColor: 'var(--accent)',
+              border: '1px solid var(--accent)',
+              borderRadius: '0.2rem',
+              textDecoration: 'none',
+            }}
+          >
+            <span>Testar ao vivo ↗</span>
           </Link>
         </div>
 
@@ -381,6 +404,54 @@ export default function DemoGrid() {
         }
       `}} />
       <BlurSection id="demo" className="mxd-section" style={{ width: '100%' }}>
+        {/* Introdução Comercial da Vitrine */}
+        <div className="mxd-container grid-l-container" style={{ paddingTop: '4rem', paddingBottom: '1rem' }}>
+          <div className="mxd-block">
+            <div style={{ maxWidth: '880px' }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  fontFamily: 'var(--_font-accent)',
+                  fontSize: '1.2rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.12rem',
+                  color: 'var(--accent)',
+                  marginBottom: '1.2rem',
+                }}
+              >
+                [ VITRINE INTERATIVA DE MODELOS ]
+              </span>
+              <h2
+                style={{
+                  fontFamily: 'var(--_font-default)',
+                  fontSize: 'clamp(2.8rem, 4vw, 4.6rem)',
+                  fontWeight: 700,
+                  color: 'var(--t-bright)',
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1.15,
+                  margin: '0 0 1.6rem 0',
+                }}
+              >
+                Teste nossos modelos funcionando ao vivo.
+              </h2>
+              <p
+                style={{
+                  fontFamily: 'var(--_font-default)',
+                  fontSize: '1.6rem',
+                  color: 'var(--t-medium)',
+                  lineHeight: 1.6,
+                  margin: 0,
+                }}
+              >
+                Clique em qualquer projeto abaixo para navegar no site real. Você
+                pode usar uma dessas bases para acelerar sua entrega com menor
+                custo, ou usá-las como referência para um projeto exclusivo.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {PORTFOLIO_CATEGORIES.map((category, index) => {
           if (category.templates.length === 0) return null;
 

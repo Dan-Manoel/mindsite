@@ -34,7 +34,7 @@ export default function ContentPagesStack() {
                                     animation="inUp"
                                   >
                                     <TextScramble className="mxd-scramble">
-                                      01 / Motores de Blog
+                                      01 / Autoridade & Google
                                     </TextScramble>
                                   </CommonScrollAnimated>
                                   <div className="demo-card__title">
@@ -44,44 +44,44 @@ export default function ContentPagesStack() {
                                       href={`/blog-creative`}
                                       target="_blank"
                                     >
-                                      <p>Arquitetura de Blog</p>
+                                      <p>Estruturas de Blog & SEO</p>
                                     </Link>
                                   </div>
                                   <div className="demo-card__tags">
                                     <div className="tags-column">
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        SEO Técnico
+                                        Posicionamento Google
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        SSR Dinâmico
+                                        Artigos & Conteúdo
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Headless CMS
+                                        Carregamento Rápido
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Alta Performance
+                                        Busca Orgânica
                                       </TextScramble>
                                     </div>
                                     <div className="tags-column">
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Gestão Simples
+                                        Painel de Publicação
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Core Web Vitals
+                                        Leitura Fluida
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Escalabilidade
+                                        Compartilhamento
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Open Graph
+                                        Mais Visitas
                                       </TextScramble>
                                     </div>
                                   </div>
                                 </div>
                                 <p className="t-extra t-bold t-120 demo-card__descr">
-                                  Integramos um motor de blog robusto ao seu ecossistema.{" "}
+                                  Atraia clientes que já estão procurando pelo seu serviço no Google.{" "}
                                   <span>
-                                    Arquitetura orientada a SEO Técnico, SSR e máxima performance.
+                                    Estrutura de conteúdo otimizada para posicionar sua empresa nas primeiras buscas e gerar autoridade contínua.
                                   </span>
                                 </p>
                               </div>
@@ -139,7 +139,7 @@ export default function ContentPagesStack() {
                                     animation="inUp"
                                   >
                                     <TextScramble className="mxd-scramble">
-                                      02 / Vitrines Digitais
+                                      02 / Portfólio & Conversão
                                     </TextScramble>
                                   </CommonScrollAnimated>
                                   <div className="demo-card__title">
@@ -149,41 +149,41 @@ export default function ContentPagesStack() {
                                       href={`/works-default`}
                                       target="_blank"
                                     >
-                                      <p>Grids de Alta Precisão</p>
+                                      <p>Vitrines de Alto Impacto</p>
                                     </Link>
                                   </div>
                                   <div className="demo-card__tags">
                                     <div className="tags-column">
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Renderização Rápida
+                                        Apresentação Premium
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Image Optimization
+                                        Fotos & Vídeos
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Lazy Loading
+                                        Navegação Fluida
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Acessibilidade
+                                        Foco em Vendas
                                       </TextScramble>
                                     </div>
                                     <div className="tags-column">
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Arquitetura Fluida
+                                        Catálogo Interativo
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        Integração de Mídia
+                                        Design Responsivo
                                       </TextScramble>
                                       <TextScramble className="tag tag-s-mobile mxd-scramble">
-                                        CDN Global
+                                        Contato Rápido
                                       </TextScramble>
                                     </div>
                                   </div>
                                 </div>
                                 <p className="t-extra t-bold t-120 demo-card__descr">
-                                  Desenvolvemos portfólios com grids matemáticos de alta precisão{" "}
+                                  Apresente seus serviços, produtos ou projetos com acabamento visual de alto padrão{" "}
                                   <span>
-                                    para destacar os produtos da sua empresa de forma brilhante e otimizada.
+                                    para transmitir confiança imediata e facilitar o pedido de orçamento pelo visitante.
                                   </span>
                                 </p>
                               </div>

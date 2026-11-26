@@ -38,10 +38,14 @@ export default function ResponsivePromo() {
                               className="mxd-split-lines"
                               animation="splitLines"
                             >
-                              Arquiteturas pixel-perfect com engenharia de ponta.
+                              Seu cliente chega pelo celular. Seu site abre em
+                              menos de 1 segundo.{" "}
                               <span>
-                                Garantimos zero degradação de performance ou layout em
-                                qualquer breakpoint ou dispositivo.
+                                Mais de 80% dos acessos de anúncios vêm de
+                                smartphones. Construímos interfaces leves,
+                                responsivas e otimizadas para reter visitantes,
+                                melhorar sua nota no Google Ads e transformar
+                                cliques em conversas no WhatsApp.
                               </span>
                             </CommonAnimatedText>
                           </CommonScrollAnimated>
@@ -121,27 +125,27 @@ export default function ResponsivePromo() {
                 <div className="marquee__toright" ref={marqueeTrackRef}>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Performance/</p>
+                    <p className="marquee__text text-with-gliph">Velocidade/</p>
                   </div>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Escalabilidade/</p>
+                    <p className="marquee__text text-with-gliph">Conversão/</p>
                   </div>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Performance/</p>
+                    <p className="marquee__text text-with-gliph">Velocidade/</p>
                   </div>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Escalabilidade/</p>
+                    <p className="marquee__text text-with-gliph">Conversão/</p>
                   </div>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Performance/</p>
+                    <p className="marquee__text text-with-gliph">Velocidade/</p>
                   </div>
                   {/* single item */}
                   <div className="marquee__item item-regular text">
-                    <p className="marquee__text text-with-gliph">Escalabilidade/</p>
+                    <p className="marquee__text text-with-gliph">Conversão/</p>
                   </div>
                 </div>
               </div>

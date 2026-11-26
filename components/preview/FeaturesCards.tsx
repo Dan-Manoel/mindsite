@@ -7,7 +7,7 @@ import TextScramble from "@/components/animations/TextScramble";
 export default function FeaturesCards() {
   return (
     <>
-      <BlurSection className="mxd-section padding-top-title">
+      <BlurSection id="planos" className="mxd-section padding-top-title">
         <div className="mxd-container grid-s-container">
           {/* Block - Section Title v03 Start */}
           <div className="mxd-block">
@@ -18,15 +18,15 @@ export default function FeaturesCards() {
                     <div className="mxd-section-title__title pre-caption">
                       <Link
                         className="active-cursor-accent"
-                        data-cursor-text="Ver mais"
-                        href={`/index-branding-studio`}
+                        data-cursor-text="Ver Planos"
+                        href={`/pricing`}
                       >
                         <CommonAnimatedText
                           as="h2"
                           className="mxd-split-lines"
                           animation="splitLines"
                         >
-                          Padrão de Qualidade Técnica MindSite
+                          Do primeiro contato ao suporte contínuo
                         </CommonAnimatedText>
                       </Link>
                     </div>
@@ -39,11 +39,10 @@ export default function FeaturesCards() {
                           className="t-bold t-large mxd-split-lines"
                           animation="splitLines"
                         >
-                          Nossos projetos incluem nativamente transições fluidas com GSAP,
-                          alternância de tema e código limpo.{" "}
+                          Você não fica abandonado depois que o site vai ao ar.{" "}
                           <span>
-                            Arquitetura de software desenhada para escalabilidade,
-                            performance e estabilidade a longo prazo.
+                            Entregamos seu projeto pronto e cuidamos da
+                            infraestrutura, e-mails e atualizações mensais.
                           </span>
                         </CommonAnimatedText>
                       </div>
@@ -69,24 +68,28 @@ export default function FeaturesCards() {
                       <div className="mxd-niche-cards__inner">
                         <div className="mxd-niche-cards__title">
                           <div className="mxd-niche-cards__name">
-                            <p>Modo Dia / Noite</p>
+                            <p>1. Diagnóstico & Modelo Ideal</p>
                           </div>
                           <div className="mxd-niche-cards__tags">
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                              Escolha de Tema
+                              Briefing Rápido
                             </TextScramble>
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                              Interativo
+                              Vitrine ou Sob Medida
                             </TextScramble>
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                              Experiência
+                              Prazo Claro
                             </TextScramble>
                           </div>
                         </div>
                         <div className="mxd-niche-cards__descr wide">
                           <p className="t-bold t-medium">
-                            Alternância de tema dinâmica nativa e otimizada
-                            <span> garantindo zero flickering e total estabilidade de UI.</span>
+                            Definimos o escopo certo para o momento da sua empresa,
+                            <span>
+                              {" "}
+                              combinando agilidade de implantação com o melhor
+                              custo-benefício.
+                            </span>
                           </p>
                         </div>
                         <div className="mxd-niche-cards__image absolute-desktop-bottom">
@@ -113,31 +116,26 @@ export default function FeaturesCards() {
                             <div className="mxd-niche-cards__inner fixed-height-desktop space-between-desktop">
                               <div className="mxd-niche-cards__title">
                                 <div className="mxd-niche-cards__name">
-                                  <p>Interfaces Dinâmicas e Fluidas</p>
+                                  <p>2. Desenvolvimento & Integrações</p>
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Design
+                                    Alta Velocidade
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Layouts
+                                    Mobile-First
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Visual
-                                  </TextScramble>
-                                  <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Componentes
-                                  </TextScramble>
-                                  <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Vitrine
+                                    WhatsApp & Pix
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr wide">
                                 <p className="t-bold t-medium">
-                                  Engenharia de front-end com foco em usabilidade e performance,{" "}
+                                  Construímos e configuramos toda a sua estrutura digital,{" "}
                                   <span>
-                                    maximizando métricas de retenção e conversão de usuários.
+                                    entregando seu site ou sistema pronto para receber
+                                    tráfego pago e converter clientes.
                                   </span>
                                 </p>
                               </div>
@@ -162,25 +160,26 @@ export default function FeaturesCards() {
                             <div className="mxd-niche-cards__inner permanent fixed-height-desktop space-between-desktop">
                               <div className="mxd-niche-cards__title">
                                 <div className="mxd-niche-cards__name">
-                                  <p className="permanent">Excelência em código</p>
+                                  <p className="permanent">3. Portal Exclusivo do Cliente</p>
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Limpo
+                                    Chamados com SLA
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Confiável
+                                    Faturas Online
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Validado
+                                    Contratos Digitais
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr wide">
                                 <p className="t-bold t-medium t-permanent">
-                                  Baseado em código altamente modular e rigoroso,{" "}
+                                  Todo cliente MindSite conta com acesso a uma área logada própria,{" "}
                                   <span>
-                                    projetado para máxima performance, segurança e escalabilidade.
+                                    onde acompanha chamados técnicos com prazo garantido,
+                                    contratos e histórico financeiro.
                                   </span>
                                 </p>
                               </div>
@@ -205,25 +204,26 @@ export default function FeaturesCards() {
                             <div className="mxd-niche-cards__inner fixed-height-desktop space-between-desktop">
                               <div className="mxd-niche-cards__title">
                                 <div className="mxd-niche-cards__name">
-                                  <p>Animações com GSAP</p>
+                                  <p>4. Planos de Sustentação Mensal</p>
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Movimento
+                                    A partir de R$ 100/mês
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Suave
+                                    E-mails Profissionais
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Interativo
+                                    Atualizações
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr short">
                                 <p className="t-bold t-medium">
-                                  Integração nativa e otimizada de animações com GSAP,{" "}
+                                  Tranquilidade total após o lançamento,{" "}
                                   <span>
-                                    entregando renderização de alta performance e fluidez a 60fps.
+                                    com hospedagem gerenciada, e-mails corporativos
+                                    e equipe técnica dedicada todo mês.
                                   </span>
                                 </p>
                               </div>
