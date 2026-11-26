@@ -61,3 +61,22 @@
   -ms-transform: scale(1);
   transform: scale(1);
 }
+
+/* Prevent SplitText / flexbox truncation of ©2026 in the fullscreen menu footer */
+.mxd-menu .menu-data__right {
+  gap: 1.6rem;
+  flex-wrap: wrap;
+}
+
+.mxd-menu .menu-data__copyright,
+.mxd-menu .menu-data__right .menu-data__text:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+.mxd-menu .menu-data__copyright .line,
+.mxd-menu .menu-data__right .menu-data__text:last-child .line {
+  white-space: nowrap;
+  min-width: max-content;
+}

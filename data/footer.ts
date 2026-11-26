@@ -1,16 +1,26 @@
 import type { MenuLinkItem } from "@/types/menu";
-import { homeLinks, insightLinks, worksLinks } from "@/data/menu";
 
-/** Inner routes shown under “/ Inner pages” (subset of site; excludes landing home `/`). */
+/** Inner routes shown under “/ Institucional” (commercial & institutional routes only). */
 export const footer1InnerPageLinks: MenuLinkItem[] = [
-  { href: "/about-me", label: "Sobre Mim" },
   { href: "/about-us", label: "Sobre Nós" },
-  { href: "/services", label: "Serviços" },
-  { href: "/team", label: "Nossa Equipe" },
-  { href: "/pricing", label: "Preços" },
   { href: "/faq", label: "Perguntas Frequentes" },
-  { href: "/404", label: "Página 404" },
   { href: "/contact", label: "Contato" },
+];
+
+export const footer1NavigationLinks: MenuLinkItem[] = [
+  { href: "/", label: "Início" },
+  { href: "/#demo", label: "Modelos ao Vivo" },
+  { href: "/services", label: "Serviços" },
+  { href: "/pricing", label: "Planos e Preços" },
+];
+
+export const footer1QuickAccessLinks: MenuLinkItem[] = [
+  { href: "/portal/dashboard", label: "Área do Cliente" },
+  { href: "https://w.app/mindsite", label: "WhatsApp Direto" },
+];
+
+export const footer1ContentLinks: MenuLinkItem[] = [
+  { href: "/blog-creative", label: "Blog" },
 ];
 
 export type Footer1NavBlock = {
@@ -26,23 +36,19 @@ export type Footer1NavColumn = {
 export const footer1NavColumns: Footer1NavColumn[] = [
   {
     className: "col-12 col-md-6 col-lg-3 mxd-grid-item",
-    blocks: [{ title: "/ Páginas Iniciais", links: homeLinks }],
+    blocks: [{ title: "/ Navegação", links: footer1NavigationLinks }],
   },
   {
     className: "col-12 col-md-6 col-lg-3 mxd-grid-item",
-    blocks: [
-      { title: "/ Portfólio", links: worksLinks },
-    ],
+    blocks: [{ title: "/ Institucional", links: footer1InnerPageLinks }],
   },
   {
     className: "col-12 col-md-6 col-lg-3 mxd-grid-item",
-    blocks: [
-      { title: "/ Artigos & Insights", links: insightLinks },
-    ],
+    blocks: [{ title: "/ Acesso Rápido", links: footer1QuickAccessLinks }],
   },
   {
     className: "col-12 col-md-6 col-lg-3 mxd-grid-item",
-    blocks: [{ title: "/ Páginas Internas", links: footer1InnerPageLinks }],
+    blocks: [{ title: "/ Conteúdo", links: footer1ContentLinks }],
   },
 ];
 

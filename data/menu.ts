@@ -25,15 +25,12 @@ export const worksLinks: MenuLinkItem[] = [
 ];
 
 export const pageLinks: MenuLinkItem[] = [
-  { href: "/about-me", label: "Sobre o Idealizador" },
-  { href: "/about-us", label: "Sobre o time" }, // Rota em desenvolvimento
+  { href: "/about-us", label: "Sobre Nós" },
   { href: "/services", label: "Serviços" },
-  //{ href: "/team", label: "Nossa Equipe" },
-  { href: "/pricing", label: "Preços" },
-  { href: "/contact", label: "Contato" },
+  { href: "/pricing", label: "Planos e Preços" },
   { href: "/faq", label: "Perguntas Frequentes" },
-  { href: "/404", label: "Página 404" },
-  { href: "/", label: "Página Inicial" },
+  { href: "/portal/dashboard", label: "Área do Cliente" },
+  { href: "/contact", label: "Contato" },
 ];
 
 export const insightLinks: MenuLinkItem[] = [

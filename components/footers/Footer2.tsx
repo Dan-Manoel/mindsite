@@ -1,6 +1,7 @@
 import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import FooterBackToTop from "@/components/footers/FooterBackToTop";
+import Link from "next/link";
 
 import {
   CommonScrollAnimated,
@@ -129,7 +130,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="a"
                                   animation="slideDownLine"
                                 >
-                                  <span>+55 11 947675814</span>
+                                  <span>+55 11 94767-5814</span>
                                 </CommonScrollAnimated>
                               </li>
                             </ul>
@@ -191,7 +192,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                           <div className="mxd-footer-nav02__list">
                             <a
                               className="socials-list__item slide-right-up"
-                              href="https://vercel.com/"
+                              href="https://w.app/mindsite"
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -213,7 +214,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>Vercel</span>
+                                  <span>WhatsApp Direto</span>
                                 </CommonScrollAnimated>
                               </div>
                               <CommonScrollAnimated
@@ -237,11 +238,9 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 animation="clipIn"
                               />
                             </a>
-                            <a
+                            <Link
                               className="socials-list__item slide-right-up"
-                              href="https://supabase.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/portal/dashboard"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"
@@ -261,7 +260,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>Supabase</span>
+                                  <span>Área do Cliente</span>
                                 </CommonScrollAnimated>
                               </div>
                               <CommonScrollAnimated
@@ -284,12 +283,10 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 as="div"
                                 animation="clipIn"
                               />
-                            </a>
-                            <a
+                            </Link>
+                            <Link
                               className="socials-list__item slide-right-up"
-                              href="https://github.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/#demo"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"
@@ -309,7 +306,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>GitHub</span>
+                                  <span>Modelos ao Vivo</span>
                                 </CommonScrollAnimated>
                               </div>
                               <CommonScrollAnimated
@@ -332,12 +329,10 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 as="div"
                                 animation="clipIn"
                               />
-                            </a>
-                            <a
+                            </Link>
+                            <Link
                               className="socials-list__item slide-right-up"
-                              href="https://www.figma.com/community"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/services"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"
@@ -357,7 +352,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>Figma Community</span>
+                                  <span>Serviços</span>
                                 </CommonScrollAnimated>
                               </div>
                               <CommonScrollAnimated
@@ -380,12 +375,10 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 as="div"
                                 animation="clipIn"
                               />
-                            </a>
-                            <a
+                            </Link>
+                            <Link
                               className="socials-list__item slide-right-up"
-                              href="https://react.dev/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/contact"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"
@@ -405,7 +398,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>React</span>
+                                  <span>Contato</span>
                                 </CommonScrollAnimated>
                               </div>
                               <CommonScrollAnimated
@@ -428,7 +421,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 as="div"
                                 animation="clipIn"
                               />
-                            </a>
+                            </Link>
                           </div>
                         </div>
                       </div>

@@ -88,7 +88,7 @@ export default function Footer1() {
                 >
                   <a
                     className="btn btn-default-icon-small btn-default-fullwidth-mobile btn-default-accent slide-right"
-                    href="/pricing"
+                    href="https://w.app/mindsite"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -215,12 +215,10 @@ export default function Footer1() {
               />
             </CommonScrollAnimated>
             <div className="fw-mark__wrap" style={{ overflow: "visible" }}>
-              <a
+              <Link
                 className="fw-mark__content justify-content-center"
-                href="https://mindsite.com.br/works-default"
+                href="/#demo"
                 aria-label="MINDSITE Portfolio"
-                target="_blank"
-                rel="noopener noreferrer"
                 style={{ lineHeight: "1.15", paddingTop: "0.5rem", display: "inline-block" }}
               >
                 <CommonAnimatedText
@@ -230,7 +228,7 @@ export default function Footer1() {
                 >
                   MINDSITE
                 </CommonAnimatedText>
-              </a>
+              </Link>
             </div>
             <CommonScrollAnimated
               className="mxd-footer__planet02 anim-uni-in-up"
@@ -299,7 +297,7 @@ export default function Footer1() {
                           animation="fadeIn"
                         >
                           <p className="footer-data bright">
-                            <span>©{new Date().getFullYear()}</span>
+                            <span>© {new Date().getFullYear()} MindSite</span>
                           </p>
                         </CommonScrollAnimated>
                       </div>
