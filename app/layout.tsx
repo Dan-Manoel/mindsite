@@ -6,6 +6,7 @@ import MenuRuntimeShell from "@/components/headers/MenuRuntimeShell";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
+import MarketingScripts from "@/components/common/MarketingScripts";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -80,6 +81,7 @@ export default async function RootLayout({
         </TemplateRuntimeProvider>
         {/* Coletor de métricas do Vercel Web Analytics */}
         <Analytics />
+        <MarketingScripts />
       </body>
     </html>
   );

@@ -9,6 +9,7 @@ import {
   CommonScrollAnimatedLink,
 } from "@/components/animations/CommonScrollAnimated";
 import SmoothAnchorLink from "@/components/common/SmoothAnchorLink";
+import TrackedWhatsAppLink from "@/components/common/TrackedWhatsAppLink";
 import {
   footer1BackgroundImages,
   footer1ForegroundImages,
@@ -86,11 +87,10 @@ export default function Footer1() {
                   as="div"
                   animation="inUp"
                 >
-                  <a
+                  <TrackedWhatsAppLink
+                    location="footer"
                     className="btn btn-default-icon-small btn-default-fullwidth-mobile btn-default-accent slide-right"
                     href="https://w.app/mindsite"
-                    target="_blank"
-                    rel="noopener noreferrer"
                   >
                     <TextScramble className="btn-caption mxd-scramble">
                       Agende uma consultoria
@@ -104,7 +104,7 @@ export default function Footer1() {
                         <path d="M3.1,15.6h2.4v2.4h-2.4v-2.4ZM10.2,18h2.4v-2.4h-2.4v2.4ZM14.9,4.7H5.5V0H.8v2.4h2.4v11.8h9.4v-2.4h-7.1v-4.7h9.4v2.4h2.4v-4.7h-2.4ZM12.5,11.8h2.4v-2.4h-2.4v2.4Z" />
                       </svg>
                     </i>
-                  </a>
+                  </TrackedWhatsAppLink>
                   <SmoothAnchorLink
                     className="btn btn-default-icon-small btn-default-fullwidth-mobile btn-default-outline slide-right-up"
                     targetId="demo"
@@ -149,17 +149,33 @@ export default function Footer1() {
                               </div>
                               <div className="mxd-footer-nav02__list small">
                                 <ul>
-                                  {block.links.map((link) => (
-                                    <li key={`${block.title}-${link.href}`}>
-                                      <CommonScrollAnimatedLink
-                                        className={navLinkClass}
-                                        href={link.href}
-                                        animation="slideDownLine"
-                                      >
-                                        <span>{link.label}</span>
-                                      </CommonScrollAnimatedLink>
-                                    </li>
-                                  ))}
+                                  {block.links.map((link) => {
+                                    const isWhatsApp =
+                                      link.href.includes("w.app/mindsite");
+                                    return (
+                                      <li key={`${block.title}-${link.href}`}>
+                                        {isWhatsApp ? (
+                                          <CommonScrollAnimated
+                                            as={TrackedWhatsAppLink}
+                                            location="footer"
+                                            className={navLinkClass}
+                                            href={link.href}
+                                            animation="slideDownLine"
+                                          >
+                                            <span>{link.label}</span>
+                                          </CommonScrollAnimated>
+                                        ) : (
+                                          <CommonScrollAnimatedLink
+                                            className={navLinkClass}
+                                            href={link.href}
+                                            animation="slideDownLine"
+                                          >
+                                            <span>{link.label}</span>
+                                          </CommonScrollAnimatedLink>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                               </div>
                             </div>

@@ -2,6 +2,7 @@ import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
+import TrackedWhatsAppLink from "@/components/common/TrackedWhatsAppLink";
 import Link from "next/link";
 export default function DemoCTA() {
   return (
@@ -16,12 +17,11 @@ export default function DemoCTA() {
                 as="div"
                 animation="inUp"
               >
-                <a
+                <TrackedWhatsAppLink
+                  location="cta_final"
                   className="active-cursor-accent"
                   data-cursor-text="Falar Agora"
                   href="https://w.app/mindsite"
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
                   <CommonAnimatedText
                     as="h2"
@@ -30,7 +30,7 @@ export default function DemoCTA() {
                   >
                     Pronto para tirar seu site ou sistema do papel?
                   </CommonAnimatedText>
-                </a>
+                </TrackedWhatsAppLink>
                 <p
                   style={{
                     maxWidth: "700px",
@@ -59,11 +59,10 @@ export default function DemoCTA() {
                   gap: "1.6rem",
                 }}
               >
-                <a
+                <TrackedWhatsAppLink
+                  location="cta_final"
                   className="btn btn-default-icon btn-default-icon-large btn-default-accent slide-right"
                   href="https://w.app/mindsite"
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
                   <TextScramble className="btn-caption mxd-scramble">
                     Falar no WhatsApp
@@ -77,7 +76,7 @@ export default function DemoCTA() {
                       <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
                     </svg>
                   </i>
-                </a>
+                </TrackedWhatsAppLink>
                 <Link
                   className="btn btn-default-icon btn-default-icon-large btn-default-outline slide-right"
                   href="/pricing"

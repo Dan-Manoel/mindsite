@@ -27,6 +27,15 @@ export async function sendContactLead(
         phone: input.get("phone"),
         message: input.get("message"),
         _gotcha: input.get("_gotcha"),
+        templateRef: input.get("templateRef"),
+        source: input.get("source"),
+        utmSource: input.get("utmSource"),
+        utmMedium: input.get("utmMedium"),
+        utmCampaign: input.get("utmCampaign"),
+        utmTerm: input.get("utmTerm"),
+        utmContent: input.get("utmContent"),
+        gclid: input.get("gclid"),
+        fbclid: input.get("fbclid"),
       };
     } else {
       rawData = input;
@@ -43,7 +52,23 @@ export async function sendContactLead(
       };
     }
 
-    const { name, company, email, phone, message, _gotcha } = validation.data;
+    const {
+      name,
+      company,
+      email,
+      phone,
+      message,
+      _gotcha,
+      templateRef,
+      source,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      utmTerm,
+      utmContent,
+      gclid,
+      fbclid,
+    } = validation.data;
 
     // 3. Proteção Honeypot contra robôs de spam
     if (_gotcha && _gotcha.trim().length > 0) {
@@ -71,7 +96,8 @@ export async function sendContactLead(
       process.env.CONTACT_EMAIL_FROM || "Mindsite <no-reply@mindsite.com.br>";
     const recipient = process.env.CONTACT_RECIPIENT_EMAIL || "contato@mindsite.com.br";
     const companyLabel = company && company.length > 0 ? company : "Sem Empresa";
-    const subject = `Novo Lead Capturado: ${name} (${companyLabel})`;
+    const templateTag = templateRef ? ` [Modelo: ${templateRef}]` : "";
+    const subject = `Novo Lead Capturado: ${name} (${companyLabel})${templateTag}`;
 
     // 6. Geração do HTML com o template institucional MindSite
     const html = renderLeadEmailHtml({
@@ -81,6 +107,17 @@ export async function sendContactLead(
       phone,
       message,
       submittedAt: new Date(),
+      tracking: {
+        templateRef,
+        source,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmTerm,
+        utmContent,
+        gclid,
+        fbclid,
+      },
     });
 
     // 7. Disparo seguro via Resend SDK

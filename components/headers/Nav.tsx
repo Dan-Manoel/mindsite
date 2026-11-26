@@ -10,6 +10,7 @@ import type { MenuLinkItem } from "@/types/menu";
 import { homeLinks, insightLinks, pageLinks, worksLinks } from "@/data/menu";
 import { useMxdMenuGsap, useMxdMenuGsapRefs } from "@/hooks/useMxdMenuGsap";
 import TextScramble from "@/components/animations/TextScramble";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 /** Routes not listed in pageLinks but grouped under Pages in the overlay menu */
 const EXTRA_PAGES_ROUTES = ["/preview"];
@@ -406,6 +407,7 @@ export default function Nav({
                           href="https://w.app/mindsite"
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => trackWhatsAppClick("menu")}
                         >
                           <TextScramble
                             ref={contactRevealSlots[3]}

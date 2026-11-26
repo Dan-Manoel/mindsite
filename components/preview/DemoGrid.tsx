@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import CommonLoadAnimation, { CommonLoadFade } from "@/components/animations/CommonLoadAnimation";
 import TextScramble from "@/components/animations/TextScramble";
 import BlurSection from "@/components/animations/BlurSection";
+import { trackTemplateView } from "@/lib/analytics";
 
 export interface TemplateItem {
   name: string;
@@ -150,14 +151,27 @@ const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   },
 ];
 
-function TemplateCard({ template, isDragging = false }: { template: TemplateItem; isDragging?: boolean }) {
+function TemplateCard({
+  template,
+  categoryName,
+  isDragging = false,
+}: {
+  template: TemplateItem;
+  categoryName: string;
+  isDragging?: boolean;
+}) {
   const hasVideo = Boolean(template.videoWebm || template.videoMp4);
+  const slug = template.href.replace(/^\/preview\//, "");
+  const handleTrackView = () => {
+    trackTemplateView(slug, template.name, categoryName);
+  };
 
   return (
     <div className="demo-carousel-card" style={{ pointerEvents: isDragging ? 'none' : 'auto' }}>
       <Link
         href={template.href}
         target="_blank"
+        onClick={handleTrackView}
         className="active-cursor-permanent"
         data-cursor-text="Testar ao Vivo ↗"
         style={{
@@ -209,6 +223,7 @@ function TemplateCard({ template, isDragging = false }: { template: TemplateItem
           <Link
             href={template.href}
             target="_blank"
+            onClick={handleTrackView}
             style={{ fontSize: '1.8rem', fontWeight: 'bold', textDecoration: 'none', color: 'inherit', lineHeight: 1.2 }}
             draggable={false}
           >
@@ -217,6 +232,7 @@ function TemplateCard({ template, isDragging = false }: { template: TemplateItem
           <Link
             href={template.href}
             target="_blank"
+            onClick={handleTrackView}
             draggable={false}
             style={{
               display: 'inline-flex',
@@ -307,7 +323,7 @@ function DesktopCategoryCarousel({ category }: { category: PortfolioCategory }) 
   if (templates.length === 1) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', width: '100%', paddingBottom: '2rem' }}>
-        <TemplateCard template={templates[0]} />
+        <TemplateCard template={templates[0]} categoryName={category.name} />
       </div>
     );
   }
@@ -329,11 +345,11 @@ function DesktopCategoryCarousel({ category }: { category: PortfolioCategory }) 
       </div>
 
       <div key={fadeKey} className="desktop-carousel-fade carousel-cards-container">
-        <TemplateCard template={card1} />
+        <TemplateCard template={card1} categoryName={category.name} />
         {!isMobile && (
           <>
             <DesktopSeparator />
-            {card2 && <TemplateCard template={card2} />}
+            {card2 && <TemplateCard template={card2} categoryName={category.name} />}
           </>
         )}
       </div>

@@ -3,6 +3,18 @@
  * Identidade visual oficial MindSite (Dark Mode, Acentos #002bba, tipografia moderna).
  */
 
+export interface LeadTrackingMetadata {
+  templateRef?: string | null;
+  source?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmTerm?: string | null;
+  utmContent?: string | null;
+  gclid?: string | null;
+  fbclid?: string | null;
+}
+
 export interface LeadEmailPayload {
   name: string;
   company?: string | null;
@@ -10,6 +22,7 @@ export interface LeadEmailPayload {
   phone?: string | null;
   message: string;
   submittedAt?: Date | string;
+  tracking?: LeadTrackingMetadata | null;
 }
 
 /**
@@ -43,6 +56,47 @@ export function renderLeadEmailHtml(data: LeadEmailPayload): string {
   }).format(data.submittedAt ? new Date(data.submittedAt) : new Date());
 
   const mailtoReply = `mailto:${safeEmail}?subject=${encodeURIComponent(`Re: Contato MindSite - Projeto ${data.company || safeName}`)}`;
+
+  const trackingRows: Array<{ label: string; value: string }> = [
+    { label: "Modelo de Referência", value: data.tracking?.templateRef?.trim() || "" },
+    { label: "Origem do Fluxo", value: data.tracking?.source?.trim() || "" },
+    { label: "utm_source", value: data.tracking?.utmSource?.trim() || "" },
+    { label: "utm_medium", value: data.tracking?.utmMedium?.trim() || "" },
+    { label: "utm_campaign", value: data.tracking?.utmCampaign?.trim() || "" },
+    { label: "utm_term", value: data.tracking?.utmTerm?.trim() || "" },
+    { label: "utm_content", value: data.tracking?.utmContent?.trim() || "" },
+    { label: "gclid", value: data.tracking?.gclid?.trim() || "" },
+    { label: "fbclid", value: data.tracking?.fbclid?.trim() || "" },
+  ].filter((row) => row.value.length > 0);
+
+  const trackingHtmlBlock =
+    trackingRows.length > 0
+      ? `
+                <!-- Attribution & UTM Tracking -->
+                <h2 class="code-font" style="font-family: 'JetBrains Mono', Consolas, monospace; color: #819ffe; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 12px 0;">
+                  // Origem &amp; Rastreamento (Ads / UTM)
+                </h2>
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 24px; border: 1px solid #242730; border-radius: 6px; background-color: #0e1014; overflow: hidden;">
+                  ${trackingRows
+                    .map(
+                      (row, idx) => `
+                  <tr>
+                    <td class="field-label" width="34%" style="padding: 10px 16px; ${
+                      idx < trackingRows.length - 1 ? "border-bottom: 1px solid #1f2229; " : ""
+                    }color: #8c93a3; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'JetBrains Mono', Consolas, monospace;">
+                      ${escapeHtml(row.label)}:
+                    </td>
+                    <td class="field-value" style="padding: 10px 16px; ${
+                      idx < trackingRows.length - 1 ? "border-bottom: 1px solid #1f2229; " : ""
+                    }color: #d1d5db; font-size: 13px; font-family: 'JetBrains Mono', Consolas, monospace; word-break: break-all;">
+                      ${escapeHtml(row.value)}
+                    </td>
+                  </tr>`,
+                    )
+                    .join("")}
+                </table>
+      `
+      : "";
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -207,6 +261,8 @@ export function renderLeadEmailHtml(data: LeadEmailPayload): string {
                 <div style="background-color: #0b0c10; border-left: 3px solid #002bba; border-top: 1px solid #242730; border-right: 1px solid #242730; border-bottom: 1px solid #242730; border-radius: 4px; padding: 18px 20px; color: #e5e7eb; font-size: 14px; line-height: 1.6; margin-bottom: 28px; word-break: break-word;">
                   ${safeMessage}
                 </div>
+
+                ${trackingHtmlBlock}
 
                 <!-- Call to action button -->
                 <table border="0" cellpadding="0" cellspacing="0" width="100%">

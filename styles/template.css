@@ -53,3 +53,122 @@
 .no-touch .mxd-menu .main-menu__item.main-menu__item--current .main-menu__toggle:hover svg {
   fill: var(--accent);
 }
+
+/* Hero editorial action bar (minimalist vertical divider inspired by ResponsivePromo) */
+.mxd-hero-editorial-actions {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8rem;
+  margin-top: 3.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid rgba(148, 146, 145, 0.35);
+}
+
+.mxd-hero-editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--_font-accent);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--t-bright);
+  padding: 0.4rem 0;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.mxd-hero-editorial-link--secondary {
+  color: var(--t-medium);
+}
+
+.mxd-hero-editorial-link:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mxd-hero-editorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+  display: inline-block;
+  box-shadow: 0 0 0 3px rgba(0, 43, 186, 0.16);
+}
+
+.mxd-hero-editorial-arrow {
+  display: inline-block;
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: transform 0.25s cubic-bezier(0.23, 0.65, 0.74, 1.09);
+}
+
+.mxd-hero-editorial-link:hover .mxd-hero-editorial-arrow--diag {
+  transform: translate(3px, -3px);
+}
+
+.mxd-hero-editorial-link:hover .mxd-hero-editorial-arrow--down {
+  transform: translateY(3px);
+}
+
+.mxd-hero-editorial-divider {
+  display: inline-block;
+  width: 1px;
+  height: 24px;
+  background-color: var(--st-medium);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+@media only screen and (max-width: 575px) {
+  .mxd-hero-editorial-actions {
+    flex-direction: column;
+    gap: 1.6rem;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .mxd-hero-editorial-divider {
+    width: 48px;
+    height: 1px;
+  }
+}
+
+/* Hero subtle 3D floating accents on lateral margins */
+.mxd-hero-float {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  display: none;
+}
+
+.mxd-hero-float img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media only screen and (min-width: 992px) {
+  .mxd-hero-float {
+    display: block;
+  }
+
+  .mxd-hero-float--left {
+    left: -3vw;
+    top: 18%;
+    width: clamp(180px, 19vw, 300px);
+    opacity: 0.88;
+  }
+
+  .mxd-hero-float--right {
+    right: 2vw;
+    bottom: 12%;
+    width: clamp(130px, 13vw, 210px);
+    opacity: 0.9;
+  }
+}

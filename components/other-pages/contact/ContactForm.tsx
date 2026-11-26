@@ -1,16 +1,52 @@
 "use client";
 
-import { type FormEvent, useRef, useState } from "react";
+import {
+  Suspense,
+  type FormEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useSearchParams } from "next/navigation";
 import { CommonLoadItem } from "@/components/animations/CommonLoadAnimation";
 import TextScramble from "@/components/animations/TextScramble";
 import { sendContactLead } from "@/app/actions/contact";
+import { templatesData } from "@/data/templates";
+import { getStoredUtmParams, trackLeadSubmit } from "@/lib/analytics";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 
-export default function ContactForm() {
+function ContactFormContent() {
+  const searchParams = useSearchParams();
+  const service = searchParams.get("service")?.trim() || "";
+  const refParam = searchParams.get("ref")?.trim() || "";
+  const origemParam = searchParams.get("origem")?.trim() || "";
+
+  const selectedTemplate = useMemo(() => {
+    if (service !== "template" || !refParam) return null;
+    return templatesData.find((t) => t.slug === refParam) ?? null;
+  }, [service, refParam]);
+
+  const prefillMessage = useMemo(() => {
+    if (!selectedTemplate) return "";
+    return `Olá! Testei o modelo ${selectedTemplate.title} na vitrine da MindSite e gostaria de um orçamento para adaptá-lo ao meu negócio.`;
+  }, [selectedTemplate]);
+
   const [status, setStatus] = useState<FormStatus>("idle");
   const [feedback, setFeedback] = useState<string>("");
+  const [message, setMessage] = useState<string>(prefillMessage);
+  const lastPrefillRef = useRef<string>(prefillMessage);
   const formRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    if (prefillMessage !== lastPrefillRef.current) {
+      setMessage((prev) =>
+        prev === "" || prev === lastPrefillRef.current ? prefillMessage : prev,
+      );
+      lastPrefillRef.current = prefillMessage;
+    }
+  }, [prefillMessage]);
 
   const isSubmitting = status === "sending";
   const isSuccess = status === "success";
@@ -24,6 +60,33 @@ export default function ContactForm() {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const storedUtms = getStoredUtmParams();
+
+    const resolvedSource =
+      origemParam ||
+      (service === "template" ? "template_preview" : "contact_form");
+    const resolvedTemplateRef = selectedTemplate
+      ? selectedTemplate.title
+      : refParam;
+    const resolvedTemplateSlug = selectedTemplate?.slug || refParam || undefined;
+
+    if (resolvedTemplateRef) {
+      formData.set("templateRef", resolvedTemplateRef);
+    }
+    if (resolvedSource) {
+      formData.set("source", resolvedSource);
+    }
+    if (storedUtms.utm_source) formData.set("utmSource", storedUtms.utm_source);
+    if (storedUtms.utm_medium) formData.set("utmMedium", storedUtms.utm_medium);
+    if (storedUtms.utm_campaign) {
+      formData.set("utmCampaign", storedUtms.utm_campaign);
+    }
+    if (storedUtms.utm_term) formData.set("utmTerm", storedUtms.utm_term);
+    if (storedUtms.utm_content) {
+      formData.set("utmContent", storedUtms.utm_content);
+    }
+    if (storedUtms.gclid) formData.set("gclid", storedUtms.gclid);
+    if (storedUtms.fbclid) formData.set("fbclid", storedUtms.fbclid);
 
     try {
       const result = await sendContactLead(formData);
@@ -31,21 +94,26 @@ export default function ContactForm() {
       if (result.error) {
         setStatus("error");
         setFeedback(
-          result.message || "Ocorreu um erro ao enviar. Por favor, tente novamente em alguns instantes."
+          result.message ||
+            "Ocorreu um erro ao enviar. Por favor, tente novamente em alguns instantes.",
         );
         return;
       }
 
+      trackLeadSubmit(resolvedSource, resolvedTemplateSlug);
+
       setStatus("success");
       setFeedback(
-        result.message || "Obrigado pela sua mensagem! Entraremos em contato o mais breve possível."
+        result.message ||
+          "Obrigado pela sua mensagem! Entraremos em contato o mais breve possível.",
       );
       form.reset();
+      setMessage("");
     } catch (err: unknown) {
       console.error("[ContactForm Error]:", err);
       setStatus("error");
       setFeedback(
-        "A solicitação falhou devido a uma instabilidade temporária. Por favor, tente novamente."
+        "A solicitação falhou devido a uma instabilidade temporária. Por favor, tente novamente.",
       );
     }
   }
@@ -53,6 +121,7 @@ export default function ContactForm() {
   function handleReset() {
     setStatus("idle");
     setFeedback("");
+    setMessage(prefillMessage);
     if (formRef.current) {
       formRef.current.reset();
     }
@@ -68,7 +137,10 @@ export default function ContactForm() {
             role="status"
             aria-live="polite"
           >
-            <i className="ph-fill ph-smiley-wink reply__icon" aria-hidden="true" />
+            <i
+              className="ph-fill ph-smiley-wink reply__icon"
+              aria-hidden="true"
+            />
             <p className="reply__title">Pronto!</p>
             <span className="reply__text">{feedback}</span>
             <div style={{ marginTop: "1.6rem" }}>
@@ -82,6 +154,45 @@ export default function ContactForm() {
             </div>
           </div>
         )}
+
+        {/* Badge sutil de Message Match quando o usuário vem de um Preview ao Vivo */}
+        {!isSuccess && selectedTemplate ? (
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.8rem",
+              marginBottom: "2.2rem",
+              padding: "0.7rem 1.4rem",
+              border: "1px solid var(--accent)",
+              borderRadius: "0.2rem",
+              backgroundColor: "rgba(0, 43, 186, 0.08)",
+              fontFamily: "var(--_font-accent)",
+              fontSize: "1.2rem",
+              fontWeight: 600,
+              letterSpacing: "0.04em",
+              color: "var(--t-bright)",
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: "0.7rem",
+                height: "0.7rem",
+                borderRadius: "50%",
+                backgroundColor: "var(--accent)",
+                display: "inline-block",
+                flexShrink: 0,
+              }}
+            />
+            <span>
+              Modelo selecionado:{" "}
+              <strong style={{ color: "var(--accent)" }}>
+                {selectedTemplate.title}
+              </strong>
+            </span>
+          </div>
+        ) : null}
 
         {/* Formulário com Interações e Acessibilidade */}
         <form
@@ -165,7 +276,8 @@ export default function ContactForm() {
                     name="message"
                     placeholder="Algumas palavras sobre o seu projeto*"
                     required
-                    defaultValue=""
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
                     disabled={isSubmitting}
                     rows={4}
                     aria-required="true"
@@ -241,5 +353,13 @@ export default function ContactForm() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+export default function ContactForm() {
+  return (
+    <Suspense fallback={null}>
+      <ContactFormContent />
+    </Suspense>
   );
 }

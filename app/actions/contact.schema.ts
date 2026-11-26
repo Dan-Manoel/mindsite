@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+const optionalTrackingField = z
+  .string()
+  .trim()
+  .max(255)
+  .optional()
+  .nullable()
+  .transform((val) => val || "");
+
 /**
  * Schema Zod para validação estrita dos dados de entrada do formulário de contato.
  * Arquivo neutro (sem "use server") para evitar erros de compilação no Next.js App Router.
@@ -39,6 +47,15 @@ export const contactLeadSchema = z.object({
     .string()
     .optional()
     .nullable(),
+  templateRef: optionalTrackingField,
+  source: optionalTrackingField,
+  utmSource: optionalTrackingField,
+  utmMedium: optionalTrackingField,
+  utmCampaign: optionalTrackingField,
+  utmTerm: optionalTrackingField,
+  utmContent: optionalTrackingField,
+  gclid: optionalTrackingField,
+  fbclid: optionalTrackingField,
 });
 
 export type ContactLeadInput = z.infer<typeof contactLeadSchema>;

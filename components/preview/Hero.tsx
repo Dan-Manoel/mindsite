@@ -4,6 +4,7 @@ import CommonLoadAnimation, {
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
 import SmoothAnchorLink from "@/components/common/SmoothAnchorLink";
+import TrackedWhatsAppLink from "@/components/common/TrackedWhatsAppLink";
 import CommonCursorTrailTransparent, {
   CommonCursorTrailContent,
   CommonCursorTrailImage,
@@ -120,7 +121,7 @@ export default function Hero() {
                           className="medium permanent loading-split"
                           animation="splitLinesLoad"
                         >
-                          Tenha a sua casa digital.
+                          Faça seu trabalho se destacar.
                         </CommonAnimatedText>
                       </SmoothAnchorLink>
                     </div>
@@ -158,10 +159,9 @@ export default function Hero() {
                           zIndex: 20,
                         }}
                       >
-                        <a
+                        <TrackedWhatsAppLink
+                          location="hero"
                           href="https://w.app/mindsite"
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className="btn btn-default-icon btn-default-accent slide-right"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
@@ -176,7 +176,7 @@ export default function Hero() {
                               <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
                             </svg>
                           </i>
-                        </a>
+                        </TrackedWhatsAppLink>
                         <SmoothAnchorLink
                           targetId="demo"
                           className="btn btn-default-icon btn-default-outline slide-right"

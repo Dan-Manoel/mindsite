@@ -27,6 +27,47 @@ CustomEase.create("custom", ".23, .65, .74, 1.09");
 
 let pageTransitionRevealCompleted = false;
 
+function scheduleHashScroll(lenisInstance: Lenis | null): () => void {
+  let rafId = 0;
+  let timerId = 0;
+
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const rawHash = window.location.hash;
+  if (!rawHash || rawHash.length <= 1) {
+    return () => {};
+  }
+
+  let targetId = rawHash.slice(1);
+  try {
+    targetId = decodeURIComponent(targetId);
+  } catch {
+    // Mantém o identificador bruto caso o hash não seja URI-encoded
+  }
+
+  rafId = requestAnimationFrame(() => {
+    timerId = window.setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      ScrollTrigger.refresh();
+
+      if (lenisInstance) {
+        lenisInstance.scrollTo(targetEl, { offset: 0 });
+      } else {
+        targetEl.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 140);
+  });
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    clearTimeout(timerId);
+  };
+}
+
 export default function TemplateRuntimeProvider({
   children,
 }: {
@@ -143,7 +184,16 @@ export default function TemplateRuntimeProvider({
     const prevScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
 
+    let cleanupInitialHashScroll = scheduleHashScroll(instance);
+    const onHashChange = () => {
+      cleanupInitialHashScroll();
+      cleanupInitialHashScroll = scheduleHashScroll(lenisRef.current);
+    };
+    window.addEventListener("hashchange", onHashChange);
+
     return () => {
+      cleanupInitialHashScroll();
+      window.removeEventListener("hashchange", onHashChange);
       transitionTween?.kill();
       cancelAnimationFrame(transitionRafId);
       clearTimeout(safetyTimerId);
@@ -167,15 +217,31 @@ export default function TemplateRuntimeProvider({
     }
 
     const l = lenisRef.current;
+    const hasHash =
+      typeof window !== "undefined" &&
+      window.location.hash &&
+      window.location.hash.length > 1;
+
+    if (hasHash) {
+      const cleanupHashScroll = scheduleHashScroll(l);
+      return () => {
+        cleanupHashScroll();
+      };
+    }
+
     if (l) {
       l.scrollTo(0, { immediate: true, force: true });
     } else {
       window.scrollTo(0, 0);
     }
 
-    requestAnimationFrame(() => {
+    const refreshRafId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
+
+    return () => {
+      cancelAnimationFrame(refreshRafId);
+    };
   }, [pathname]);
 
   return (

@@ -2,6 +2,7 @@ import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import FooterBackToTop from "@/components/footers/FooterBackToTop";
 import Link from "next/link";
+import TrackedWhatsAppLink from "@/components/common/TrackedWhatsAppLink";
 
 import {
   CommonScrollAnimated,
@@ -190,11 +191,10 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                             </CommonScrollAnimated>
                           </div>
                           <div className="mxd-footer-nav02__list">
-                            <a
+                            <TrackedWhatsAppLink
+                              location="footer"
                               className="socials-list__item slide-right-up"
                               href="https://w.app/mindsite"
-                              target="_blank"
-                              rel="noopener noreferrer"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"
@@ -237,7 +237,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                 as="div"
                                 animation="clipIn"
                               />
-                            </a>
+                            </TrackedWhatsAppLink>
                             <Link
                               className="socials-list__item slide-right-up"
                               href="/portal/dashboard"

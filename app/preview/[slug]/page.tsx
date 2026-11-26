@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { templatesData } from "@/data/templates";
+import PreviewHireButton from "@/components/preview/PreviewHireButton";
 
 interface PreviewProps {
   params: Promise<{
@@ -296,9 +297,10 @@ export default async function TemplatePreview({ params }: PreviewProps) {
             className="flex items-center gap-4 preview-right-group"
             style={{ display: "flex", alignItems: "center", gap: "16px" }}
           >
-            <Link
+            <PreviewHireButton
+              slug={template.slug}
+              title={template.title}
               className="px-5 py-2 text-xs font-mono uppercase tracking-wider font-bold bg-white text-black hover:bg-neutral-200 transition-colors shadow-sm preview-cta-btn"
-              href={`/contact?service=template&ref=${template.slug}`}
               style={{
                 padding: "8px 20px",
                 fontSize: "12px",
@@ -310,9 +312,7 @@ export default async function TemplatePreview({ params }: PreviewProps) {
                 textDecoration: "none",
                 borderRadius: "2px",
               }}
-            >
-              Contratar este Template
-            </Link>
+            />
           </div>
         </header>
 
