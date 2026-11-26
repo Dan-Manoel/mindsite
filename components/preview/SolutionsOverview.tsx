@@ -24,7 +24,7 @@ const SOLUTIONS_PILLARS: SolutionPillarItem[] = [
   {
     number: "[01]",
     name: "Sites & Landing Pages",
-    imageSrc: "/img/services/1200x980_cpb01.webp",
+    imageSrc: "/img/services/pillar-01-sites.webp",
     imageAlt: "MindSite - Sites e Landing Pages de Alta Conversão",
     descriptionLead: "Páginas rápidas e memoráveis projetadas para",
     descriptionHighlight:
@@ -35,7 +35,7 @@ const SOLUTIONS_PILLARS: SolutionPillarItem[] = [
   {
     number: "[02]",
     name: "Lojas Virtuais (E-commerce)",
-    imageSrc: "/img/services/1200x980_cpb02.webp",
+    imageSrc: "/img/services/pillar-02-ecommerce.webp",
     imageAlt: "MindSite - Lojas Virtuais e E-commerce",
     descriptionLead:
       "E-commerce completo com checkout transparente via Pix e cartão,",
@@ -47,7 +47,7 @@ const SOLUTIONS_PILLARS: SolutionPillarItem[] = [
     id: "sistemas",
     number: "[03]",
     name: "Sistemas Web & SaaS",
-    imageSrc: "/img/services/1200x980_cpb03.webp",
+    imageSrc: "/img/services/pillar-03-saas.webp",
     imageAlt: "MindSite - Sistemas Web, Portais e SaaS",
     descriptionLead: "Portais de clientes, painéis administrativos,",
     descriptionHighlight:
@@ -58,7 +58,7 @@ const SOLUTIONS_PILLARS: SolutionPillarItem[] = [
   {
     number: "[04]",
     name: "Aplicativos & Integrações",
-    imageSrc: "/img/services/1200x980_cpb04.webp",
+    imageSrc: "/img/services/pillar-04-integracoes.webp",
     imageAlt: "MindSite - Aplicativos, Integrações e Automações com IA",
     descriptionLead: "Conectamos sua operação a WhatsApp, ERPs, CRMs,",
     descriptionHighlight:
@@ -165,6 +165,13 @@ export default function SolutionsOverview() {
                           src={item.imageSrc}
                           width={1200}
                           height={980}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            aspectRatio: "1200 / 980",
+                            objectFit: "cover",
+                            objectPosition: "center",
+                          }}
                         />
                       </div>
                       <div className="col-12 col-md-6 col-xl-4 mxd-cpb-list__data">

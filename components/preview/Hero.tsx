@@ -1,3 +1,4 @@
+import Image from "next/image";
 import CommonLoadAnimation, {
   CommonLoadItem,
 } from "@/components/animations/CommonLoadAnimation";
@@ -19,6 +20,34 @@ export default function Hero() {
           as="div"
           className="mxd-section mxd-hero-section cursor-trail loading-wrap"
         >
+          {/* Elementos 3D flutuantes sutis nas bordas laterais (desktop >= 992px, atrás da tipografia e do cursor trail) */}
+          <div
+            className="mxd-hero-float mxd-hero-float--left"
+            aria-hidden="true"
+          >
+            <Image
+              className="mxd-move-slow"
+              alt=""
+              src="/img/demo/01_comp-img.webp"
+              width={540}
+              height={540}
+              priority
+            />
+          </div>
+          <div
+            className="mxd-hero-float mxd-hero-float--right"
+            aria-hidden="true"
+          >
+            <Image
+              className="mxd-move"
+              alt=""
+              src="/img/demo/planet-01.webp"
+              width={400}
+              height={404}
+              priority
+            />
+          </div>
+
           <CommonCursorTrailWrapper className="mxd-trail-transparent-wrapper">
             <CommonCursorTrailContent className="mxd-trail-transparent-content">
               <CommonCursorTrailImage
@@ -107,15 +136,13 @@ export default function Hero() {
                           targetId="solucoes"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            SOFTWARE HOUSE & AGÊNCIA DIGITAL
+                            [ SOFTWARE HOUSE &amp; AGÊNCIA DIGITAL ]
                           </TextScramble>
                         </SmoothAnchorLink>
                       </div>
                     </CommonLoadItem>
                     <div className="mxd-hero-landing__title">
-                      <SmoothAnchorLink
-                        targetId="demo"
-                      >
+                      <SmoothAnchorLink targetId="demo">
                         <CommonAnimatedText
                           as="h1"
                           className="medium permanent loading-split"
@@ -146,53 +173,43 @@ export default function Hero() {
                       </p>
                     </CommonLoadItem>
                     <CommonLoadItem index={2}>
-                      <div
-                        className="loading-item"
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "1.6rem",
-                          marginTop: "3.2rem",
-                          position: "relative",
-                          zIndex: 20,
-                        }}
-                      >
+                      <div className="loading-item mxd-hero-editorial-actions">
                         <TrackedWhatsAppLink
                           location="hero"
                           href="https://w.app/mindsite"
-                          className="btn btn-default-icon btn-default-accent slide-right"
+                          className="mxd-hero-editorial-link"
                         >
-                          <TextScramble className="btn-caption mxd-scramble">
+                          <span
+                            className="mxd-hero-editorial-dot"
+                            aria-hidden="true"
+                          />
+                          <TextScramble className="mxd-scramble">
                             Solicitar Orçamento
                           </TextScramble>
-                          <i className="btn-icon">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              version="1.1"
-                              viewBox="0 0 18 18"
-                            >
-                              <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                            </svg>
-                          </i>
+                          <span
+                            className="mxd-hero-editorial-arrow mxd-hero-editorial-arrow--diag"
+                            aria-hidden="true"
+                          >
+                            ↗
+                          </span>
                         </TrackedWhatsAppLink>
+                        <span
+                          className="mxd-hero-editorial-divider"
+                          aria-hidden="true"
+                        />
                         <SmoothAnchorLink
                           targetId="demo"
-                          className="btn btn-default-icon btn-default-outline slide-right"
+                          className="mxd-hero-editorial-link mxd-hero-editorial-link--secondary"
                         >
-                          <TextScramble className="btn-caption mxd-scramble">
-                            Explorar Modelos ao Vivo ↓
+                          <TextScramble className="mxd-scramble">
+                            Explorar Modelos ao Vivo
                           </TextScramble>
-                          <i className="btn-icon">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              version="1.1"
-                              viewBox="0 0 18 18"
-                            >
-                              <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
-                            </svg>
-                          </i>
+                          <span
+                            className="mxd-hero-editorial-arrow mxd-hero-editorial-arrow--down"
+                            aria-hidden="true"
+                          >
+                            ↓
+                          </span>
                         </SmoothAnchorLink>
                       </div>
                     </CommonLoadItem>
