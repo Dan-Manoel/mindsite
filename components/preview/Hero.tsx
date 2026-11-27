@@ -136,7 +136,7 @@ export default function Hero() {
                           targetId="solucoes"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            [ SOFTWARE HOUSE &amp; AGÊNCIA DIGITAL ]
+                            SOFTWARE HOUSE &amp; AGÊNCIA DIGITAL
                           </TextScramble>
                         </SmoothAnchorLink>
                       </div>
@@ -164,11 +164,11 @@ export default function Hero() {
                           color: "var(--t-bright)",
                           opacity: 0.9,
                           position: "relative",
-                          zIndex: 20,
+                          zIndex: 3,
                         }}
                       >
                         Criamos sites de alta conversão, lojas virtuais,
-                        aplicativos e sistemas sob medida — prontos para escalar
+                        aplicativos e sistemas sob medida, prontos para escalar
                         suas vendas e integrar com o que você já usa.
                       </p>
                     </CommonLoadItem>

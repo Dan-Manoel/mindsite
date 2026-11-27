@@ -46,6 +46,21 @@ function clearLineStyleProps(line: HTMLElement) {
   line.style.removeProperty("transform");
 }
 
+function setLineMasksOverflow(
+  lines: Element[] | undefined,
+  overflow: "clip" | "visible",
+) {
+  if (!lines?.length) return;
+  const seen = new Set<HTMLElement>();
+  for (const line of lines) {
+    const parent = line.parentElement;
+    if (parent && parent.className.includes("-mask") && !seen.has(parent)) {
+      seen.add(parent);
+      parent.style.overflow = overflow;
+    }
+  }
+}
+
 export default function CommonLandingStack({
   children,
   ...rest
@@ -80,22 +95,26 @@ export default function CommonLandingStack({
     const descrSplits: SplitTextInstance[] = [];
 
     function animateContentIn(lines: HTMLElement[]) {
+      setLineMasksOverflow(lines, "clip");
       gsap.to(lines, {
         y: "0%",
         duration: 0.75,
         ease: "common",
         stagger: 0.08,
         overwrite: "auto",
+        onComplete: () => setLineMasksOverflow(lines, "visible"),
       });
     }
 
     function animateContentInSecond(linesDescr: HTMLElement[], tags: Element) {
+      setLineMasksOverflow(linesDescr, "clip");
       gsap.to(linesDescr, {
         y: "0%",
         duration: 0.75,
         ease: "common",
         stagger: 0.08,
         overwrite: "auto",
+        onComplete: () => setLineMasksOverflow(linesDescr, "visible"),
       });
       gsap.to(tags, { opacity: 1, duration: 0.75, ease: "common" });
     }
@@ -113,6 +132,7 @@ export default function CommonLandingStack({
         if (!lines?.length) return;
         const top = card.getBoundingClientRect().top;
         if (top >= revealY) {
+          setLineMasksOverflow(lines, "clip");
           gsap.set(lines, { y: "100%" });
           return;
         }
@@ -122,6 +142,7 @@ export default function CommonLandingStack({
           animateContentIn(lines);
         } else {
           gsap.set(lines, { y: "0%" });
+          setLineMasksOverflow(lines, "visible");
         }
       });
     }
@@ -142,6 +163,7 @@ export default function CommonLandingStack({
         if (!dLines?.length || !tag) return;
         const top = card.getBoundingClientRect().top;
         if (top > vh) {
+          setLineMasksOverflow(dLines, "clip");
           gsap.set(dLines, { y: "100%" });
           gsap.set(tag, { opacity: 0 });
           return;
@@ -154,6 +176,7 @@ export default function CommonLandingStack({
           animateContentInSecond(dLines, tag);
         } else {
           gsap.set(dLines, { y: "0%" });
+          setLineMasksOverflow(dLines, "visible");
           gsap.set(tag, { opacity: 1 });
         }
       });
@@ -271,6 +294,7 @@ export default function CommonLandingStack({
           start: "top 40%",
           onEnter: () => animateContentIn(titleLines),
           onLeaveBack: () => {
+            setLineMasksOverflow(titleLines, "clip");
             gsap.to(titleLines, {
               y: "100%",
               duration: 0.5,
@@ -284,6 +308,7 @@ export default function CommonLandingStack({
           start: "top top",
           onEnter: () => animateContentInSecond(descrLines, tag),
           onLeaveBack: () => {
+            setLineMasksOverflow(descrLines, "clip");
             gsap.to(descrLines, {
               y: "100%",
               duration: 0.5,

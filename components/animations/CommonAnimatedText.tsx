@@ -15,6 +15,21 @@ import SplitType from "split-type";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+function setSplitMasksOverflow(
+  elements: Element[] | undefined,
+  overflow: "clip" | "visible",
+): void {
+  if (!elements?.length) return;
+  const seen = new Set<HTMLElement>();
+  for (const node of elements) {
+    const parent = node.parentElement;
+    if (parent && parent.className.includes("-mask") && !seen.has(parent)) {
+      seen.add(parent);
+      parent.style.overflow = overflow;
+    }
+  }
+}
+
 export type CommonTextAnimation =
   | "none"
   | "revealType"
@@ -115,6 +130,8 @@ export default function CommonAnimatedText<T extends ElementType = "p">({
                 rotation: 1,
                 duration: 0.6,
                 stagger: { amount: 0.2 },
+                onStart: () => setSplitMasksOverflow(self.lines, "clip"),
+                onComplete: () => setSplitMasksOverflow(self.lines, "visible"),
               });
             }
 
@@ -125,7 +142,10 @@ export default function CommonAnimatedText<T extends ElementType = "p">({
                   start: "top bottom",
                   end: "top 90%",
                   toggleActions: "none play none reset",
+                  onLeaveBack: () => setSplitMasksOverflow(self.lines, "clip"),
                 },
+                onStart: () => setSplitMasksOverflow(self.lines, "clip"),
+                onComplete: () => setSplitMasksOverflow(self.lines, "visible"),
               })
               .from(self.lines, {
                 yPercent: animation === "splitLines" ? 100 : -100,
@@ -142,6 +162,8 @@ export default function CommonAnimatedText<T extends ElementType = "p">({
               duration: 0.6,
               ease: "custom",
               stagger: { amount: 0.3 },
+              onStart: () => setSplitMasksOverflow(self.chars, "clip"),
+              onComplete: () => setSplitMasksOverflow(self.chars, "visible"),
             });
           }
 
@@ -152,7 +174,10 @@ export default function CommonAnimatedText<T extends ElementType = "p">({
                 start: "top bottom",
                 end: "top 80%",
                 toggleActions: "none play none reset",
+                onLeaveBack: () => setSplitMasksOverflow(self.chars, "clip"),
               },
+              onStart: () => setSplitMasksOverflow(self.chars, "clip"),
+              onComplete: () => setSplitMasksOverflow(self.chars, "visible"),
             })
             .from(self.chars, {
               yPercent: 100,

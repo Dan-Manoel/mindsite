@@ -18,10 +18,9 @@ export const homeLinks: MenuLinkItem[] = [
 ];
 
 export const worksLinks: MenuLinkItem[] = [
-  //{ href: "/works-default", label: "Trabalhos Padrão" },
-  //{ href: "/works-grid", label: "Grade de Trabalhos" },
-  //{ href: "/works-grid-sticky", label: "Grade Fixa" },
-  //{ href: "/project-details", label: "Detalhes do Projeto" },
+  { href: "/works-grid", label: "Projetos de Clientes" },
+  { href: "/#demo", label: "Modelos Prontos (Vitrine)" },
+  { href: "/contact", label: "Projeto Sob Medida" },
 ];
 
 export const pageLinks: MenuLinkItem[] = [
