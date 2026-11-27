@@ -2,10 +2,12 @@
 
 import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 interface TrackedWhatsAppLinkProps
   extends AnchorHTMLAttributes<HTMLAnchorElement> {
   location: string;
+  message?: string;
 }
 
 const TrackedWhatsAppLink = forwardRef<
@@ -14,7 +16,8 @@ const TrackedWhatsAppLink = forwardRef<
 >(function TrackedWhatsAppLink(
   {
     location,
-    href = "https://w.app/mindsite",
+    message,
+    href,
     target = "_blank",
     rel = "noopener noreferrer",
     onClick,
@@ -23,6 +26,8 @@ const TrackedWhatsAppLink = forwardRef<
   },
   ref,
 ) {
+  const resolvedHref = href ?? getWhatsAppUrl(message);
+
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     trackWhatsAppClick(location);
     onClick?.(event);
@@ -31,7 +36,7 @@ const TrackedWhatsAppLink = forwardRef<
   return (
     <a
       ref={ref}
-      href={href}
+      href={resolvedHref}
       target={target}
       rel={rel}
       onClick={handleClick}

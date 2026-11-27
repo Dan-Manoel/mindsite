@@ -3,6 +3,10 @@ import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import FooterBackToTop from "@/components/footers/FooterBackToTop";
 import Link from "next/link";
 import TrackedWhatsAppLink from "@/components/common/TrackedWhatsAppLink";
+import {
+  MINDSITE_TEL_HREF,
+  MINDSITE_WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
 
 import {
   CommonScrollAnimated,
@@ -127,11 +131,11 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimated
                                   className="anim-uni-slide-down"
-                                  href="tel:+5511947675814"
+                                  href={MINDSITE_TEL_HREF}
                                   as="a"
                                   animation="slideDownLine"
                                 >
-                                  <span>+55 11 94767-5814</span>
+                                  <span>{MINDSITE_WHATSAPP_DISPLAY}</span>
                                 </CommonScrollAnimated>
                               </li>
                             </ul>
@@ -194,7 +198,6 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                             <TrackedWhatsAppLink
                               location="footer"
                               className="socials-list__item slide-right-up"
-                              href="https://w.app/mindsite"
                             >
                               <CommonScrollAnimated
                                 className="socials-list__divider divider-top anim-uni-clip-in"

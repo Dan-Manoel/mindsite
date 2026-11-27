@@ -9,6 +9,10 @@ import CommonLoadAnimation, {
 } from "@/components/animations/CommonLoadAnimation";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
+import {
+  MINDSITE_TEL_HREF,
+  MINDSITE_WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
 
 export default function Hero() {
   return (
@@ -107,11 +111,11 @@ export default function Hero() {
                         <CommonLoadItem index={10}>
                           <li className="loading-item">
                             <a
-                              href="tel:+12127089400"
+                              href={MINDSITE_TEL_HREF}
                               className="tag tag-s-mobile"
                             >
                               <TextScramble className="mxd-scramble">
-                                +55 11 947675814
+                                {MINDSITE_WHATSAPP_DISPLAY}
                               </TextScramble>
                             </a>
                           </li>

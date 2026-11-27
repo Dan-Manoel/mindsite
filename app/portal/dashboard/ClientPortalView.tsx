@@ -29,6 +29,7 @@ import {
   getAttachmentSignedUrlAction,
   uploadTicketAttachmentAction,
 } from "@/app/actions/portal";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { signOut } from "@/app/actions/auth";
 
 interface PortalDataProps {
@@ -792,9 +793,9 @@ export default function ClientPortalView({ initialData }: { initialData: PortalD
                 Precisa de suporte em regime de urgência crítica (servidor fora do ar)? Entre em contato direto com nossa equipe via WhatsApp de plantão.
               </p>
               <a
-                href="https://wa.me/5511999999999?text=Olá,%20sou%20cliente%20MindSite%20e%20preciso%20de%20suporte%20urgente"
+                href={getWhatsAppUrl("Olá, sou cliente MindSite e preciso de suporte urgente.")}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[var(--t-bright)] font-mono text-xs font-bold hover:text-[var(--accent)] transition-colors underline pt-1"
               >
                 <span>Falar com Gerente de Contas</span>

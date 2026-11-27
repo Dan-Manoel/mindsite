@@ -8,17 +8,16 @@ import CommonLoadAnimation, {
 } from "@/components/animations/CommonLoadAnimation";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
-import { clientProjects } from "@/data/clientProjects";
 
 export default function InnerHeadline() {
   return (
     <CommonLoadAnimation>
       <>
-        <BlurSection className="mxd-section">
+        <BlurSection className="mxd-section mxd-works-headline">
           <div className="mxd-container grid-l-container">
             {/* Bloco - Cabeçalho Interno do Portfólio de Clientes */}
             <div className="mxd-block loading-wrap">
-              <div className="inner-headline margin-bottom-subtitle">
+              <div className="inner-headline mxd-works-headline__inner">
                 <div className="container-fluid p-0">
                   <div className="row g-0">
                     <div className="col-12 mxd-grid-item">
@@ -42,57 +41,35 @@ export default function InnerHeadline() {
                     </div>
                     <div className="col-12">
                       {/* Conteúdo principal */}
-                      <div className="inner-headline__content has-large-title">
+                      <div className="mxd-works-headline__grid">
                         <div className="container-fluid p-0">
-                          <div className="row g-0">
-                            <div className="col-12 col-xl-9 mxd-grid-item">
+                          <div className="row g-0 align-items-end">
+                            <div className="col-12 col-xl-8 mxd-grid-item mxd-works-headline__main">
                               <CommonLoadItem index={0}>
-                                <span
-                                  className="loading-item"
-                                  style={{
-                                    display: "inline-block",
-                                    fontFamily: "var(--_font-accent)",
-                                    fontSize: "1.25rem",
-                                    fontWeight: 700,
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.12rem",
-                                    color: "var(--accent)",
-                                    marginBottom: "1.4rem",
-                                  }}
-                                >
+                                <span className="loading-item mxd-works-headline__eyebrow">
                                   [ PORTFÓLIO DE CLIENTES REAIS ]
                                 </span>
                               </CommonLoadItem>
-                              <div className="inner-headline__title pre-subtitle-large">
+                              <div className="mxd-works-headline__title">
                                 <CommonAnimatedText
                                   as="h1"
-                                  className="large loading-split"
+                                  className="loading-split mxd-works-headline__h1"
                                   animation="splitLinesLoad"
                                 >
                                   Projetos em produção.
-                                  <sup>({clientProjects.length})</sup>
                                 </CommonAnimatedText>
                               </div>
                               <CommonLoadItem index={1}>
-                                <div className="inner-headline__subtitle loading-item">
-                                  <p
-                                    style={{
-                                      maxWidth: "760px",
-                                      fontSize: "clamp(1.8rem, 2.2vw, 2.6rem)",
-                                      lineHeight: 1.4,
-                                      fontWeight: 500,
-                                    }}
-                                  >
-                                    Sites, e-commerces e sistemas reais
-                                    desenvolvidos pela MindSite para empresas
-                                    que precisavam crescer com presença digital
-                                    profissional.
-                                  </p>
-                                </div>
+                                <p className="loading-item mxd-works-headline__subtitle">
+                                  Sites, e-commerces e sistemas reais
+                                  desenvolvidos pela MindSite para empresas que
+                                  precisavam crescer com presença digital
+                                  profissional.
+                                </p>
                               </CommonLoadItem>
                             </div>
-                            <div className="col-12 col-xl-3 mxd-grid-item">
-                              <div className="inner-headline__tags align-end-desktop tags-large-subtitle">
+                            <div className="col-12 col-xl-4 mxd-grid-item mxd-works-headline__aside">
+                              <div className="mxd-works-headline__tags">
                                 <CommonLoadItem index={2}>
                                   <TextScramble className="tag tag-m meta-tag mxd-scramble loading-item">
                                     Sites Institucionais

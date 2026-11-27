@@ -90,7 +90,6 @@ export default function Footer1() {
                   <TrackedWhatsAppLink
                     location="footer"
                     className="btn btn-default-icon-small btn-default-fullwidth-mobile btn-default-accent slide-right"
-                    href="https://w.app/mindsite"
                   >
                     <TextScramble className="btn-caption mxd-scramble">
                       Agende uma consultoria
@@ -110,7 +109,7 @@ export default function Footer1() {
                     targetId="demo"
                   >
                     <TextScramble className="btn-caption mxd-scramble">
-                      Escale seu produto
+                      Explorar Modelos
                     </TextScramble>
                     <i className="btn-icon">
                       <svg
@@ -151,7 +150,7 @@ export default function Footer1() {
                                 <ul>
                                   {block.links.map((link) => {
                                     const isWhatsApp =
-                                      link.href.includes("w.app/mindsite");
+                                      link.href.includes("wa.me/");
                                     return (
                                       <li key={`${block.title}-${link.href}`}>
                                         {isWhatsApp ? (

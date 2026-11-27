@@ -1,4 +1,5 @@
 import type { MenuLinkItem } from "@/types/menu";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 /** Inner routes shown under “/ Institucional” (commercial & institutional routes only). */
 export const footer1InnerPageLinks: MenuLinkItem[] = [
@@ -16,7 +17,7 @@ export const footer1NavigationLinks: MenuLinkItem[] = [
 
 export const footer1QuickAccessLinks: MenuLinkItem[] = [
   { href: "/portal/dashboard", label: "Área do Cliente" },
-  { href: "https://w.app/mindsite", label: "WhatsApp Direto" },
+  { href: getWhatsAppUrl(), label: "WhatsApp Direto" },
 ];
 
 export const footer1ContentLinks: MenuLinkItem[] = [

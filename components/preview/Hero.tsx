@@ -176,7 +176,6 @@ export default function Hero() {
                       <div className="loading-item mxd-hero-editorial-actions">
                         <TrackedWhatsAppLink
                           location="hero"
-                          href="https://w.app/mindsite"
                           className="mxd-hero-editorial-link"
                         >
                           <span

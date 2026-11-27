@@ -1,6 +1,10 @@
 import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "../animations/CommonAnimatedText";
 import {
+  MINDSITE_TEL_HREF,
+  MINDSITE_WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
+import {
   CommonScrollAnimated,
   CommonScrollAnimatedLink,
 } from "@/components/animations/CommonScrollAnimated";
@@ -97,12 +101,12 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <p className="footer-data">
                   <CommonScrollAnimated
                     className="anim-uni-slide-down"
-                    href="tel:+5511947675814"
+                    href={MINDSITE_TEL_HREF}
                     as="a"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble">
-                      +55 11 947675814
+                      {MINDSITE_WHATSAPP_DISPLAY}
                     </TextScramble>
                   </CommonScrollAnimated>
                 </p>

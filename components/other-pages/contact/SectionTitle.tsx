@@ -2,6 +2,10 @@ import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
+import {
+  MINDSITE_TEL_HREF,
+  MINDSITE_WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
 export default function SectionTitle() {
   return (
     <>
@@ -79,11 +83,11 @@ export default function SectionTitle() {
                               animation="inUp"
                             >
                               <a
-                                href="tel:+12127089400"
+                                href={MINDSITE_TEL_HREF}
                                 className="tag tag-s-mobile"
                               >
                                 <TextScramble className="mxd-scramble">
-                                  +55 11 947675814
+                                  {MINDSITE_WHATSAPP_DISPLAY}
                                 </TextScramble>
                               </a>
                             </CommonScrollAnimated>

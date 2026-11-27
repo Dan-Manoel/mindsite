@@ -1,3 +1,5 @@
+import { MINDSITE_WHATSAPP_NUMBER } from "../whatsapp";
+
 export type InvoiceReminderStage =
   | "ABANDONED_3H"
   | "UPCOMING_5D"
@@ -101,7 +103,7 @@ export function renderInvoiceReminderEmailHtml(params: InvoiceReminderProps): st
   const meta = getStageMetadata(params.stage, params.clientName, params.invoiceNumber);
 
   // Formata telefone MindSite para link WhatsApp (wa.me/55${phoneClean})
-  const defaultPhone = "11999999999";
+  const defaultPhone = MINDSITE_WHATSAPP_NUMBER;
   const rawPhone =
     params.mindsitePhone ||
     process.env.NEXT_PUBLIC_MINDSITE_WHATSAPP ||

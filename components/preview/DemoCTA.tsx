@@ -21,7 +21,6 @@ export default function DemoCTA() {
                   location="cta_final"
                   className="active-cursor-accent"
                   data-cursor-text="Falar Agora"
-                  href="https://w.app/mindsite"
                 >
                   <CommonAnimatedText
                     as="h2"
@@ -62,7 +61,6 @@ export default function DemoCTA() {
                 <TrackedWhatsAppLink
                   location="cta_final"
                   className="btn btn-default-icon btn-default-icon-large btn-default-accent slide-right"
-                  href="https://w.app/mindsite"
                 >
                   <TextScramble className="btn-caption mxd-scramble">
                     Falar no WhatsApp

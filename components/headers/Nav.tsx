@@ -11,6 +11,11 @@ import { homeLinks, insightLinks, pageLinks, worksLinks } from "@/data/menu";
 import { useMxdMenuGsap, useMxdMenuGsapRefs } from "@/hooks/useMxdMenuGsap";
 import TextScramble from "@/components/animations/TextScramble";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import {
+  getWhatsAppUrl,
+  MINDSITE_TEL_HREF,
+  MINDSITE_WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
 
 /** Routes not listed in pageLinks but grouped under Pages in the overlay menu */
 const EXTRA_PAGES_ROUTES = ["/preview"];
@@ -365,13 +370,13 @@ export default function Nav({
                         <a
                           ref={contactSlots[1]}
                           className="tag tag-m"
-                          href="tel:+5511947675814"
+                          href={MINDSITE_TEL_HREF}
                         >
                           <TextScramble
                             ref={contactRevealSlots[1]}
                             className="mxd-scramble"
                           >
-                            +55 11 94767-5814
+                            {MINDSITE_WHATSAPP_DISPLAY}
                           </TextScramble>
                         </a>
                       </li>
@@ -404,7 +409,7 @@ export default function Nav({
                         <a
                           ref={contactSlots[3]}
                           className="tag tag-m"
-                          href="https://w.app/mindsite"
+                          href={getWhatsAppUrl()}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackWhatsAppClick("menu")}
