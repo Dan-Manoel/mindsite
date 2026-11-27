@@ -36,6 +36,9 @@ export default function ThemeSwitcher({
   }, []);
 
   const isDark = theme === "dark";
+  const toggleLabel = isDark
+    ? "Alternar para modo claro"
+    : "Alternar para modo escuro";
 
   return (
     <button
@@ -43,13 +46,14 @@ export default function ThemeSwitcher({
       className={`btn mxd-color-switcher ${isPermanent ? "permanent" : ""}`}
       type="button"
       role="switch"
-      aria-label="light/dark mode"
+      aria-label={toggleLabel}
+      title={toggleLabel}
       aria-checked={isDark}
       onClick={toggle}
     >
       {isDark ? (
         <>
-          <TextScramble className="switcher-text">Day</TextScramble>
+          <TextScramble className="switcher-text">Claro</TextScramble>
           <span className="switcher-icon">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -64,7 +68,7 @@ export default function ThemeSwitcher({
         </>
       ) : (
         <>
-          <TextScramble className="switcher-text">Night</TextScramble>
+          <TextScramble className="switcher-text">Escuro</TextScramble>
           <span className="switcher-icon night">
             <svg
               xmlns="http://www.w3.org/2000/svg"

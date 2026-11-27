@@ -21,7 +21,7 @@ export const footer1QuickAccessLinks: MenuLinkItem[] = [
 ];
 
 export const footer1ContentLinks: MenuLinkItem[] = [
-  { href: "/blog-creative", label: "Blog" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export type Footer1NavBlock = {

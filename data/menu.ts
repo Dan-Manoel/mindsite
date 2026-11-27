@@ -33,7 +33,5 @@ export const pageLinks: MenuLinkItem[] = [
 ];
 
 export const insightLinks: MenuLinkItem[] = [
-  { href: "/blog-standard", label: "Blog Padrão" },
-  { href: "/blog-creative", label: "Blog Criativo" },
-  { href: "/blog-article", label: "Artigo Único" },
+  { href: "/blog", label: "Blog" },
 ];

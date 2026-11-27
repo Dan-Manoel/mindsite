@@ -41,7 +41,7 @@ export default function ContentPagesStack() {
                                     <Link
                                       className="active-cursor-accent"
                                       data-cursor-text="Ver Mais"
-                                      href={`/blog-creative`}
+                                      href={`/blog`}
                                       target="_blank"
                                     >
                                       <p>Estruturas de Blog & SEO</p>

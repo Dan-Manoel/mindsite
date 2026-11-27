@@ -16,7 +16,7 @@ const N_MAIN_SPANS = 10;
 const N_CONTACT = 8;
 const N_FOOTER = 4;
 const N_DIVIDERS = 6;
-const N_ARROWS = 4;
+const N_ARROWS = 3;
 const N_ROWS = 5;
 
 function compact<T>(arr: (T | null | undefined)[]): T[] {

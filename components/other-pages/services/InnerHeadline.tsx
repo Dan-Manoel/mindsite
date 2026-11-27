@@ -88,7 +88,7 @@ export default function InnerHeadline() {
                                           targetId="services"
                                         >
                                           <TextScramble className="btn-caption mxd-scramble">
-                                            Serviços
+                                            SERVIÇOS &amp; ENGENHARIA DIGITAL
                                           </TextScramble>
                                         </SmoothAnchorLink>
                                       </div>
@@ -99,8 +99,8 @@ export default function InnerHeadline() {
                                         className="medium permanent loading-split"
                                         animation="splitLinesLoad"
                                       >
-                                        Novos padrões em{" "}
-                                        <span>excelência digital</span>
+                                        Soluções digitais feitas para vender e
+                                        escalar.
                                       </CommonAnimatedText>
                                     </div>
                                   </div>
@@ -112,7 +112,7 @@ export default function InnerHeadline() {
                                           targetId="services"
                                         >
                                           <TextScramble className="btn-caption mxd-scramble">
-                                            Role para explorar
+                                            ROLE PARA EXPLORAR
                                           </TextScramble>
                                           <i>
                                             <svg

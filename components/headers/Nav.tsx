@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AutoplayLoopVideo from "@/components/media/AutoplayLoopVideo";
 import type { MenuLinkItem } from "@/types/menu";
-import { homeLinks, insightLinks, pageLinks, worksLinks } from "@/data/menu";
+import { homeLinks, pageLinks, worksLinks } from "@/data/menu";
 import { useMxdMenuGsap, useMxdMenuGsapRefs } from "@/hooks/useMxdMenuGsap";
 import TextScramble from "@/components/animations/TextScramble";
 import { trackWhatsAppClick } from "@/lib/analytics";
@@ -66,7 +66,9 @@ export default function Nav({
   const pagesSectionActive =
     sectionHasActiveRoute(pathname, pageLinks) ||
     EXTRA_PAGES_ROUTES.some((r) => pathMatches(pathname, r));
-  const insightsSectionActive = sectionHasActiveRoute(pathname, insightLinks);
+  const blogSectionActive =
+    normalizePath(pathname) === "/blog" ||
+    normalizePath(pathname).startsWith("/blog/");
   const contactSectionActive = pathMatches(pathname, "/contact");
 
   const renderSubmenuLinks = (links: MenuLinkItem[]) =>
@@ -91,7 +93,7 @@ export default function Nav({
   );
   const footerSlots = useMemo(() => makeSlotters(g.footerSplitTargets, 4), [g]);
   const dividerSlots = useMemo(() => makeSlotters(g.dividers, 6), [g]);
-  const arrowSlots = useMemo(() => makeSlotters(g.arrows, 4), [g]);
+  const arrowSlots = useMemo(() => makeSlotters(g.arrows, 3), [g]);
   const liSlots = useMemo(() => makeSlotters(g.menuItemLis, 5), [g]);
   const toggleSlots = useMemo(() => makeSlotters(g.menuToggles, 5), [g]);
   const submenuSlots = useMemo(() => makeSlotters(g.menuSubmenus, 5), [g]);
@@ -283,10 +285,10 @@ export default function Nav({
                       </li>
                       <li
                         ref={liSlots[3]}
-                        className={parentItemClass(insightsSectionActive)}
+                        className={parentItemClass(blogSectionActive)}
                       >
                         <div ref={toggleSlots[3]} className="main-menu__toggle">
-                          <p className="main-menu__link">
+                          <Link className="main-menu__link" href={`/blog`}>
                             <span
                               ref={mainSlots[6]}
                               className="main-menu__number"
@@ -297,22 +299,10 @@ export default function Nav({
                               ref={mainSlots[7]}
                               className="main-menu__caption"
                             >
-                              Artigos
+                              Blog
                             </span>
-                          </p>
-                          <div ref={arrowSlots[3]} className="main-menu__arrow">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              version="1.1"
-                              viewBox="0 0 18 18"
-                            >
-                              <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
-                            </svg>
-                          </div>
+                          </Link>
                         </div>
-                        <ul ref={submenuSlots[3]} className="submenu">
-                          {renderSubmenuLinks(insightLinks)}
-                        </ul>
                         <div
                           ref={dividerSlots[4]}
                           className="main-menu__divider divider-bottom"

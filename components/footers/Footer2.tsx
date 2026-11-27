@@ -86,10 +86,10 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/blog-standard`}
+                                  href={`/blog`}
                                   animation="slideDownLine"
                                 >
-                                  <span>Insights</span>
+                                  <span>Blog</span>
                                 </CommonScrollAnimatedLink>
                               </li>
                               <li>

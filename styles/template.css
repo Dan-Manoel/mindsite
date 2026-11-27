@@ -681,3 +681,911 @@
   width: 100%;
   max-width: 100%;
 }
+
+/* ==========================================================================
+   ResponsivePromo Marquee — Prevent Top Clipping of "~" in "CONVERSÃO/"
+   ========================================================================== */
+.mxd-demo-marquee-02 .marquee {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.mxd-demo-marquee-02 .marquee__text {
+  line-height: 1.18;
+  padding-top: 0.14em;
+  padding-bottom: 0.04em;
+}
+
+/* ==========================================================================
+   Footer1 — Compact Vertical Spacing & White Copyright Contrast Over Clouds
+   ========================================================================== */
+.mxd-demo-footer .mxd-footer__controls-middle.controls-landing {
+  margin-top: 5.2rem;
+  margin-bottom: 1.6rem;
+}
+
+@media only screen and (min-width: 768px) {
+  .mxd-demo-footer .mxd-footer__controls-middle.controls-landing {
+    margin-top: 7.2rem;
+    margin-bottom: 2rem;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  .mxd-demo-footer .mxd-footer__controls-middle.controls-landing {
+    margin-top: 8.6rem;
+    margin-bottom: 2.2rem;
+  }
+}
+
+@media only screen and (min-width: 1600px) {
+  .mxd-demo-footer .mxd-footer__controls-middle.controls-landing {
+    margin-top: 9.4rem;
+  }
+}
+
+.mxd-demo-footer .mxd-demo-footer__foreground {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mxd-demo-footer .mxd-footer__data {
+  position: relative;
+  z-index: 5;
+}
+
+.mxd-demo-footer .mxd-footer__data .footer-data,
+.mxd-demo-footer .mxd-footer__data .footer-data.bright,
+.mxd-demo-footer .mxd-footer__data .footer-data span {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   /services Page — Deep 4-Pillar Stack Sizing & Compact Editorial CTA
+   Scoped to .mxd-services-page-stack so internal demos remain untouched.
+   ========================================================================== */
+.mxd-hero-editorial-link:hover .mxd-hero-editorial-arrow--right {
+  transform: translateX(4px);
+}
+
+.mxd-services-page-stack .mxd-stack-services__card {
+  height: auto;
+  min-height: 100svh;
+}
+
+.mxd-services-page-stack .services-card__wrapper {
+  height: auto;
+  min-height: 100svh;
+  padding: 3.4rem 2.2rem 4rem;
+  gap: 2.6rem;
+}
+
+.mxd-services-page-stack .services-card__subtitle {
+  margin-bottom: 1rem;
+}
+
+.mxd-services-page-stack .services-card__subtitle .tag {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mxd-services-page-stack .services-card__title {
+  margin-bottom: 2rem;
+}
+
+.mxd-services-page-stack .services-card__title .services-card__title-text {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: clamp(2.8rem, 7vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--t-bright);
+}
+
+.mxd-services-page-stack .services-card__tags {
+  max-width: 100%;
+  gap: 1.6rem 2.4rem;
+  margin-bottom: 2rem;
+}
+
+.mxd-services-page-stack .services-card__tags .tags-column {
+  gap: 0.45rem;
+}
+
+.mxd-services-page-stack .services-card__descr.mxd-services-card__descr {
+  margin-bottom: 0;
+  max-width: 100%;
+  font-family: var(--_font-default);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.58;
+  color: var(--t-medium);
+}
+
+.mxd-services-page-stack .services-card__descr.mxd-services-card__descr p {
+  margin: 0 0 1.2rem 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.mxd-services-page-stack .services-card__descr.mxd-services-card__descr p:last-child {
+  margin-bottom: 0;
+}
+
+.mxd-services-page-stack .services-card__image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 220px;
+  flex: none;
+}
+
+@media only screen and (min-width: 768px) {
+  .mxd-services-page-stack .services-card__wrapper {
+    padding: 4.8rem 4.8rem 5.2rem;
+    gap: 3.2rem;
+  }
+
+  .mxd-services-page-stack .services-card__image {
+    min-height: 320px;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  .mxd-services-page-stack .services-card__wrapper {
+    padding: 4.6rem 5.6rem;
+    gap: 5rem;
+    align-items: stretch;
+  }
+
+  .mxd-services-page-stack .services-card__content {
+    justify-content: space-between;
+    gap: 2.4rem;
+  }
+
+  .mxd-services-page-stack .services-card__subtitle {
+    margin-bottom: 1.2rem;
+  }
+
+  .mxd-services-page-stack .services-card__title {
+    margin-bottom: 2.2rem;
+  }
+
+  .mxd-services-page-stack .services-card__title .services-card__title-text {
+    font-size: clamp(3.4rem, 3.5vw, 5.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .mxd-services-page-stack .services-card__tags {
+    gap: 3rem;
+    margin-bottom: 0;
+  }
+
+  .mxd-services-page-stack .services-card__descr.mxd-services-card__descr {
+    max-width: 640px;
+    font-size: clamp(1.45rem, 1.05vw, 1.68rem);
+    line-height: 1.56;
+  }
+
+  .mxd-services-page-stack .services-card__image {
+    flex: 1 1 0;
+    width: auto;
+    aspect-ratio: auto;
+    min-height: 460px;
+  }
+}
+
+@media only screen and (min-width: 1600px) {
+  .mxd-services-page-stack .services-card__wrapper {
+    padding: 5.8rem 8rem;
+    gap: 7rem;
+  }
+}
+
+/* Compact Conversion CTA directly below the 4-pillar stack */
+.mxd-services-cta-section {
+  position: relative;
+  padding: 6.4rem 0 7.2rem;
+}
+
+@media only screen and (min-width: 1200px) {
+  .mxd-services-cta-section {
+    padding: 8.8rem 0 9.6rem;
+  }
+}
+
+.mxd-services-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mxd-services-cta__title {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: clamp(3rem, 3.8vw, 5.2rem);
+  line-height: 1.12;
+}
+
+.mxd-services-cta__descr {
+  max-width: 640px;
+  margin: 2rem auto 0;
+  font-family: var(--_font-default);
+  font-size: 1.65rem;
+  line-height: 1.6;
+  color: var(--t-medium);
+  text-align: center;
+}
+
+.mxd-services-cta__actions {
+  margin-top: 3.4rem;
+}
+
+/* ==========================================================================
+   /pricing Page — Stage Headers, Setup Cards, Featured Plan & Partners Window
+   ========================================================================== */
+.mxd-pricing-stage-header {
+  margin-bottom: 4.8rem;
+}
+
+.mxd-pricing-eyebrow {
+  display: inline-block;
+  font-family: var(--_font-accent);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  color: var(--accent);
+  margin-bottom: 1.4rem;
+}
+
+.mxd-pricing-stage-title h2 {
+  margin: 0;
+  max-width: 920px;
+  font-family: var(--_font-default);
+  font-size: clamp(3rem, 4.4vw, 5.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--t-bright);
+}
+
+.mxd-setup-pricing__label {
+  display: block;
+  margin-bottom: 1.6rem;
+  font-family: var(--_font-accent);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08rem;
+  color: var(--accent);
+  line-height: 1.4;
+}
+
+/* Etapa 02 — Sustentação de Infraestrutura */
+.mxd-pricing-stage-two__title {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: clamp(3rem, 4.2vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--t-bright);
+  padding-right: 2rem;
+}
+
+.mxd-pricing-stage-two__subtitle {
+  margin: 1.6rem 0 0;
+  font-family: var(--_font-default);
+  font-size: clamp(1.55rem, 1.35vw, 1.85rem);
+  line-height: 1.58;
+  color: var(--t-medium);
+}
+
+@media only screen and (min-width: 1200px) {
+  .mxd-pricing-stage-two__subtitle {
+    margin-top: 0;
+  }
+}
+
+.mxd-pricing-table__item {
+  min-width: 0;
+}
+
+.mxd-pricing-table__inner {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--st-muted);
+}
+
+.mxd-pricing-table__inner--featured {
+  border: 1.5px solid var(--accent);
+}
+
+.mxd-pricing-featured-badge {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 1.1rem;
+  margin-bottom: 1.8rem;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-family: var(--_font-accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08rem;
+  line-height: 1.2;
+  border-radius: 0.2rem;
+}
+
+/* Fix "Desenvolvimento" overflow across 375px / 768px / 1280px / 1440px */
+.mxd-pricing-table__inner .pricing-header__title,
+.mxd-pricing-table__inner .pricing-header__title.small {
+  font-size: clamp(2.2rem, 2.3vw, 3.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.mxd-pricing-table__inner .mxd-pricing-table__data {
+  flex: 0 0 auto;
+  gap: 2.8rem;
+}
+
+.pricing-data__custom-price {
+  font-family: var(--_font-default);
+  font-size: clamp(2.8rem, 2.8vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--t-bright);
+  margin-bottom: 0.6rem;
+}
+
+.mxd-pricing-plan-caption {
+  font-family: var(--_font-accent);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.mxd-pricing-card__plan-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 2.4rem;
+}
+
+.mxd-pricing-card__descr {
+  font-size: 1.5rem;
+  line-height: 1.6;
+  color: var(--t-medium);
+  margin: 0;
+}
+
+.mxd-pricing-card__cta-wrap {
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--st-muted);
+}
+
+.mxd-pricing-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1.15rem 1.8rem;
+  border: 1px solid var(--st-medium);
+  border-radius: 0.2rem;
+  font-family: var(--_font-accent);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06rem;
+  text-decoration: none;
+  color: var(--t-bright);
+  background-color: transparent;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.mxd-pricing-card__cta:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mxd-pricing-card__cta--featured {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.mxd-pricing-card__cta--featured:hover {
+  background-color: #002299;
+  border-color: #002299;
+  color: #ffffff;
+}
+
+/* Partners ("Ecossistemas em Produção") — 4-visible sliding window (Lenis-safe) */
+.mxd-partners-title-wrap {
+  max-width: 100%;
+}
+
+.mxd-partners-title {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: clamp(3.4rem, 4.6vw, 5.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--t-bright);
+}
+
+.mxd-partners-lead {
+  margin: 2rem 0 0;
+  max-width: 400px;
+  font-family: var(--_font-default);
+  font-size: 1.6rem;
+  line-height: 1.55;
+  color: var(--t-medium);
+}
+
+.mxd-partners-all-link-wrap {
+  margin-top: 2.6rem;
+}
+
+.mxd-partners-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--_font-accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06rem;
+  color: var(--t-bright);
+  text-decoration: none;
+  border-bottom: 1px solid var(--st-medium);
+  padding-bottom: 0.45rem;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.mxd-partners-all-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.mxd-partners-all-link__arrow {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.23, 0.65, 0.74, 1.09);
+}
+
+.mxd-partners-all-link:hover .mxd-partners-all-link__arrow {
+  transform: translate(3px, -3px);
+}
+
+.mxd-partners-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--st-medium);
+}
+
+.mxd-partners-counter {
+  font-family: var(--_font-accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  color: var(--t-medium);
+}
+
+.mxd-partners-nav-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.mxd-partners-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid var(--st-medium);
+  border-radius: 0.2rem;
+  background-color: transparent;
+  color: var(--t-bright);
+  font-family: var(--_font-accent);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.mxd-partners-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.mxd-partners-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.mxd-partners-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.mxd-partners-row {
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  padding: 2rem 0.6rem;
+  border-bottom: 1px solid var(--st-muted);
+  text-decoration: none;
+  color: inherit;
+  animation: mxdPartnersFadeIn 0.25s ease-out;
+  transition: border-color 0.25s ease;
+}
+
+@keyframes mxdPartnersFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mxd-partners-row:hover {
+  border-bottom-color: var(--accent);
+  text-decoration: none;
+  color: inherit;
+}
+
+.mxd-partners-row__logo {
+  position: relative;
+  flex-shrink: 0;
+  width: 110px;
+  height: 68px;
+}
+
+@media only screen and (min-width: 768px) {
+  .mxd-partners-row {
+    gap: 3.2rem;
+  }
+
+  .mxd-partners-row__logo {
+    width: 126px;
+    height: 76px;
+  }
+}
+
+.mxd-partners-row__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mxd-partners-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.mxd-partners-row__name {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--t-bright);
+  line-height: 1.25;
+  transition: color 0.25s ease;
+}
+
+.mxd-partners-row:hover .mxd-partners-row__name {
+  color: var(--accent);
+}
+
+.mxd-partners-row__arrow {
+  font-family: var(--_font-accent);
+  font-size: 1.4rem;
+  color: var(--t-medium);
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.23, 0.65, 0.74, 1.09), color 0.25s ease;
+}
+
+.mxd-partners-row:hover .mxd-partners-row__arrow {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+
+.mxd-partners-row__descr {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: 1.45rem;
+  line-height: 1.5;
+  color: var(--t-medium);
+}
+
+
+/* ==========================================================================
+   Unified Blog (/blog & /blog/[slug]) — MindSite Editorial Architecture
+   ========================================================================== */
+
+.mxd-blog-index-section,
+.mxd-blog-article-section,
+.mxd-blog-related-section {
+  position: relative;
+  z-index: 2;
+  background-color: var(--base);
+}
+
+/* Preserve editorial heading scale when article headline uses semantic <h1> */
+.mxd-article__title h1.small {
+  font-family: var(--_font-default);
+  font-weight: 700;
+  color: var(--t-bright);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  font-size: clamp(3.2rem, 4.4vw, 6.4rem);
+  margin: 0;
+}
+
+.mxd-article-author__name > span {
+  display: block;
+  color: var(--t-bright);
+}
+
+/* Interactive filter tags in /blog header */
+.mxd-blog-tag-filter {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.mxd-blog-tag-filter.is-active .tag {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Interactive category buttons in /blog sidebar */
+.mxd-blog-cat-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mxd-blog-cat-btn.is-active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mxd-blog-cat-btn.is-active span {
+  color: var(--accent);
+}
+
+/* Active filter indicator bar */
+.mxd-blog-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.4rem 1.8rem;
+  margin-bottom: 3rem;
+  border: 1px solid var(--st-muted);
+  border-radius: var(--_radius-s);
+  background-color: var(--base-tint);
+}
+
+.mxd-blog-filter-bar__label {
+  font-family: var(--_font-accent);
+  font-size: 1.3rem;
+  color: var(--t-bright);
+}
+
+.mxd-blog-filter-bar__reset {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--_font-accent);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.mxd-blog-filter-bar__reset:hover {
+  text-decoration: underline;
+}
+
+/* Empty search state */
+.mxd-blog-empty {
+  padding: 5rem 3.2rem;
+  border: 1px solid var(--st-muted);
+  border-radius: var(--_radius-m);
+  background-color: var(--base-tint);
+  text-align: left;
+}
+
+.mxd-blog-empty h3 {
+  margin: 0 0 1.2rem;
+  font-size: 2.6rem;
+  color: var(--t-bright);
+}
+
+.mxd-blog-empty p {
+  margin: 0 0 2.4rem;
+  font-size: 1.6rem;
+  line-height: 1.6;
+  color: var(--t-medium);
+  max-width: 52ch;
+}
+
+/* Pagination button states */
+.mxd-blog-pagination__item:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Discreet MindSite Commercial CTA in /blog Sidebar */
+.mxd-blog-sidebar-cta {
+  border: 1px solid var(--st-muted);
+}
+
+.mxd-blog-sidebar-cta__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.mxd-blog-sidebar-cta__heading {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--t-bright);
+  letter-spacing: -0.02em;
+}
+
+.mxd-blog-sidebar-cta__text {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: 1.5rem;
+  line-height: 1.55;
+  color: var(--t-medium);
+}
+
+.mxd-blog-sidebar-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.35rem 1.8rem;
+  border-radius: var(--_radius-s);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-family: var(--_font-accent);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.mxd-blog-sidebar-cta__btn:hover {
+  color: #ffffff;
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* Conversion CTA Block inside /blog/[slug] (replaces static fake comments) */
+.mxd-article-cta {
+  position: relative;
+  width: 100%;
+  margin: 7rem auto 0;
+  padding: 4rem 2.8rem;
+  border-top: 1px solid var(--st-medium);
+  border-bottom: 1px solid var(--st-medium);
+  background-color: var(--base-tint);
+  border-radius: var(--_radius-m);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+@media only screen and (min-width: 768px) {
+  .mxd-article-cta {
+    padding: 5.2rem 4.8rem;
+    margin-top: 8rem;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  .mxd-article-cta {
+    max-width: 870px;
+  }
+}
+
+@media only screen and (min-width: 1600px) {
+  .mxd-article-cta {
+    max-width: 900px;
+  }
+}
+
+.mxd-article-cta__eyebrow {
+  font-family: var(--_font-accent);
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.mxd-article-cta__title {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: clamp(2.4rem, 2.8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--t-bright);
+}
+
+.mxd-article-cta__text {
+  margin: 0;
+  font-family: var(--_font-default);
+  font-size: 1.65rem;
+  line-height: 1.6;
+  color: var(--t-medium);
+  max-width: 60ch;
+}
+
+.mxd-article-cta__actions {
+  margin-top: 1.2rem;
+  justify-content: flex-start;
+}
