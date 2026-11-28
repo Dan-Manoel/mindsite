@@ -11,14 +11,6 @@ import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
 import SmoothAnchorLink from "@/components/common/SmoothAnchorLink";
 
-const HERO_LINKS = [
-  { label: "Projetos", href: "/works-grid" },
-  { label: "Serviços", href: "/services" },
-  { label: "Planos", href: "/pricing" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contato", href: "/contact" },
-];
-
 export default function Hero() {
   return (
     <CommonLoadAnimation>
@@ -38,10 +30,10 @@ export default function Hero() {
                         <Link
                           className="hero-10-headline__content active-cursor-accent !normal-case"
                           data-cursor-text="Fale Comigo"
-                          href="/contact"
+                          href={`/contact`}
                           style={{
                             textTransform: "none",
-                            fontSize: "clamp(2.8rem, 9.5vw, 15rem)",
+                            fontSize: "clamp(3rem, 12vw, 24rem)",
                             lineHeight: "0.95",
                             letterSpacing: "-0.03em",
                             whiteSpace: "nowrap",
@@ -55,7 +47,7 @@ export default function Hero() {
                             animation="animCharsLoad"
                             style={{ textTransform: "none" }}
                           >
-                            Camila Duarte
+                            MINDSITE
                           </CommonAnimatedText>
                         </Link>
                       </h1>
@@ -71,7 +63,7 @@ export default function Hero() {
                       <div className="mxd-hero__mark loading-fade">
                         <span className="mark-icon" />
                         <span className="mark-text">
-                          Diretora de Arte &amp; UI/UX Designer
+                          Conheça o idealizador do projeto
                         </span>
                       </div>
                     </CommonLoadFade>
@@ -81,11 +73,10 @@ export default function Hero() {
                         className="t-bold loading-split"
                         animation="splitLinesLoad"
                       >
-                        Sou Camila Duarte.{" "}
+                        Somos a MindSite.
                         <span>
-                          Diretora de Arte e UI/UX Designer com foco em
-                          interfaces editoriais, sistemas de marca e produtos
-                          digitais memoráveis.
+                          Somos apassixonados por criar designs que contam
+                          histórias, despertam emoções e causam impacto.
                         </span>
                       </CommonAnimatedText>
                     </div>
@@ -109,10 +100,10 @@ export default function Hero() {
                       <div className="mxd-hero-10__video-btn">
                         <Link
                           className="btn btn-default-icon-small btn-default-permanent slide-right"
-                          href="/works-grid"
+                          href={`/project-details`}
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            Ver Projetos
+                            Novo Projeto
                           </TextScramble>
                           <i className="btn-icon">
                             <svg
@@ -127,17 +118,17 @@ export default function Hero() {
                       </div>
                       <div className="mxd-hero-10__video-info">
                         <div className="hero-10-video__name">
-                          <Link href="/works-grid">Sistema Editorial</Link>
+                          <Link href={`/project-details`}>MINDSITE</Link>
                         </div>
                         <div className="hero-10-video__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Direção de Arte
+                            Template
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
                             UI/UX
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marca
+                            Desenvolvimento
                           </TextScramble>
                         </div>
                       </div>
@@ -151,20 +142,76 @@ export default function Hero() {
                   <div className="mxd-hero-10__dataline">
                     <div className="mxd-hero-10__socials mxd-grid-item">
                       <ul className="mxd-socials-line column">
-                        {HERO_LINKS.map((item, idx) => (
-                          <CommonLoadItem key={item.href} index={idx}>
-                            <li className="loading-item">
-                              <Link
-                                className="mxd-socials-line__link"
-                                href={item.href}
-                              >
-                                <TextScramble className="mxd-scramble">
-                                  {item.label}
-                                </TextScramble>
-                              </Link>
-                            </li>
-                          </CommonLoadItem>
-                        ))}
+                        <CommonLoadItem index={0}>
+                          <li className="loading-item">
+                            <a
+                              className="mxd-socials-line__link"
+                              href="https://dribbble.com/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <TextScramble className="mxd-scramble">
+                                Dribbble
+                              </TextScramble>
+                            </a>
+                          </li>
+                        </CommonLoadItem>
+                        <CommonLoadItem index={1}>
+                          <li className="loading-item">
+                            <a
+                              className="mxd-socials-line__link"
+                              href="https://www.behance.net/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <TextScramble className="mxd-scramble">
+                                Behance
+                              </TextScramble>
+                            </a>
+                          </li>
+                        </CommonLoadItem>
+                        <CommonLoadItem index={2}>
+                          <li className="loading-item">
+                            <a
+                              className="mxd-socials-line__link"
+                              href="https://github.com/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <TextScramble className="mxd-scramble">
+                                Github
+                              </TextScramble>
+                            </a>
+                          </li>
+                        </CommonLoadItem>
+                        <CommonLoadItem index={3}>
+                          <li className="loading-item">
+                            <a
+                              className="mxd-socials-line__link"
+                              href="https://codepen.io/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <TextScramble className="mxd-scramble">
+                                Codepen
+                              </TextScramble>
+                            </a>
+                          </li>
+                        </CommonLoadItem>
+                        <CommonLoadItem index={4}>
+                          <li className="loading-item">
+                            <a
+                              className="mxd-socials-line__link"
+                              href="https://www.figma.com/community"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <TextScramble className="mxd-scramble">
+                                Figma Community
+                              </TextScramble>
+                            </a>
+                          </li>
+                        </CommonLoadItem>
                       </ul>
                     </div>
                     <CommonLoadFade index={2}>
