@@ -43,7 +43,7 @@ export default function ProjectsGrid() {
                         <Link
                           className="active-cursor-accent"
                           data-cursor-text="Mais Projetos"
-                          href={`/works-default`}
+                          href="/works-grid"
                         >
                           <CommonAnimatedText
                             as="h2"
@@ -75,12 +75,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-01.webp"
                               width={853}
                               height={1280}
@@ -89,28 +89,28 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr01-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-05.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-04.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-03.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-02.webp"
                               width={853}
                               height={1280}
@@ -122,23 +122,23 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Conjunto de ilustrações
+                            Core Bancário &amp; Gateway Pix
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Design
+                            Fintech
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Ilustrações
+                            APIs
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Embalagem
+                            Cloud
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marketing
+                            Segurança
                           </TextScramble>
                         </div>
                       </div>
@@ -151,12 +151,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-01.webp"
                               width={1280}
                               height={843}
@@ -165,28 +165,28 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr02-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-04.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-05.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-03.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-02.webp"
                               width={1280}
                               height={843}
@@ -198,20 +198,20 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Conceito interativo
+                            Plataforma SaaS Multi-tenant B2B
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            UI/UX
+                            SaaS
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Desenvolvimento
+                            Next.js
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Branding
+                            PostgreSQL
                           </TextScramble>
                         </div>
                       </div>
@@ -224,12 +224,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-01.webp"
                               width={1280}
                               height={1280}
@@ -238,35 +238,35 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr03-06"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-06.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-02.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-05.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-04.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-03.webp"
                               width={1280}
                               height={1280}
@@ -278,20 +278,20 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Template de estúdio criativo
+                            Motor de Dados &amp; Analytics em Nuvem
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Branding
+                            Cloud
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marketing
+                            Pipelines
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Website
+                            BI
                           </TextScramble>
                         </div>
                       </div>
@@ -304,12 +304,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-01.webp"
                               width={1280}
                               height={853}
@@ -318,42 +318,42 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr04-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-02.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-03.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-04.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-05.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-06"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-06.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-07"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-07.webp"
                               width={1280}
                               height={853}
@@ -365,20 +365,20 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Conceito interativo
+                            Portal Corporativo de Operações
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Branding
+                            ERP
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marketing
+                            Automação
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Website
+                            Web App
                           </TextScramble>
                         </div>
                       </div>
@@ -391,12 +391,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-01.webp"
                               width={853}
                               height={1280}
@@ -405,35 +405,35 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr05-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-04.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-05.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-06"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-06.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-03.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-02.webp"
                               width={853}
                               height={1280}
@@ -445,20 +445,20 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Conceito interativo
+                            Suite de Cibersegurança &amp; Auditoria
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Branding
+                            Zero Trust
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marketing
+                            Compliance
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Website
+                            Logs
                           </TextScramble>
                         </div>
                       </div>
@@ -471,12 +471,12 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-01.webp"
                               width={1280}
                               height={1280}
@@ -485,42 +485,42 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr06-07"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-07.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-06"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-06.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-05"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-05.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-04"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-04.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-03"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-03.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-02"
-                              alt="Project Preview Image"
+                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-02.webp"
                               width={1280}
                               height={1280}
@@ -532,20 +532,20 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
-                            Conceito interativo
+                            Ecossistema de Integrações &amp; Webhooks
                           </Link>
                         </div>
                         <div className="mxd-project-item__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Branding
+                            Microsserviços
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Marketing
+                            APIs
                           </TextScramble>
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Website
+                            DevOps
                           </TextScramble>
                         </div>
                       </div>
@@ -569,7 +569,6 @@ export default function ProjectsGrid() {
                               >
                                 <path d="M143.9,0v28.8h-28.8V0h28.8ZM143.9,28.8v28.8h28.8v-28.8h-28.8ZM172.7,57.6v28.8h28.8v-28.8h-28.8ZM230.2,115.2v-28.8h-28.8v28.8H0v28.8h201.4v28.8h28.8v-28.8h28.8v-28.8h-28.8ZM172.7,201.6h28.8v-28.8h-28.8v28.8ZM143.9,230.4h28.8v-28.8h-28.8v28.8ZM114.3,260h28.8v-28.8h-28.8v28.8Z" />
                               </svg>
-                              {/* <Image   alt="MINDSITE Image"    src="/img/cursor-trail-transparent/07_trail.webp" width="400" height="480" /> */}
                             </CommonScrollAnimated>
                           </div>
                           <div className="col-12 col-md-6 col-xl-4 mxd-object-link__item justify-end">
@@ -581,7 +580,7 @@ export default function ProjectsGrid() {
                               >
                                 <Link
                                   className="btn btn-line btn-line-default"
-                                  href={`/works-default`}
+                                  href="/works-grid"
                                 >
                                   <TextScramble className="btn-caption mxd-scramble">
                                     Todos os Projetos
@@ -591,14 +590,14 @@ export default function ProjectsGrid() {
                               <CommonScrollAnimatedLink
                                 className="mxd-object-link__media active-cursor-permanent anim-uni-in-up"
                                 data-cursor-text="Todos os Projetos"
-                                href={`/works-default`}
+                                href="/works-grid"
                                 animation="inUp"
                               >
                                 <MxdImgAnim
                                   main={
                                     <Image
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all03.webp"
                                       width={800}
                                       height={450}
@@ -608,7 +607,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all02"
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all02.webp"
                                       width={800}
                                       height={450}
@@ -616,7 +615,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all01"
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all01.webp"
                                       width={800}
                                       height={450}
@@ -624,7 +623,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all04"
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all04.webp"
                                       width={800}
                                       height={450}
@@ -632,7 +631,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all05"
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all05.webp"
                                       width={800}
                                       height={450}
@@ -640,7 +639,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all06"
                                       className="centered-y"
-                                      alt="Project Preview Image"
+                                      alt="Nexus Engenharia — Prévia do portfólio"
                                       src="/img/works/800x450_all06.webp"
                                       width={800}
                                       height={450}

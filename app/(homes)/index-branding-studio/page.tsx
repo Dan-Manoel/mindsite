@@ -9,19 +9,19 @@ import ParallaxDivider from "@/components/homes/index-branding-studio/ParallaxDi
 import BlogPreview from "@/components/homes/index-branding-studio/BlogPreview";
 import CTAWithMarquee from "@/components/homes/index-branding-studio/CTAWithMarquee";
 export const metadata: Metadata = {
-  title: "Mindsite | Agencia digital",
+  title: "Atelier Kroma — Estúdio de Branding | MindSite",
   description:
-    "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+    "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
   openGraph: {
-    title: "Mindsite | Agencia digital",
+    title: "Atelier Kroma — Estúdio de Branding | MindSite",
     description:
-      "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+      "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
     images: [
       {
         url: "/img/logo_og.webp",
         width: 1599,
         height: 715,
-        alt: "Mindsite | Agencia digital",
+        alt: "Atelier Kroma — Estúdio de Branding",
         type: "image/webp",
       },
     ],
@@ -29,15 +29,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mindsite | Agencia digital",
+    title: "Atelier Kroma — Estúdio de Branding | MindSite",
     description:
-      "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+      "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
     images: [
       {
         url: "/img/logo_og.webp",
         width: 1599,
         height: 715,
-        alt: "Mindsite | Agencia digital",
+        alt: "Atelier Kroma — Estúdio de Branding",
       },
     ],
   },
@@ -53,15 +53,15 @@ export default function IndexBrandingStudioPage() {
         captionCursorText={"O Que\u00a0Fazemos"}
         captionHref="/services"
       >
-        Agência digital especializada em
-        <span>design inovador</span> &amp; <span>desenvolvimento de ponta</span>
+        Atelier Kroma — estúdio boutique especializado em{" "}
+        <span>identidade visual</span> &amp; <span>sistemas de marca</span>
       </DividerStickyCaption>
       <DividerStickyImages ctaHref="/services" ctaLabel="Processo" />
       <SplitDescription />
       <ParallaxDivider />
       <BlogPreview />
       <CTAWithMarquee />
-      <Footer2 />
+      <Footer2 name="Atelier Kroma" />
     </>
   );
 }

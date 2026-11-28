@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "../animations/CommonAnimatedText";
 import {
@@ -11,7 +12,7 @@ import {
 import TextScramble from "@/components/animations/TextScramble";
 import FooterBackToTop from "@/components/footers/FooterBackToTop";
 
-export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
+export default function Footer3({ name = "MindSite" }: { name?: string }) {
   return (
     <BlurSection as="footer" className="mxd-footer">
       <div className="mxd-container grid-l-container">
@@ -23,7 +24,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <li className="footer-nav-v01__item">
                   <CommonScrollAnimatedLink
                     className="anim-uni-slide-down"
-                    href={`/`}
+                    href="/"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble mxd-slide-down">
@@ -34,7 +35,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <li className="footer-nav-v01__item">
                   <CommonScrollAnimatedLink
                     className="anim-uni-slide-down"
-                    href={`/works-default`}
+                    href="/works-grid"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble mxd-slide-down">
@@ -45,7 +46,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <li className="footer-nav-v01__item">
                   <CommonScrollAnimatedLink
                     className="anim-uni-slide-down"
-                    href={`/about-us`}
+                    href="/about-us"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble mxd-slide-down">
@@ -56,7 +57,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <li className="footer-nav-v01__item">
                   <CommonScrollAnimatedLink
                     className="anim-uni-slide-down"
-                    href={`/services`}
+                    href="/services"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble mxd-slide-down">
@@ -67,7 +68,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <li className="footer-nav-v01__item">
                   <CommonScrollAnimatedLink
                     className="anim-uni-slide-down"
-                    href={`/contact`}
+                    href="/contact"
                     animation="slideDownLine"
                   >
                     <TextScramble className="mxd-scramble mxd-slide-down">
@@ -89,7 +90,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                 <p className="footer-data">
                   <CommonScrollAnimated
                     className="anim-uni-slide-down"
-                    href="mailto:contato@mindsite.com.br?subject=Message%20from%20your%20site"
+                    href="mailto:contato@mindsite.com.br?subject=Contato%20pelo%20site"
                     as="a"
                     animation="slideDownLine"
                   >
@@ -136,7 +137,7 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                   animation="slideDownLine"
                 >
                   <span className="mxd-slide-down">
-                    Copyright MINDSITE. Todos os direitos reservados
+                    Copyright {name}. Todos os direitos reservados
                   </span>
                 </CommonScrollAnimated>
                 <CommonScrollAnimated
@@ -152,12 +153,12 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
 
         {/* Footer Block - Fullwidth Text Start */}
         <div className="mxd-block" style={{ paddingTop: "2.5rem" }}>
-          <div 
+          <div
             className="mxd-footer__fw-mark mxd-grid-item"
             style={{ overflow: "visible", paddingTop: "1.5rem" }}
           >
             <div className="fw-mark__wrap" style={{ overflow: "visible" }}>
-              <div 
+              <div
                 className="fw-mark__content"
                 style={{ lineHeight: "1.15", paddingTop: "0.5rem" }}
               >
@@ -185,64 +186,37 @@ export default function Footer3({ name = "MINDSITE" }: { name?: string }) {
                   animation="fadeIn"
                 >
                   <li>
-                    <a
-                      className="mxd-socials-line__link"
-                      href="https://dribbble.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <Link className="mxd-socials-line__link" href="/works-grid">
                       <TextScramble className="mxd-scramble">
-                        Dribbble
+                        Projetos
                       </TextScramble>
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a
-                      className="mxd-socials-line__link"
-                      href="https://www.behance.net/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <Link className="mxd-socials-line__link" href="/services">
                       <TextScramble className="mxd-scramble">
-                        Behance
+                        Serviços
                       </TextScramble>
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a
-                      className="mxd-socials-line__link"
-                      href="https://github.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <Link className="mxd-socials-line__link" href="/pricing">
                       <TextScramble className="mxd-scramble">
-                        Github
+                        Planos
                       </TextScramble>
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a
-                      className="mxd-socials-line__link"
-                      href="https://codepen.io/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <TextScramble className="mxd-scramble">
-                        Codepen
-                      </TextScramble>
-                    </a>
+                    <Link className="mxd-socials-line__link" href="/blog">
+                      <TextScramble className="mxd-scramble">Blog</TextScramble>
+                    </Link>
                   </li>
                   <li>
-                    <a
-                      className="mxd-socials-line__link"
-                      href="https://www.figma.com/community"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <Link className="mxd-socials-line__link" href="/contact">
                       <TextScramble className="mxd-scramble">
-                        Figma Community
+                        Contato
                       </TextScramble>
-                    </a>
+                    </Link>
                   </li>
                 </CommonScrollAnimated>
               </div>

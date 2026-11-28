@@ -34,14 +34,14 @@ export default function CTA() {
                       <Link
                         className="active-cursor-permanent"
                         data-cursor-text="Fale Conosco"
-                        href={`/contact`}
+                        href="/contact"
                       >
                         <CommonAnimatedText
                           as="h2"
                           className="permanent reveal-type"
                           animation="revealType"
                         >
-                          Vamos falar sobre o seu projeto
+                          Vamos dar forma à sua próxima ideia na Forma &amp; Luz
                         </CommonAnimatedText>
                       </Link>
                     </div>

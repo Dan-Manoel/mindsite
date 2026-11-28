@@ -49,15 +49,13 @@ export default function AboutMission() {
                           className="t-bold t-extra t-opposite mxd-split-lines"
                           animation="splitLines"
                         >
-                          O web design evolui em ritmo acelerado, e me dedico
-                          para estar sempre à frente. Ferramentas e tecnologias
-                          modernas permitem criar sites com um visual marcante e
-                          navegação intuitiva.
+                          Na Vértice Studio, unimos direção de arte e engenharia
+                          web para construir produtos digitais que se destacam
+                          pela clareza e velocidade.{" "}
                           <span>
-                            A união de design e engenharia nos possibilita
-                            construir experiências digitais únicas, conectando
-                            propósitos e transformando ideias em soluções
-                            memoráveis.
+                            Transformamos desafios complexos de negócio em
+                            experiências web memoráveis, prontas para escalar
+                            com a sua marca.
                           </span>
                         </CommonAnimatedText>
                       </div>
@@ -75,11 +73,11 @@ export default function AboutMission() {
                 <div className="fullwidth-text__content base">
                   <Link
                     className="hero-10-headline__content active-cursor-accent !normal-case"
-                    data-cursor-text="Fale Comigo"
+                    data-cursor-text="Fale Conosco"
                     href={`/contact`}
                     style={{
                       textTransform: "none",
-                      fontSize: "clamp(3.5rem, 18vw, 28rem)",
+                      fontSize: "clamp(3.2rem, 11vw, 18rem)",
                       lineHeight: "0.95",
                       letterSpacing: "-0.03em",
                       whiteSpace: "nowrap",
@@ -93,7 +91,7 @@ export default function AboutMission() {
                       animation="animCharsLoad"
                       style={{ textTransform: "none" }}
                     >
-                      MINDSITE
+                      VÉRTICE
                     </CommonAnimatedText>
                   </Link>
                 </div>

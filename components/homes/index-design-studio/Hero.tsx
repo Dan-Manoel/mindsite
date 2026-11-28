@@ -82,35 +82,35 @@ export default function Hero() {
                         <CommonLoadItem index={5}>
                           <li className="loading-item">
                             <TextScramble className="tag tag-s-mobile tag-permanent-medium mxd-scramble">
-                              UI/UX
+                              Design Editorial
                             </TextScramble>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={6}>
                           <li className="loading-item">
                             <TextScramble className="tag tag-s-mobile tag-permanent-medium mxd-scramble">
-                              Design de Apps
+                              Direção Criativa
                             </TextScramble>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={7}>
                           <li className="loading-item">
                             <TextScramble className="tag tag-s-mobile tag-permanent-medium mxd-scramble">
-                              Desenvolvimento
+                              Web Design
                             </TextScramble>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={8}>
                           <li className="loading-item">
                             <TextScramble className="tag tag-s-mobile tag-permanent-medium mxd-scramble">
-                              Branding
+                              Identidade
                             </TextScramble>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={9}>
                           <li className="loading-item">
                             <TextScramble className="tag tag-s-mobile tag-permanent-medium mxd-scramble">
-                              Animação
+                              Motion
                             </TextScramble>
                           </li>
                         </CommonLoadItem>
@@ -137,9 +137,9 @@ export default function Hero() {
                       className="t-bold t-permanent loading-split"
                       animation="splitLinesLoad"
                     >
-                      Somos um estúdio de design criativo especializado em
+                      Forma &amp; Luz — estúdio de design especializado em
                       <span>
-                        {" "}design inovador e desenvolvimento de ponta
+                        {" "}design editorial, web e direção criativa
                       </span>
                     </CommonAnimatedText>
                   </div>

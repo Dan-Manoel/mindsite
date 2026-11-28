@@ -10,8 +10,9 @@ import ParallaxDividerImage from "@/components/homes/index-digital-agency/Parall
 import BlogPreview from "@/components/homes/index-digital-agency/BlogPreview";
 import Divider from "@/components/homes/index-digital-agency/Divider";
 export const metadata: Metadata = {
-  title: "Agência Digital | Mindsite - Agência Digital",
-  description: "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+  title: "Pulso Digital | Agência Digital de Performance, Design e Engenharia Web",
+  description:
+    "Pulso Digital — agência digital focada em design de alta conversão, performance web e engenharia de produtos digitais.",
 };
 export default function IndexDigitalAgencyPage() {
   return (
@@ -27,7 +28,7 @@ export default function IndexDigitalAgencyPage() {
         <BlogPreview />
         <Divider />
       </>
-      <Footer3 />
+      <Footer3 name="Pulso Digital" />
     </>
   );
 }

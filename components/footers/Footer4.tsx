@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BlurSection from "@/components/animations/BlurSection";
 import CommonAnimatedText from "../animations/CommonAnimatedText";
 import FooterBackToTop from "@/components/footers/FooterBackToTop";
@@ -10,7 +11,15 @@ import {
   CommonScrollAnimatedLink,
 } from "@/components/animations/CommonScrollAnimated";
 
-export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
+const FOOTER4_ECOSYSTEM_LINKS = [
+  { number: "[01]", label: "Sobre Nós", href: "/about-us" },
+  { number: "[02]", label: "Serviços", href: "/services" },
+  { number: "[03]", label: "Projetos", href: "/works-grid" },
+  { number: "[04]", label: "Blog", href: "/blog" },
+  { number: "[05]", label: "Contato", href: "/contact" },
+];
+
+export default function Footer4({ name = "MindSite" }: { name?: string }) {
   return (
     <BlurSection as="footer" className="mxd-footer">
       <div className="mxd-container grid-l-container">
@@ -38,7 +47,7 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/index-personal-portfolio`}
+                                  href="/"
                                   animation="slideDownLine"
                                 >
                                   <span>Início</span>
@@ -47,16 +56,16 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/about-me`}
+                                  href="/about-us"
                                   animation="slideDownLine"
                                 >
-                                  <span>Sobre mim</span>
+                                  <span>Sobre Nós</span>
                                 </CommonScrollAnimatedLink>
                               </li>
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/works-default`}
+                                  href="/works-grid"
                                   animation="slideDownLine"
                                 >
                                   <span>Projetos</span>
@@ -65,7 +74,7 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/services`}
+                                  href="/services"
                                   animation="slideDownLine"
                                 >
                                   <span>Serviços</span>
@@ -74,25 +83,16 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/team`}
+                                  href="/blog"
                                   animation="slideDownLine"
                                 >
-                                  <span>Equipe</span>
+                                  <span>Blog</span>
                                 </CommonScrollAnimatedLink>
                               </li>
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/blog-standard`}
-                                  animation="slideDownLine"
-                                >
-                                  <span>Insights</span>
-                                </CommonScrollAnimatedLink>
-                              </li>
-                              <li>
-                                <CommonScrollAnimatedLink
-                                  className="anim-uni-slide-down"
-                                  href={`/contact`}
+                                  href="/contact"
                                   animation="slideDownLine"
                                 >
                                   <span>Contato</span>
@@ -118,7 +118,7 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimated
                                   className="anim-uni-slide-down"
-                                  href="mailto:contato@mindsite.com.br?subject=Message%20from%20your%20site"
+                                  href="mailto:contato@mindsite.com.br?subject=Contato%20pelo%20site"
                                   as="a"
                                   animation="slideDownLine"
                                 >
@@ -153,7 +153,7 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/pricing`}
+                                  href="/pricing"
                                   animation="slideDownLine"
                                 >
                                   <span>Planos</span>
@@ -162,7 +162,7 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/faq`}
+                                  href="/faq"
                                   animation="slideDownLine"
                                 >
                                   <span>Perguntas Frequentes</span>
@@ -192,246 +192,55 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                             </CommonScrollAnimated>
                           </div>
                           <div className="mxd-footer-nav02__list">
-                            <a
-                              className="socials-list__item slide-right-up"
-                              href="https://dribbble.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-top anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                              <div className="socials-list__info">
-                                <CommonScrollAnimated
-                                  className="socials-list__number anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>[01]</span>
-                                </CommonScrollAnimated>
-                                <CommonScrollAnimated
-                                  className="socials-list__name anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>Dribbble</span>
-                                </CommonScrollAnimated>
-                              </div>
-                              <CommonScrollAnimated
-                                className="socials-list__arrow anim-uni-slide-down"
-                                as="div"
-                                animation="slideDownLine"
+                            {FOOTER4_ECOSYSTEM_LINKS.map((item) => (
+                              <Link
+                                key={item.href}
+                                className="socials-list__item slide-right-up"
+                                href={item.href}
                               >
-                                <i>
-                                  <svg
-                                    version="1.1"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 18 18"
+                                <CommonScrollAnimated
+                                  className="socials-list__divider divider-top anim-uni-clip-in"
+                                  as="div"
+                                  animation="clipIn"
+                                />
+                                <div className="socials-list__info">
+                                  <CommonScrollAnimated
+                                    className="socials-list__number anim-uni-slide-down"
+                                    as="div"
+                                    animation="slideDownLine"
                                   >
-                                    <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                                  </svg>
-                                </i>
-                              </CommonScrollAnimated>
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-bottom anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                            </a>
-                            <a
-                              className="socials-list__item slide-right-up"
-                              href="https://www.behance.net/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-top anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                              <div className="socials-list__info">
-                                <CommonScrollAnimated
-                                  className="socials-list__number anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>[02]</span>
-                                </CommonScrollAnimated>
-                                <CommonScrollAnimated
-                                  className="socials-list__name anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>Behance</span>
-                                </CommonScrollAnimated>
-                              </div>
-                              <CommonScrollAnimated
-                                className="socials-list__arrow anim-uni-slide-down"
-                                as="div"
-                                animation="slideDownLine"
-                              >
-                                <i>
-                                  <svg
-                                    version="1.1"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 18 18"
+                                    <span>{item.number}</span>
+                                  </CommonScrollAnimated>
+                                  <CommonScrollAnimated
+                                    className="socials-list__name anim-uni-slide-down"
+                                    as="div"
+                                    animation="slideDownLine"
                                   >
-                                    <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                                  </svg>
-                                </i>
-                              </CommonScrollAnimated>
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-bottom anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                            </a>
-                            <a
-                              className="socials-list__item slide-right-up"
-                              href="https://github.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-top anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                              <div className="socials-list__info">
+                                    <span>{item.label}</span>
+                                  </CommonScrollAnimated>
+                                </div>
                                 <CommonScrollAnimated
-                                  className="socials-list__number anim-uni-slide-down"
+                                  className="socials-list__arrow anim-uni-slide-down"
                                   as="div"
                                   animation="slideDownLine"
                                 >
-                                  <span>[03]</span>
+                                  <i>
+                                    <svg
+                                      version="1.1"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 18 18"
+                                    >
+                                      <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
+                                    </svg>
+                                  </i>
                                 </CommonScrollAnimated>
                                 <CommonScrollAnimated
-                                  className="socials-list__name anim-uni-slide-down"
+                                  className="socials-list__divider divider-bottom anim-uni-clip-in"
                                   as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>Github</span>
-                                </CommonScrollAnimated>
-                              </div>
-                              <CommonScrollAnimated
-                                className="socials-list__arrow anim-uni-slide-down"
-                                as="div"
-                                animation="slideDownLine"
-                              >
-                                <i>
-                                  <svg
-                                    version="1.1"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 18 18"
-                                  >
-                                    <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                                  </svg>
-                                </i>
-                              </CommonScrollAnimated>
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-bottom anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                            </a>
-                            <a
-                              className="socials-list__item slide-right-up"
-                              href="https://codepen.io/"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-top anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                              <div className="socials-list__info">
-                                <CommonScrollAnimated
-                                  className="socials-list__number anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>[04]</span>
-                                </CommonScrollAnimated>
-                                <CommonScrollAnimated
-                                  className="socials-list__name anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>Codepen</span>
-                                </CommonScrollAnimated>
-                              </div>
-                              <CommonScrollAnimated
-                                className="socials-list__arrow anim-uni-slide-down"
-                                as="div"
-                                animation="slideDownLine"
-                              >
-                                <i>
-                                  <svg
-                                    version="1.1"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 18 18"
-                                  >
-                                    <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                                  </svg>
-                                </i>
-                              </CommonScrollAnimated>
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-bottom anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                            </a>
-                            <a
-                              className="socials-list__item slide-right-up"
-                              href="https://www.figma.com/community"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-top anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                              <div className="socials-list__info">
-                                <CommonScrollAnimated
-                                  className="socials-list__number anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>[05]</span>
-                                </CommonScrollAnimated>
-                                <CommonScrollAnimated
-                                  className="socials-list__name anim-uni-slide-down"
-                                  as="div"
-                                  animation="slideDownLine"
-                                >
-                                  <span>Figma Community</span>
-                                </CommonScrollAnimated>
-                              </div>
-                              <CommonScrollAnimated
-                                className="socials-list__arrow anim-uni-slide-down"
-                                as="div"
-                                animation="slideDownLine"
-                              >
-                                <i>
-                                  <svg
-                                    version="1.1"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 18 18"
-                                  >
-                                    <path d="M18,0v14.4h-3.6V7.2h-3.6V3.6H3.6V0H18z M7.2,10.8h3.6V7.2H7.2C7.2,7.2,7.2,10.8,7.2,10.8z M3.6,14.4h3.6v-3.6H3.6V14.4z M0,18h3.6v-3.6H0V18z" />
-                                  </svg>
-                                </i>
-                              </CommonScrollAnimated>
-                              <CommonScrollAnimated
-                                className="socials-list__divider divider-bottom anim-uni-clip-in"
-                                as="div"
-                                animation="clipIn"
-                              />
-                            </a>
+                                  animation="clipIn"
+                                />
+                              </Link>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -467,12 +276,12 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
 
         {/* Footer Block - Fullwidth Text Start */}
         <div className="mxd-block" style={{ paddingTop: "2.5rem" }}>
-          <div 
+          <div
             className="mxd-footer__fw-mark mxd-grid-item"
             style={{ overflow: "visible", paddingTop: "1.5rem" }}
           >
             <div className="fw-mark__wrap" style={{ overflow: "visible" }}>
-              <div 
+              <div
                 className="fw-mark__content"
                 style={{ lineHeight: "1.15", paddingTop: "0.5rem" }}
               >
@@ -501,7 +310,9 @@ export default function Footer4({ name = "MINDSITE" }: { name?: string }) {
                     animation="fadeIn"
                   >
                     <p className="footer-data">
-                      <span>Copyright MINDSITE. Todos os direitos reservados</span>
+                      <span>
+                        Copyright {name}. Todos os direitos reservados
+                      </span>
                     </p>
                   </CommonScrollAnimated>
                 </div>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import TextScramble from "@/components/animations/TextScramble";
-import { digitalDesignerProjectsShowcase } from "@/data/projects";
+import { digitalAgencyProjectsShowcase } from "@/data/projects";
 import CommonProjectsClip, {
   CommonProjectsClipBackground,
   CommonProjectsClipItem,
@@ -16,7 +16,7 @@ export default function ProjectsShowcase() {
         <CommonProjectsClip className="mxd-showcase-clip">
           {/* backgrounds */}
           <div>
-            {digitalDesignerProjectsShowcase.map((project, index) => (
+            {digitalAgencyProjectsShowcase.map((project, index) => (
               <CommonProjectsClipTrigger
                 key={`bg-${project.bgImageSrc}`}
                 index={index}
@@ -38,7 +38,7 @@ export default function ProjectsShowcase() {
           {/* items */}
           <div className="mxd-showcase-clip__track">
             <div className="mxd-showcase-clip__sticky">
-              {digitalDesignerProjectsShowcase.map((project, index) => (
+              {digitalAgencyProjectsShowcase.map((project, index) => (
                 <CommonProjectsClipItem
                   key={`item-${project.cardImageSrc}`}
                   as={Link}

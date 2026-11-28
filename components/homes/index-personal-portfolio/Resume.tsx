@@ -1,10 +1,80 @@
 "use client";
 
+import Link from "next/link";
 import PinnedSection from "@/components/animations/PinnedSection";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import Image from "next/image";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
+
+const EXPERIENCE_ITEMS = [
+  {
+    role: "Diretora de Arte & UI/UX Sênior",
+    company: "Estúdio Alvorada",
+    period: "2024 - atual",
+    image: "/img/illustrations/resume01.webp",
+  },
+  {
+    role: "Lead Product Designer",
+    company: "Vórtice Digital",
+    period: "2022 - 2024",
+    image: "/img/illustrations/resume02.webp",
+  },
+  {
+    role: "Designer de Marca Sênior",
+    company: "Casa Forma Branding",
+    period: "2020 - 2022",
+    image: "/img/illustrations/resume03.webp",
+  },
+  {
+    role: "UI Designer",
+    company: "Núcleo Interativo",
+    period: "2018 - 2020",
+    image: "/img/illustrations/resume04.webp",
+  },
+  {
+    role: "Designer Gráfico",
+    company: "Atelier Tipográfico SP",
+    period: "2016 - 2018",
+    image: "/img/illustrations/resume05.webp",
+  },
+];
+
+const EDUCATION_ITEMS = [
+  {
+    course: "Pós-graduação em UX & Produto",
+    institution: "ESPM São Paulo",
+    period: "2021 - 2022",
+    image: "/img/illustrations/resume08.webp",
+  },
+  {
+    course: "Bacharelado em Design Gráfico",
+    institution: "FAU-USP",
+    period: "2015 - 2019",
+    image: "/img/illustrations/resume07.webp",
+  },
+  {
+    course: "Direção de Arte Editorial",
+    institution: "Panamericana Escola de Arte",
+    period: "2017 - 2018",
+    image: "/img/illustrations/resume06.webp",
+  },
+];
+
+const TOOLBOX_LEFT = [
+  { name: "Design de Interface", icon: "/img/tech/icon-figma.svg" },
+  { name: "Adobe Photoshop", icon: "/img/tech/icon-photoshop.svg" },
+  { name: "Adobe Illustrator", icon: "/img/tech/icon-illustrator.svg" },
+  { name: "Sketch", icon: "/img/tech/icon-sketch.svg" },
+];
+
+const TOOLBOX_RIGHT = [
+  { name: "Blender 3D", icon: "/img/tech/icon-blender.svg" },
+  { name: "Direção Visual & IA", icon: "/img/tech/icon-midjourney.svg" },
+  { name: "Prototipação Web", icon: "/img/tech/icon-unicorn.svg" },
+  { name: "Notion", icon: "/img/tech/icon-notion.svg" },
+];
+
 export default function Resume() {
   return (
     <>
@@ -34,10 +104,10 @@ export default function Resume() {
                     </div>
                     <div className="col-12 col-xl-8 mxd-grid-item">
                       <div className="mxd-section-title__title pre-caption-extra">
-                        <a
+                        <Link
                           className="active-cursor-accent"
-                          data-cursor-text="Baixar CV"
-                          href="#0"
+                          data-cursor-text="Fale Comigo"
+                          href="/contact"
                         >
                           <CommonAnimatedText
                             as="h2"
@@ -46,9 +116,9 @@ export default function Resume() {
                           >
                             Minha jornada
                             <br />
-                            digital
+                            criativa
                           </CommonAnimatedText>
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -61,18 +131,21 @@ export default function Resume() {
                     <div className="col-12 col-xl-8 mxd-grid-item">
                       <div className="mxd-section-info__descr">
                         <p className="t-extra t-bold">
-                          <a data-cursor-text="Baixar CV" href="#0">
+                          <Link data-cursor-text="Fale Comigo" href="/contact">
                             <CommonAnimatedText
                               as="span"
                               className="active-cursor-accent mxd-split-lines"
                               animation="splitLines"
                             >
-                              O web design está evoluindo rapidamente e busco estar sempre na frente.
+                              Mais de oito anos conectando direção de arte,
+                              branding e design de produto em São Paulo.{" "}
                               <span>
-                                Ferramentas e tecnologias emergentes me permitem criar sites visualmente impressionantes e com funcionalidade impecável.
+                                Construo sistemas visuais sólidos e interfaces
+                                editoriais que elevam o valor percebido de cada
+                                marca.
                               </span>
                             </CommonAnimatedText>
-                          </a>
+                          </Link>
                         </p>
                       </div>
                     </div>
@@ -81,7 +154,8 @@ export default function Resume() {
               </div>
             </div>
             {/* Section Title v06 End */}
-            {/* Section Subtitle v01 Start */}
+
+            {/* Section Subtitle [01] Experiência */}
             <div className="mxd-block">
               <div className="mxd-section-subtitle padding-info-top">
                 <div className="container-fluid p-0">
@@ -104,198 +178,48 @@ export default function Resume() {
                 </div>
               </div>
             </div>
-            {/* Section Subtitle v01 End */}
-            {/* Block - Resume List Start */}
+
             <div className="mxd-block">
               <div className="mxd-resume">
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Designer de UI/UX</p>
+                {EXPERIENCE_ITEMS.map((item) => (
+                  <div key={`${item.role}-${item.company}`} className="mxd-resume__item">
+                    <div className="container-fluid px-0 mxd-resume__inner">
+                      <div className="row g-0">
+                        <div className="col-12 col-xl-4 mxd-grid-item">
+                          <div className="mxd-resume__title">
+                            <p>{item.role}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume01.webp"
-                            width={1000}
-                            height={455}
-                          />
+                        <div className="col-12 col-xl-3 mxd-grid-item">
+                          <div className="mxd-resume__image">
+                            <Image
+                              alt={`${item.role} — ${item.company}`}
+                              src={item.image}
+                              width={1000}
+                              height={455}
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              Moon Light
-                            </a>{" "}
-                            Agency
-                          </p>
+                        <div className="col-12 col-xl-3 mxd-grid-item">
+                          <div className="mxd-resume__link">
+                            <p>
+                              <Link href="/works-grid">{item.company}</Link>
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2024 - atual</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Designer de marcas</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume02.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              Moon Light
-                            </a>{" "}
-                            Agency
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2024 - atual</p>
+                        <div className="col-12 col-xl-2 mxd-grid-item">
+                          <div className="mxd-resume__date">
+                            <p>{item.period}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Diretor criativo</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume03.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              Koob Studio
-                            </a>
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2022 - 2024</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Designer gráfico</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume04.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              a1 creatives
-                            </a>{" "}
-                            Agency
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2019 - 2022</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Ilustrador</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume05.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              Creative mind
-                            </a>
-                            Agency
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2017 - 2019</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-            {/* Block - Resume List End */}
-            {/* Section Subtitle v01 Start */}
+
+            {/* Section Subtitle [02] Formação */}
             <div className="mxd-block">
               <div className="mxd-section-subtitle padding-default">
                 <div className="container-fluid p-0">
@@ -322,122 +246,48 @@ export default function Resume() {
                 </div>
               </div>
             </div>
-            {/* Section Subtitle v01 End */}
-            {/* Block - Resume List Start */}
+
             <div className="mxd-block">
               <div className="mxd-resume">
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Designer de UI/UX</p>
+                {EDUCATION_ITEMS.map((item) => (
+                  <div key={item.course} className="mxd-resume__item">
+                    <div className="container-fluid px-0 mxd-resume__inner">
+                      <div className="row g-0">
+                        <div className="col-12 col-xl-4 mxd-grid-item">
+                          <div className="mxd-resume__title">
+                            <p>{item.course}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume08.webp"
-                            width={1000}
-                            height={455}
-                          />
+                        <div className="col-12 col-xl-3 mxd-grid-item">
+                          <div className="mxd-resume__image">
+                            <Image
+                              alt={`${item.course} — ${item.institution}`}
+                              src={item.image}
+                              width={1000}
+                              height={455}
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              Coursera
-                            </a>
-                          </p>
+                        <div className="col-12 col-xl-3 mxd-grid-item">
+                          <div className="mxd-resume__link">
+                            <p>
+                              <Link href="/about-us">{item.institution}</Link>
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2022 - 2024</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Design Gráfico</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume07.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              California Institute of Arts
-                            </a>
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2019 - 2021</p>
+                        <div className="col-12 col-xl-2 mxd-grid-item">
+                          <div className="mxd-resume__date">
+                            <p>{item.period}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                {/* resume item */}
-                <div className="mxd-resume__item">
-                  <div className="container-fluid px-0 mxd-resume__inner">
-                    <div className="row g-0">
-                      <div className="col-12 col-xl-4 mxd-grid-item">
-                        <div className="mxd-resume__title">
-                          <p>Especialização em Desenho</p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__image">
-                          <Image
-                            alt="MINDSITE Image"
-                            src="/img/illustrations/resume06.webp"
-                            width={1000}
-                            height={455}
-                          />
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-3 mxd-grid-item">
-                        <div className="mxd-resume__link">
-                          <p>
-                            <a href="#0" target="_blank">
-                              New York Academy of Art
-                            </a>
-                          </p>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-2 mxd-grid-item">
-                        <div className="mxd-resume__date">
-                          <p>2015 - 2016</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-            {/* Block - Resume List End */}
-            {/* Section Subtitle v01 Start */}
+
+            {/* Section Subtitle [03] Ferramentas */}
             <div className="mxd-block">
               <div className="mxd-section-subtitle padding-default pre-grid-mobile">
                 <div className="container-fluid p-0">
@@ -464,280 +314,88 @@ export default function Resume() {
                 </div>
               </div>
             </div>
-            {/* Section Subtitle v01 End */}
-            {/* Block Toolbox List Start */}
+
             <div className="mxd-block">
               <div className="container-fluid p-0">
                 <div className="row g-0">
                   <div className="col-12 col-xl-4 mxd-grid-item" />
                   <div className="col-12 col-xl-4 mxd-grid-item">
                     <div className="mxd-toolbox">
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-figma.svg"
-                            width={50}
-                            height={40}
+                      {TOOLBOX_LEFT.map((tool) => (
+                        <div key={tool.name} className="mxd-toolbox__item">
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__divider divider-top anim-uni-clip-in"
+                            as="div"
+                            animation="clipIn"
                           />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Figma</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-photoshop.svg"
-                            width={50}
-                            height={40}
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__icon anim-uni-slide-down"
+                            as="div"
+                            animation="slideDownLine"
+                          >
+                            <Image
+                              alt={tool.name}
+                              src={tool.icon}
+                              width={50}
+                              height={40}
+                            />
+                          </CommonScrollAnimated>
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__name anim-uni-slide-down"
+                            as="div"
+                            animation="slideDownLine"
+                          >
+                            <p>{tool.name}</p>
+                          </CommonScrollAnimated>
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
+                            as="div"
+                            animation="clipIn"
                           />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Adobe Photoshop</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-illustrator.svg"
-                            width={50}
-                            height={40}
-                          />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Adobe Illustrator</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-sketch.svg"
-                            width={50}
-                            height={40}
-                          />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Sketch</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <div className="col-12 col-xl-4 mxd-grid-item">
                     <div className="mxd-toolbox">
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-blender.svg"
-                            width={50}
-                            height={40}
+                      {TOOLBOX_RIGHT.map((tool) => (
+                        <div key={tool.name} className="mxd-toolbox__item">
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__divider divider-top anim-uni-clip-in"
+                            as="div"
+                            animation="clipIn"
                           />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Blender</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-midjourney.svg"
-                            width={50}
-                            height={40}
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__icon anim-uni-slide-down"
+                            as="div"
+                            animation="slideDownLine"
+                          >
+                            <Image
+                              alt={tool.name}
+                              src={tool.icon}
+                              width={50}
+                              height={40}
+                            />
+                          </CommonScrollAnimated>
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__name anim-uni-slide-down"
+                            as="div"
+                            animation="slideDownLine"
+                          >
+                            <p>{tool.name}</p>
+                          </CommonScrollAnimated>
+                          <CommonScrollAnimated
+                            className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
+                            as="div"
+                            animation="clipIn"
                           />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Midjourney</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-unicorn.svg"
-                            width={50}
-                            height={40}
-                          />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Unicorn.studio</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
-                      {/* toolbox item */}
-                      <div className="mxd-toolbox__item">
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-top anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__icon anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <Image
-                            alt="MINDSITE Icon"
-                            src="/img/tech/icon-notion.svg"
-                            width={50}
-                            height={40}
-                          />
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__name anim-uni-slide-down"
-                          as="div"
-                          animation="slideDownLine"
-                        >
-                          <p>Notion</p>
-                        </CommonScrollAnimated>
-                        <CommonScrollAnimated
-                          className="mxd-toolbox__divider divider-bottom anim-uni-clip-in"
-                          as="div"
-                          animation="clipIn"
-                        />
-                      </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            {/* Block Toolbox List End */}
           </div>
           <PinnedSection.Trigger />
         </PinnedSection.Inner>

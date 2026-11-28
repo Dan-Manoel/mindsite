@@ -8,8 +8,9 @@ import ParallaxDividerImage from "@/components/homes/index-digital-designer/Para
 import ServicesList from "@/components/homes/index-digital-designer/ServicesList";
 import CTAWithMarquee from "@/components/homes/index-digital-designer/CTAWithMarquee";
 export const metadata: Metadata = {
-  title: "Designer Digital | Mindsite - Agência Digital",
-  description: "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+  title: "Marina Costa — Designer Digital | MindSite",
+  description:
+    "Portfólio de Marina Costa, designer digital focada em produtos, identidade visual e experiências web em São Paulo.",
 };
 export default function IndexDigitalDesignerPage() {
   return (
@@ -23,7 +24,7 @@ export default function IndexDigitalDesignerPage() {
         <ServicesList />
         <CTAWithMarquee />
       </>
-      <Footer3 name="Walker" />
+      <Footer3 name="Marina Costa" />
     </>
   );
 }

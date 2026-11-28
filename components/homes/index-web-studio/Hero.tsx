@@ -25,21 +25,21 @@ type HeroSlide = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     src: "/img/hero/1920x1200_h04.webp",
-    name: "MINDSITE",
-    description: "Agência digital",
-    descriptionAccent: "Sites de alta performance",
+    name: "Vértice Studio",
+    description: "Estúdio de produtos web",
+    descriptionAccent: "Interfaces de alta performance",
   },
   {
     src: "/img/hero/1920x1200_h03.webp",
-    name: "MINDSITE",
-    description: "Conquiste sua casa digital",
-    descriptionAccent: "Registre sua presença Online",
+    name: "Vértice Studio",
+    description: "Experiências digitais sob medida",
+    descriptionAccent: "Design que gera resultados",
   },
   {
     src: "/img/hero/1920x1200_h05.webp",
-    name: "MINDSITE",
-    description: "Agência digital & portfólio pessoal",
-    descriptionAccent: "Design e performance",
+    name: "Vértice Studio",
+    description: "Engenharia web & direção de arte",
+    descriptionAccent: "Velocidade e precisão",
   },
 ];
 
@@ -242,7 +242,7 @@ export default function Hero() {
                     >
                       <div className="mxd-hero-04__media">
                         <Image
-                          alt="MINDSITE Template Sample Image"
+                          alt={`Vértice Studio — ${slide.description}`}
                           src={slide.src}
                           width={1920}
                           height={1200}
@@ -257,8 +257,8 @@ export default function Hero() {
                         <CommonLoadFade index={1}>
                           <Link
                             className="mxd-hero-04__title active-cursor-accent loading-fade"
-                            data-cursor-text="Ver Projeto"
-                            href={`/project-details`}
+                            data-cursor-text="Ver Projetos"
+                            href={`/works-grid`}
                           >
                             <div className="mxd-hero-04__name mxd-grid-item">
                               <p
@@ -290,8 +290,8 @@ export default function Hero() {
                       ) : (
                         <Link
                           className="mxd-hero-04__title active-cursor-accent"
-                          data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          data-cursor-text="Ver Projetos"
+                          href={`/works-grid`}
                         >
                           <div className="mxd-hero-04__name mxd-grid-item">
                             <p

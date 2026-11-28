@@ -1,70 +1,101 @@
 import type { ProjectShowcaseItem, ProjectStackItem } from "@/types/project";
 
-const commonTags = ["Design", "Ilustrações", "Embalagem", "Marketing"];
-const showcaseCommonTags = ["Design", "Ilustrações", "Embalagem", "Marketing"];
+const brandingCommonTags = ["Branding", "Direção de Arte", "Identidade", "Estratégia"];
+const agencyCommonTags = ["Estratégia", "Branding", "Web", "Performance"];
+const designerCommonTags = ["UI/UX", "Produto Digital", "Design System", "Protótipo"];
 
 export const brandingStudioProjects: ProjectStackItem[] = [
   {
-    title: "Identidade visual para projeto NFT",
+    title: "Identidade visual para plataforma digital",
     imageSrc: "/img/works/showcase-stack/pr03.webp",
-    imageAlt: "Preview do Projeto",
+    imageAlt: "Prévia de identidade visual para plataforma digital",
     imageWidth: 1920,
     imageHeight: 1180,
-    tags: commonTags,
+    tags: brandingCommonTags,
   },
   {
     title: "Conceito de aplicativo interativo",
     imageSrc: "/img/works/showcase-stack/pr02.webp",
-    imageAlt: "Preview do Projeto",
+    imageAlt: "Prévia de conceito de aplicativo interativo",
     imageWidth: 2200,
     imageHeight: 1240,
-    tags: commonTags,
+    tags: brandingCommonTags,
   },
   {
     title: "Coleção de ilustrações editoriais",
     imageSrc: "/img/works/showcase-stack/pr01.webp",
-    imageAlt: "Preview do Projeto",
+    imageAlt: "Prévia de coleção de ilustrações editoriais",
     imageWidth: 1920,
     imageHeight: 1180,
-    tags: commonTags,
+    tags: brandingCommonTags,
   },
   {
-    title: "Template de estúdio criativo",
+    title: "Reposicionamento de estúdio criativo",
     imageSrc: "/img/works/showcase-stack/pr04.webp",
-    imageAlt: "Preview do Projeto",
+    imageAlt: "Prévia de reposicionamento de estúdio criativo",
     imageWidth: 1920,
     imageHeight: 1180,
     coverClassName: "cover-darken",
-    tags: commonTags,
+    tags: brandingCommonTags,
+  },
+];
+
+export const digitalAgencyProjectsShowcase: ProjectShowcaseItem[] = [
+  {
+    titleLines: ["Ecossistema", "de Marca"],
+    bgImageSrc: "/img/works/1920x1280_pr01.webp",
+    cardImageSrc: "/img/works/700x700_pr01.webp",
+    cardImageAlt: "Prévia de projeto de ecossistema de marca",
+    cursorText: "Ver Projeto",
+    href: "/works-grid",
+    tags: agencyCommonTags,
+  },
+  {
+    titleLines: ["Plataforma", "Digital"],
+    bgImageSrc: "/img/works/1920x1280_pr02.webp",
+    cardImageSrc: "/img/works/700x700_pr02.webp",
+    cardImageAlt: "Prévia de plataforma digital sob medida",
+    cursorText: "Ver Projeto",
+    href: "/works-grid",
+    tags: ["UI/UX", "Desenvolvimento", "Marca", "Web App"],
+  },
+  {
+    titleLines: ["Campanha", "Interativa"],
+    bgImageSrc: "/img/works/1920x1280_pr03.webp",
+    cardImageSrc: "/img/works/700x700_pr03.webp",
+    cardImageAlt: "Prévia de campanha digital interativa",
+    cursorText: "Ver Projeto",
+    href: "/works-grid",
+    tags: agencyCommonTags,
   },
 ];
 
 export const digitalDesignerProjectsShowcase: ProjectShowcaseItem[] = [
   {
-    titleLines: ["Ilustrações", "Editoriais"],
+    titleLines: ["Design", "System"],
     bgImageSrc: "/img/works/1920x1280_pr01.webp",
     cardImageSrc: "/img/works/700x700_pr01.webp",
-    cardImageAlt: "Preview de ilustrações editoriais",
+    cardImageAlt: "Prévia de design system para produto digital",
     cursorText: "Ver Projeto",
-    href: "/project-details",
-    tags: showcaseCommonTags,
+    href: "/works-grid",
+    tags: designerCommonTags,
   },
   {
-    titleLines: ["Conceito", "Interativo"],
+    titleLines: ["Produto", "Interativo"],
     bgImageSrc: "/img/works/1920x1280_pr02.webp",
     cardImageSrc: "/img/works/700x700_pr02.webp",
-    cardImageAlt: "Preview de conceito interativo",
-    cursorText: "Behance",
-    href: "/project-details",
-    tags: ["UI/UX", "Desenvolvimento", "Marca", "Web App"],
+    cardImageAlt: "Prévia de interface de produto interativo",
+    cursorText: "Ver Projeto",
+    href: "/works-grid",
+    tags: ["UI/UX", "Mobile App", "Interação", "Web App"],
   },
   {
-    titleLines: ["Estúdio", "Criativo"],
+    titleLines: ["Experiência", "Editorial"],
     bgImageSrc: "/img/works/1920x1280_pr03.webp",
     cardImageSrc: "/img/works/700x700_pr03.webp",
-    cardImageAlt: "Preview de template criativo",
+    cardImageAlt: "Prévia de experiência web editorial",
     cursorText: "Ver Projeto",
-    href: "/project-details",
-    tags: showcaseCommonTags,
+    href: "/works-grid",
+    tags: designerCommonTags,
   },
 ];

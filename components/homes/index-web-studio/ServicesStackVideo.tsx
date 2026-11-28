@@ -13,10 +13,10 @@ import {
 
 const MARQUEE_WORDS = [
   "Design/",
-  "Development/",
+  "Engenharia/",
   "Branding/",
-  "eCommerce/",
-  "Marketing/",
+  "E-commerce/",
+  "Estratégia/",
 ] as const;
 
 type VideoSources = { type: string; src: string }[];
@@ -47,9 +47,9 @@ type WebStudioServiceCard =
 const WEB_STUDIO_SERVICE_CARDS: WebStudioServiceCard[] = [
   {
     key: "innovative-design",
-    leftTags: ["UI/UX", "Web design", "Applications", "Print design"],
-    rightTags: ["Packaging", "Logo design", "Motion", "3D models"],
-    titleLines: ["Innovative", "design"],
+    leftTags: ["UI/UX", "Web design", "Aplicativos", "Design System"],
+    rightTags: ["Direção de Arte", "Identidade", "Motion", "Protótipos"],
+    titleLines: ["Design", "inovador"],
     media: "video",
     poster: "video/1280x720_video-05.webp",
     sources: [
@@ -59,9 +59,9 @@ const WEB_STUDIO_SERVICE_CARDS: WebStudioServiceCard[] = [
   },
   {
     key: "creative-development",
-    leftTags: ["Frontend", "Interactions", "Backend", "E-Commerce"],
-    rightTags: ["Mobile Apps", "Maintenance", "Updates", "Support"],
-    titleLines: ["Creative", "development"],
+    leftTags: ["Frontend", "Interações", "Backend", "E-Commerce"],
+    rightTags: ["Web Apps", "Manutenção", "Performance", "Suporte"],
+    titleLines: ["Desenvolvimento", "criativo"],
     media: "image",
     imageSrc: "/img/services/services-stack/pr02.webp",
     imageWidth: 1920,
@@ -69,9 +69,9 @@ const WEB_STUDIO_SERVICE_CARDS: WebStudioServiceCard[] = [
   },
   {
     key: "brand-identity",
-    leftTags: ["Brand strategy", "Logo design", "Guidelines"],
-    rightTags: ["Visual identity", "Rebranding", "Support"],
-    titleLines: ["Brand Identity"],
+    leftTags: ["Estratégia", "Logotipo", "Guia de marca"],
+    rightTags: ["Identidade visual", "Rebranding", "Consultoria"],
+    titleLines: ["Identidade", "de Marca"],
     media: "image",
     imageSrc: "/img/services/services-stack/pr03.webp",
     imageWidth: 1920,
@@ -79,9 +79,9 @@ const WEB_STUDIO_SERVICE_CARDS: WebStudioServiceCard[] = [
   },
   {
     key: "marketing-solutions",
-    leftTags: ["Strategy", "Social media", "SEO"],
-    rightTags: ["Optimization", "Email", "Campaigns"],
-    titleLines: ["Marketing", "solutions"],
+    leftTags: ["Posicionamento", "Conteúdo", "SEO"],
+    rightTags: ["Otimização", "Conversão", "Campanhas"],
+    titleLines: ["Crescimento", "digital"],
     media: "image",
     imageSrc: "/img/services/services-stack/pr04.webp",
     imageWidth: 1920,
@@ -258,7 +258,7 @@ export default function ServicesStackVideo() {
                       </div>
                       <Link
                         className="card__title active-cursor-permanent"
-                        data-cursor-text="Know More"
+                        data-cursor-text="Saiba Mais"
                         href="/services"
                       >
                         <p
@@ -297,7 +297,7 @@ export default function ServicesStackVideo() {
                       ) : (
                         <Image
                           className="card__media"
-                          alt="Project Preview Image"
+                          alt={`Serviço Vértice Studio — ${card.titleLines.join(" ")}`}
                           src={card.imageSrc}
                           width={card.imageWidth}
                           height={card.imageHeight}

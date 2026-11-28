@@ -23,7 +23,7 @@ export default function AboutTeaser() {
                     >
                       <Link
                         className="btn btn-line btn-line-default"
-                        href={`/about-me`}
+                        href="/about-us"
                       >
                         <TextScramble className="btn-caption mxd-scramble">
                           Eu crio
@@ -41,7 +41,7 @@ export default function AboutTeaser() {
                         <span className="mxd-teaser__icon">
                           <i>
                             <Image
-                              alt="MINDSITE Icon"
+                              alt="Ícone decorativo"
                               src="/img/icons/fire.svg"
                               width={9}
                               height={9}
@@ -70,7 +70,7 @@ export default function AboutTeaser() {
                         <span className="mxd-teaser__icon">
                           <i>
                             <Image
-                              alt="MINDSITE Icon"
+                              alt="Ícone decorativo"
                               src="/img/icons/lightning-bolt-2.svg"
                               width={9}
                               height={9}
@@ -101,7 +101,7 @@ export default function AboutTeaser() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Image"
+                                alt="Marina Costa — Processo criativo 01"
                                 src="/img/illustrations/about01.webp"
                                 width={800}
                                 height={534}
@@ -126,7 +126,7 @@ export default function AboutTeaser() {
                             animation="clipImage"
                           >
                             <Image
-                              alt="MINDSITE Image"
+                              alt="Marina Costa — Estúdio criativo em São Paulo"
                               src="/img/illustrations/about02.webp"
                               width={918}
                               height={1200}
@@ -135,7 +135,7 @@ export default function AboutTeaser() {
                           <div className="mxd-about-images__descr">
                             <div className="mxd-about-images__title">
                               <span className="meta-tag">
-                                Trabalhando com meu assistente
+                                Estúdio criativo · São Paulo
                               </span>
                             </div>
                             <div className="mxd-about-images__date">
@@ -156,7 +156,7 @@ export default function AboutTeaser() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Image"
+                                alt="Marina Costa — Processo criativo 03"
                                 src="/img/illustrations/about03.webp"
                                 width={800}
                                 height={534}

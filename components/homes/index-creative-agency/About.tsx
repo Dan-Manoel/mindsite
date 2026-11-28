@@ -36,12 +36,12 @@ export default function About() {
                             className="manifest manifest-m mxd-split-lines active-cursor-accent"
                             animation="splitLines"
                           >
-                            O design digital evolui rapidamente, e nos dedicamos a estar
-                            sempre à frente.
+                            A Norte Criativo une direção de arte, narrativa visual
+                            e design digital para dar voz às marcas mais ambiciosas.{" "}
                             <span>
-                              Ferramentas e tecnologias emergentes nos permitem
-                              criar plataformas visualmente impressionantes e perfeitamente
-                              funcionais.
+                              Criamos identidades marcantes e campanhas de alto
+                              impacto que transformam audiência em reconhecimento
+                              duradouro.
                             </span>
                           </CommonAnimatedText>
                         </Link>

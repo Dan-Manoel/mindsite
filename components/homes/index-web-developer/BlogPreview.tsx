@@ -5,7 +5,11 @@ import Link from "next/link";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
+import { blogPosts } from "@/data/blogPosts";
+
 export default function BlogPreview() {
+  const featuredPosts = blogPosts.slice(0, 3);
+
   return (
     <>
       <PinnedSection
@@ -41,7 +45,7 @@ export default function BlogPreview() {
                         >
                           <Link
                             className="btn btn-line btn-line-default"
-                            href={`/blog-standard`}
+                            href="/blog"
                           >
                             <TextScramble className="btn-caption mxd-scramble">
                               Ver Blog
@@ -58,88 +62,53 @@ export default function BlogPreview() {
             {/* Block - Blog Preview Grid x3 Start */}
             <div className="mxd-block">
               <div className="mxd-blog-list">
-                <Link
-                  className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
-                  data-cursor-image="/img/blog/preview/500x500_pr01.webp"
-                  data-cursor-text="Ler Artigo"
-                  href={`/blog-article`}
-                >
-                  <div className="mxd-blog-list__divider top" />
-                  <div className="container-fluid px-0 mxd-blog-list__inner">
-                    <div className="row gx-0">
-                      <div className="col-12 mxd-grid-padding">
-                        <div className="mxd-blog-list__meta">
-                          <span className="meta-tag comma-tag">Imprensa</span>
-                          <span className="meta-tag comma-tag">Artigos</span>
-                          <span className="meta-time">5 min</span>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-7 mxd-grid-padding">
-                        <div className="mxd-blog-list__title">
-                          <p>Inovações em Frontend e jornadas do usuário</p>
-                          <div className="mxd-blog-list__data">
-                            <span className="meta-author comma-tag">
-                              Danilo Oliveira
+                {featuredPosts.map((post) => (
+                  <Link
+                    key={post.slug}
+                    className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
+                    data-cursor-image={post.previewImage}
+                    data-cursor-text="Ler Artigo"
+                    href={`/blog/${post.slug}`}
+                  >
+                    <div className="mxd-blog-list__divider top" />
+                    <div className="container-fluid px-0 mxd-blog-list__inner">
+                      <div className="row gx-0">
+                        <div className="col-12 mxd-grid-padding">
+                          <div className="mxd-blog-list__meta">
+                            <span className="meta-tag comma-tag">
+                              {post.category}
                             </span>
-                            <span className="meta-date">02 de Fevereiro de 2026</span>
+                            {post.tags[0] ? (
+                              <span className="meta-tag comma-tag">
+                                {post.tags[0]}
+                              </span>
+                            ) : null}
+                            <span className="meta-time">{post.readTime}</span>
+                          </div>
+                        </div>
+                        <div className="col-12 col-xl-7 mxd-grid-padding">
+                          <div className="mxd-blog-list__title">
+                            <p>{post.title}</p>
+                            <div className="mxd-blog-list__data">
+                              <span className="meta-author comma-tag">
+                                {post.author.name}
+                              </span>
+                              <span className="meta-date">
+                                {post.publishedAt}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-xl-5 mxd-grid-padding">
+                          <div className="mxd-blog-list__excerpt">
+                            <p className="t-medium">{post.excerpt}</p>
                           </div>
                         </div>
                       </div>
-                      <div className="col-12 col-xl-5 mxd-grid-padding">
-                        <div className="mxd-blog-list__excerpt">
-                          <p className="t-medium">
-                            Descubra como tecnologias emergentes estão moldando
-                            o futuro do desenvolvimento web, ampliando limites e
-                            inspirando novas possibilidades.
-                          </p>
-                        </div>
-                      </div>
                     </div>
-                  </div>
-                  <div className="mxd-blog-list__divider bottom" />
-                </Link>
-                <Link
-                  className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
-                  data-cursor-image="/img/blog/preview/500x500_pr02.webp"
-                  data-cursor-text="Ler Artigo"
-                  href={`/blog-article`}
-                >
-                  <div className="mxd-blog-list__divider top" />
-                  <div className="container-fluid px-0 mxd-blog-list__inner">
-                    <div className="row gx-0">
-                      <div className="col-12 mxd-grid-padding">
-                        <div className="mxd-blog-list__meta">
-                          <span className="meta-tag comma-tag">Notícias</span>
-                          <span className="meta-tag comma-tag">Artigos</span>
-                          <span className="meta-time">3 min</span>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-7 mxd-grid-padding">
-                        <div className="mxd-blog-list__title">
-                          <p>
-                            Elevando workshops digitais com um design envolvente
-                          </p>
-                          <div className="mxd-blog-list__data">
-                            <span className="meta-author comma-tag">
-                              Danilo Oliveira
-                            </span>
-                            <span className="meta-date">28 de Janeiro de 2026</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-5 mxd-grid-padding">
-                        <div className="mxd-blog-list__excerpt">
-                          <p className="t-medium">
-                            Como criar experiências digitais mais interativas e
-                            cativantes para os usuários por meio de estratégias
-                            visuais inovadoras.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mxd-blog-list__divider bottom" />
-                </Link>
+                    <div className="mxd-blog-list__divider bottom" />
+                  </Link>
+                ))}
               </div>
             </div>
             {/* Block - Blog Preview Grid x3 End */}

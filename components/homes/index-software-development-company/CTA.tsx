@@ -34,14 +34,14 @@ export default function CTA() {
                       <Link
                         className="active-cursor-permanent"
                         data-cursor-text="Fale Conosco"
-                        href={`/contact`}
+                        href="/contact"
                       >
                         <CommonAnimatedText
                           as="h2"
                           className="mxd-split-lines permanent"
                           animation="splitLines"
                         >
-                          Vamos conversar sobre seu projeto
+                          Vamos arquitetar seu próximo sistema na Nexus Engenharia
                         </CommonAnimatedText>
                       </Link>
                     </div>

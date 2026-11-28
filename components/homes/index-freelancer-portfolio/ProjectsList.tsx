@@ -26,7 +26,7 @@ export default function ProjectsList() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr01.webp"
                   data-cursor-text="Ver Trabalho"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -41,11 +41,11 @@ export default function ProjectsList() {
                       <div className="col-12 col-xl-6 mxd-grid-padding">
                         <div className="mxd-projects-list__title">
                           <p>
-                            Template de{" "}
+                            Landing Page{" "}
                             <span>
-                              estúdio
+                              de alta
                               <br />
-                              criativo
+                              conversão
                             </span>
                           </p>
                         </div>
@@ -81,7 +81,7 @@ export default function ProjectsList() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr02.webp"
                   data-cursor-text="Ver Trabalho"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -105,7 +105,7 @@ export default function ProjectsList() {
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__meta">
                           <TextScramble className="meta-tag mxd-scramble">
-                            Midjourney
+                            Direção de Arte
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
                             Ilustrações
@@ -133,7 +133,7 @@ export default function ProjectsList() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr03.webp"
                   data-cursor-text="Ver Trabalho"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -202,7 +202,6 @@ export default function ProjectsList() {
                         >
                           <path d="M143.9,0v28.8h-28.8V0h28.8ZM143.9,28.8v28.8h28.8v-28.8h-28.8ZM172.7,57.6v28.8h28.8v-28.8h-28.8ZM230.2,115.2v-28.8h-28.8v28.8H0v28.8h201.4v28.8h28.8v-28.8h28.8v-28.8h-28.8ZM172.7,201.6h28.8v-28.8h-28.8v28.8ZM143.9,230.4h28.8v-28.8h-28.8v28.8ZM114.3,260h28.8v-28.8h-28.8v28.8Z" />
                         </svg>
-                        {/* <Image   alt="MINDSITE Image"    src="/img/cursor-trail-transparent/07_trail.webp" width="400" height="480" /> */}
                       </CommonScrollAnimated>
                     </div>
                     <div className="col-12 col-md-6 col-xl-4 mxd-object-link__item justify-end">
@@ -214,7 +213,7 @@ export default function ProjectsList() {
                         >
                           <Link
                             className="btn btn-line btn-line-default"
-                            href={`/works-default`}
+                            href="/works-grid"
                           >
                             <TextScramble className="btn-caption mxd-scramble">
                               Todos os Trabalhos
@@ -224,7 +223,7 @@ export default function ProjectsList() {
                         <CommonScrollAnimatedLink
                           className="mxd-object-link__media active-cursor-permanent anim-uni-in-up"
                           data-cursor-text="Todos os Trabalhos"
-                          href={`/works-default`}
+                          href="/works-grid"
                           animation="inUp"
                         >
                           <MxdImgAnim

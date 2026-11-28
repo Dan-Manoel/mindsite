@@ -5,7 +5,12 @@ import Link from "next/link";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import TextScramble from "@/components/animations/TextScramble";
+import { blogPosts } from "@/data/blogPosts";
+
 export default function BlogPreview() {
+  const posts = blogPosts.slice(0, 3);
+  if (posts.length === 0) return null;
+
   return (
     <>
       <PinnedSection
@@ -26,9 +31,9 @@ export default function BlogPreview() {
                           className="reveal-type"
                           animation="revealType"
                         >
-                          Últimas
+                          Últimos
                           <br />
-                          notícias
+                          artigos
                         </CommonAnimatedText>
                       </div>
                     </div>
@@ -41,10 +46,10 @@ export default function BlogPreview() {
                         >
                           <Link
                             className="btn btn-line btn-line-default"
-                            href={`/blog-standard`}
+                            href="/blog"
                           >
                             <TextScramble className="btn-caption mxd-scramble">
-                              Todas as Notícias
+                              Ver Todos
                             </TextScramble>
                           </Link>
                         </CommonScrollAnimated>
@@ -58,88 +63,53 @@ export default function BlogPreview() {
             {/* Block - Blog Preview List Start */}
             <div className="mxd-block">
               <div className="mxd-blog-list">
-                <Link
-                  className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
-                  data-cursor-image="/img/blog/preview/500x500_pr01.webp"
-                  data-cursor-text="Ler Artigo"
-                  href={`/blog-article`}
-                >
-                  <div className="mxd-blog-list__divider top" />
-                  <div className="container-fluid px-0 mxd-blog-list__inner">
-                    <div className="row gx-0">
-                      <div className="col-12 mxd-grid-padding">
-                        <div className="mxd-blog-list__meta">
-                          <span className="meta-tag comma-tag">Imprensa</span>
-                          <span className="meta-tag comma-tag">Artigos</span>
-                          <span className="meta-time">5 min</span>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-7 mxd-grid-padding">
-                        <div className="mxd-blog-list__title">
-                          <p>Inovações de Frontend e jornadas do usuário</p>
-                          <div className="mxd-blog-list__data">
-                            <span className="meta-author comma-tag">
-                              John Lemon
+                {posts.map((post) => (
+                  <Link
+                    key={post.slug}
+                    className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
+                    data-cursor-image={post.previewImage ?? post.coverImage}
+                    data-cursor-text="Ler Artigo"
+                    href={`/blog/${post.slug}`}
+                  >
+                    <div className="mxd-blog-list__divider top" />
+                    <div className="container-fluid px-0 mxd-blog-list__inner">
+                      <div className="row gx-0">
+                        <div className="col-12 mxd-grid-padding">
+                          <div className="mxd-blog-list__meta">
+                            <span className="meta-tag comma-tag">
+                              {post.category}
                             </span>
-                            <span className="meta-date">02 de Fevereiro, 2026</span>
+                            {post.tags.slice(0, 1).map((tag) => (
+                              <span key={tag} className="meta-tag comma-tag">
+                                {tag}
+                              </span>
+                            ))}
+                            <span className="meta-time">{post.readTime}</span>
+                          </div>
+                        </div>
+                        <div className="col-12 col-xl-7 mxd-grid-padding">
+                          <div className="mxd-blog-list__title">
+                            <p>{post.title}</p>
+                            <div className="mxd-blog-list__data">
+                              <span className="meta-author comma-tag">
+                                {post.author.name}
+                              </span>
+                              <span className="meta-date">
+                                {post.publishedAt}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-xl-5 mxd-grid-padding">
+                          <div className="mxd-blog-list__excerpt">
+                            <p className="t-medium">{post.excerpt}</p>
                           </div>
                         </div>
                       </div>
-                      <div className="col-12 col-xl-5 mxd-grid-padding">
-                        <div className="mxd-blog-list__excerpt">
-                          <p className="t-medium">
-                            Descubra como a inteligência artificial está transformando
-                            processos criativos, expandindo limites e
-                            inspirando novas possibilidades no design digital.
-                          </p>
-                        </div>
-                      </div>
                     </div>
-                  </div>
-                  <div className="mxd-blog-list__divider bottom" />
-                </Link>
-                <Link
-                  className="mxd-blog-list__item active-cursor-image active-cursor-permanent"
-                  data-cursor-image="/img/blog/preview/500x500_pr02.webp"
-                  data-cursor-text="Ler Artigo"
-                  href={`/blog-article`}
-                >
-                  <div className="mxd-blog-list__divider top" />
-                  <div className="container-fluid px-0 mxd-blog-list__inner">
-                    <div className="row gx-0">
-                      <div className="col-12 mxd-grid-padding">
-                        <div className="mxd-blog-list__meta">
-                          <span className="meta-tag comma-tag">Notícias</span>
-                          <span className="meta-tag comma-tag">Artigos</span>
-                          <span className="meta-time">3 min</span>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-7 mxd-grid-padding">
-                        <div className="mxd-blog-list__title">
-                          <p>
-                            Elevando workshops digitais com um design envolvente
-                          </p>
-                          <div className="mxd-blog-list__data">
-                            <span className="meta-author comma-tag">
-                              Jenny Pineapple
-                            </span>
-                            <span className="meta-date">28 de Janeiro, 2026</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12 col-xl-5 mxd-grid-padding">
-                        <div className="mxd-blog-list__excerpt">
-                          <p className="t-medium">
-                            Descubra como a inteligência artificial está transformando
-                            processos criativos, expandindo limites e
-                            inspirando novas possibilidades no design digital.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mxd-blog-list__divider bottom" />
-                </Link>
+                    <div className="mxd-blog-list__divider bottom" />
+                  </Link>
+                ))}
               </div>
             </div>
             {/* Block - Blog Preview List End */}

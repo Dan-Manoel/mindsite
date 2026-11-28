@@ -22,26 +22,26 @@ export default function About() {
                       >
                         <Link
                           className="btn btn-line btn-line-default"
-                          href={`/about-me`}
+                          href="/about-us"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            Algumas palavras
+                            Sobre Mim
                           </TextScramble>
                         </Link>
                       </CommonScrollAnimated>
                       <div className="mxd-section-manifest__text manifest-text-m">
-                        <Link data-cursor-text="Sobre mim" href={`/about-me`}>
+                        <Link data-cursor-text="Sobre mim" href="/about-us">
                           <CommonAnimatedText
                             as="span"
                             className="manifest manifest-m mxd-split-lines active-cursor-accent"
                             animation="splitLines"
                           >
-                            O web design está evoluindo rapidamente, e busco sempre
-                            estar à frente.
+                            Acompanho cada detalhe do design ao código para que
+                            o seu site transmita autoridade imediata.{" "}
                             <span>
-                              Novas ferramentas e tecnologias me permitem
-                              criar sites visualmente incríveis e perfeitamente
-                              funcionais.
+                              Combino direção visual autoral e desenvolvimento
+                              rápido para transformar visitantes em clientes
+                              reais.
                             </span>
                           </CommonAnimatedText>
                         </Link>

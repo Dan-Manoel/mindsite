@@ -26,10 +26,10 @@ export default function NicheCards() {
                           </div>
                           <div className="mxd-niche-cards__tags">
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                              Frontend
+                              Pagamentos
                             </TextScramble>
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                              Interações
+                              APIs
                             </TextScramble>
                             <TextScramble className="tag tag-m tag-medium mxd-scramble">
                               Backend
@@ -38,7 +38,7 @@ export default function NicheCards() {
                         </div>
                         <div className="mxd-niche-cards__descr wide">
                           <p className="t-bold t-medium">
-                            Soluções financeiras inovadoras, de bancos digitais a{" "}
+                            Soluções financeiras de missão crítica, de core bancário a{" "}
                             <span>
                               processamento de pagamentos e plataformas de investimento.
                             </span>
@@ -46,7 +46,7 @@ export default function NicheCards() {
                         </div>
                         <div className="mxd-niche-cards__image absolute-desktop-bottom">
                           <Image
-                            alt="MINDSITE Template Sample Image"
+                            alt="Nexus Engenharia — Soluções Fintech"
                             src="/img/illustrations/niche01.webp"
                             width={1200}
                             height={1611}
@@ -72,33 +72,33 @@ export default function NicheCards() {
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    UI/UX
+                                    Automação
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Web Design
+                                    Engenharia de Dados
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Embalagem
+                                    LLMs
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Animação
+                                    APIs
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Modelagem 3D
+                                    Nuvem
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr wide">
                                 <p className="t-bold t-medium">
-                                  Automação inteligente, análise preditiva,{" "}
+                                  Automação inteligente, análise preditiva{" "}
                                   <span>
-                                    e aplicações baseadas em machine learning.
+                                    e integrações corporativas baseadas em IA.
                                   </span>
                                 </p>
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-full">
                                 <Image
-                                  alt="MINDSITE Template Sample Image"
+                                  alt="Nexus Engenharia — Soluções com IA"
                                   src="/img/illustrations/niche02.webp"
                                   width={1320}
                                   height={800}
@@ -121,25 +121,25 @@ export default function NicheCards() {
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Estratégia de Marca
+                                    Zero Trust
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Design de Logo
+                                    Auditoria
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-permanent mxd-scramble">
-                                    Diretrizes
+                                    Compliance
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr wide">
                                 <p className="t-bold t-medium t-permanent">
-                                  Detecção avançada de ameaças, criptografia,
-                                  <span> e proteção segura de dados.</span>
+                                  Detecção avançada de ameaças, criptografia
+                                  <span> e proteção segura de dados em nuvem.</span>
                                 </p>
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-full">
                                 <Image
-                                  alt="MINDSITE Template Sample Image"
+                                  alt="Nexus Engenharia — Cibersegurança"
                                   src="/img/illustrations/niche03.webp"
                                   width={1200}
                                   height={974}
@@ -158,29 +158,29 @@ export default function NicheCards() {
                             <div className="mxd-niche-cards__inner fixed-height-desktop space-between-desktop">
                               <div className="mxd-niche-cards__title">
                                 <div className="mxd-niche-cards__name">
-                                  <p>Indústria de Games</p>
+                                  <p>SaaS &amp; Nuvem</p>
                                 </div>
                                 <div className="mxd-niche-cards__tags">
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    E-commerce
+                                    Multi-tenant
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Manutenção
+                                    DevOps
                                   </TextScramble>
                                   <TextScramble className="tag tag-m tag-medium mxd-scramble">
-                                    Suporte
+                                    Sustentação
                                   </TextScramble>
                                 </div>
                               </div>
                               <div className="mxd-niche-cards__descr short">
                                 <p className="t-bold t-medium">
-                                  Experiências imersivas, plataformas multiplayer,
-                                  <span> e desenvolvimento de engines.</span>
+                                  Sistemas corporativos escaláveis, arquitetura em nuvem
+                                  <span> e operação contínua de plataformas SaaS.</span>
                                 </p>
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-aside">
                                 <Image
-                                  alt="MINDSITE Template Sample Image"
+                                  alt="Nexus Engenharia — SaaS e Nuvem"
                                   src="/img/illustrations/niche04.webp"
                                   width={800}
                                   height={1040}

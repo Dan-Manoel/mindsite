@@ -7,6 +7,7 @@ import Image from "next/image";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
 import MxdImgAnim from "@/components/animations/MxdImgAnim";
+
 export default function SelectedWork() {
   return (
     <>
@@ -28,9 +29,9 @@ export default function SelectedWork() {
                           className="mxd-split-lines"
                           animation="splitLines"
                         >
-                          Selected
+                          Projetos
                           <br />
-                          work
+                          selecionados
                         </CommonAnimatedText>
                       </div>
                     </div>
@@ -42,8 +43,8 @@ export default function SelectedWork() {
                             className="t-bold t-large mxd-split-lines"
                             animation="splitLines"
                           >
-                            We helped 20+ brands, agencies and creatives to
-                            <span>elevate their online presence.</span>
+                            Ajudamos mais de 20 empresas a transformar ideias em{" "}
+                            <span>produtos web rápidos e memoráveis.</span>
                           </CommonAnimatedText>
                         </div>
                       </div>
@@ -61,7 +62,7 @@ export default function SelectedWork() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr01.webp"
                   data-cursor-text="Ver Projeto"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -69,18 +70,18 @@ export default function SelectedWork() {
                       <div className="col-12 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__niche">
                           <TextScramble className="meta-niche mxd-scramble">
-                            Tech
+                            Tecnologia
                           </TextScramble>
                         </div>
                       </div>
                       <div className="col-12 col-xl-6 mxd-grid-padding">
                         <div className="mxd-projects-list__title">
                           <h3>
-                            Creative{" "}
+                            Plataforma{" "}
                             <span>
-                              studio
+                              corporativa
                               <br />
-                              template
+                              interativa
                             </span>
                           </h3>
                         </div>
@@ -88,10 +89,10 @@ export default function SelectedWork() {
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__meta">
                           <TextScramble className="meta-tag mxd-scramble">
-                            Brand
+                            Marca
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
-                            Marketing
+                            Estratégia
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
                             Website
@@ -101,7 +102,7 @@ export default function SelectedWork() {
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__date">
                           <TextScramble className="meta-date mxd-scramble">
-                            February
+                            Fevereiro
                           </TextScramble>
                           <TextScramble className="meta-date mxd-scramble">
                             2026
@@ -116,7 +117,7 @@ export default function SelectedWork() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr02.webp"
                   data-cursor-text="Ver Projeto"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -124,26 +125,26 @@ export default function SelectedWork() {
                       <div className="col-12 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__niche">
                           <TextScramble className="meta-niche mxd-scramble">
-                            Fashion
+                            Moda
                           </TextScramble>
                         </div>
                       </div>
                       <div className="col-12 col-xl-6 mxd-grid-padding">
                         <div className="mxd-projects-list__title">
                           <h3>
-                            Editorial
+                            Catálogo
                             <br />
-                            <span>illustrations set</span>
+                            <span>editorial digital</span>
                           </h3>
                         </div>
                       </div>
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__meta">
                           <TextScramble className="meta-tag mxd-scramble">
-                            Midjourney
+                            Direção de Arte
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
-                            Illustrations
+                            Ilustrações
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
                             Design
@@ -153,7 +154,7 @@ export default function SelectedWork() {
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__date">
                           <TextScramble className="meta-date mxd-scramble">
-                            January
+                            Janeiro
                           </TextScramble>
                           <TextScramble className="meta-date mxd-scramble">
                             2026
@@ -168,7 +169,7 @@ export default function SelectedWork() {
                   className="mxd-projects-list__item active-cursor-image active-cursor-permanent"
                   data-cursor-image="/img/works/showcase-archive/500x500_pr03.webp"
                   data-cursor-text="Ver Projeto"
-                  href={`/project-details`}
+                  href="/works-grid"
                 >
                   <div className="mxd-projects-list__divider top" />
                   <div className="container-fluid px-0 mxd-projects-list__inner">
@@ -176,18 +177,18 @@ export default function SelectedWork() {
                       <div className="col-12 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__niche">
                           <TextScramble className="meta-niche mxd-scramble">
-                            Pets
+                            Varejo
                           </TextScramble>
                         </div>
                       </div>
                       <div className="col-12 col-xl-6 mxd-grid-padding">
                         <div className="mxd-projects-list__title">
                           <h3>
-                            Interactive{" "}
+                            Experiência{" "}
                             <span>
-                              media
+                              digital
                               <br />
-                              concept
+                              omnichannel
                             </span>
                           </h3>
                         </div>
@@ -195,20 +196,20 @@ export default function SelectedWork() {
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__meta">
                           <TextScramble className="meta-tag mxd-scramble">
-                            Brand
+                            Branding
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
-                            Social Media
+                            E-commerce
                           </TextScramble>
                           <TextScramble className="meta-tag mxd-scramble">
-                            Packaging
+                            UI/UX
                           </TextScramble>
                         </div>
                       </div>
                       <div className="col-6 col-md-6 col-xl-2 mxd-grid-padding">
                         <div className="mxd-projects-list__date">
                           <TextScramble className="meta-date mxd-scramble">
-                            January
+                            Janeiro
                           </TextScramble>
                           <TextScramble className="meta-date mxd-scramble">
                             2026
@@ -237,7 +238,6 @@ export default function SelectedWork() {
                         >
                           <path d="M143.9,0v28.8h-28.8V0h28.8ZM143.9,28.8v28.8h28.8v-28.8h-28.8ZM172.7,57.6v28.8h28.8v-28.8h-28.8ZM230.2,115.2v-28.8h-28.8v28.8H0v28.8h201.4v28.8h28.8v-28.8h28.8v-28.8h-28.8ZM172.7,201.6h28.8v-28.8h-28.8v28.8ZM143.9,230.4h28.8v-28.8h-28.8v28.8ZM114.3,260h28.8v-28.8h-28.8v28.8Z" />
                         </svg>
-                        {/* <Image   alt="MINDSITE Image"    src="/img/cursor-trail-transparent/07_trail.webp" width="400" height="480" /> */}
                       </CommonScrollAnimated>
                     </div>
                     <div className="col-12 col-md-6 col-xl-4 mxd-object-link__item justify-end">
@@ -245,23 +245,23 @@ export default function SelectedWork() {
                         <div className="mxd-object-link__btnholder">
                           <Link
                             className="btn btn-line btn-line-default"
-                            href={`/works-default`}
+                            href="/works-grid"
                           >
                             <TextScramble className="btn-caption mxd-scramble">
-                              All Works
+                              Ver Projetos
                             </TextScramble>
                           </Link>
                         </div>
                         <Link
                           className="mxd-object-link__media active-cursor-permanent"
-                          data-cursor-text="All Works"
-                          href={`/works-default`}
+                          data-cursor-text="Ver Projetos"
+                          href="/works-grid"
                         >
                           <MxdImgAnim
                             main={
                               <Image
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projetos Vértice Studio"
                                 src="/img/works/800x450_all03.webp"
                                 width={800}
                                 height={450}
@@ -271,7 +271,7 @@ export default function SelectedWork() {
                               <Image
                                 key="all02"
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projeto web 02"
                                 src="/img/works/800x450_all02.webp"
                                 width={800}
                                 height={450}
@@ -279,7 +279,7 @@ export default function SelectedWork() {
                               <Image
                                 key="all01"
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projeto web 01"
                                 src="/img/works/800x450_all01.webp"
                                 width={800}
                                 height={450}
@@ -287,7 +287,7 @@ export default function SelectedWork() {
                               <Image
                                 key="all04"
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projeto web 04"
                                 src="/img/works/800x450_all04.webp"
                                 width={800}
                                 height={450}
@@ -295,7 +295,7 @@ export default function SelectedWork() {
                               <Image
                                 key="all05"
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projeto web 05"
                                 src="/img/works/800x450_all05.webp"
                                 width={800}
                                 height={450}
@@ -303,7 +303,7 @@ export default function SelectedWork() {
                               <Image
                                 key="all06"
                                 className="centered-y"
-                                alt="Project Preview Image"
+                                alt="Prévia de projeto web 06"
                                 src="/img/works/800x450_all06.webp"
                                 width={800}
                                 height={450}
@@ -311,11 +311,6 @@ export default function SelectedWork() {
                             ]}
                           />
                         </Link>
-                        {/* <div class="mxd-object-link__btnholder">
-                          <Link class="btn btn-line btn-line-default" href={`/works-simple`}>
-                            <span class="btn-caption mxd-scramble">View all Work</span>
-                          </Link>
-                         </div> */}
                       </div>
                     </div>
                   </div>

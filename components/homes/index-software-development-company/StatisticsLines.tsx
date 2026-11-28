@@ -32,16 +32,17 @@ export default function StatisticsLines() {
                   <div className="col-12 col-xl-8 mxd-grid-item">
                     {/* Manifest Start */}
                     <div className="mxd-section-title__manifest title-manifest-s no-padding-mobile">
-                      <Link data-cursor-text="Sobre nós" href={`/about-us`}>
+                      <Link data-cursor-text="Sobre nós" href="/about-us">
                         <CommonAnimatedText
                           as="span"
                           className="manifest manifest-s mxd-split-lines active-cursor-accent"
                           animation="splitLines"
                         >
-                          De designs impecáveis a um código perfeito,{" "}
+                          Na Nexus Engenharia, projetamos sistemas corporativos,
+                          nuvem e plataformas SaaS{" "}
                           <span>
-                            cada aspecto de nossos projetos é elaborado com
-                            cuidado para garantir os mais altos padrões de qualidade.
+                            com arquitetura escalável, segurança de ponta e foco
+                            absoluto em confiabilidade operacional.
                           </span>
                         </CommonAnimatedText>
                       </Link>

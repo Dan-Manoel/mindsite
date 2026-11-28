@@ -5,6 +5,7 @@ import {
   CommonScrollAnimated,
   CommonCardBatchAnimated,
 } from "@/components/animations/CommonScrollAnimated";
+
 export default function AboutProcess() {
   return (
     <>
@@ -21,17 +22,17 @@ export default function AboutProcess() {
                   <div className="col-12 mxd-grid-item">
                     <div className="mxd-section-manifest__wrap wrap-text-m">
                       <div className="mxd-section-manifest__text manifest-text-m">
-                        <Link data-cursor-text="Sobre nós" href={`/about-me`}>
+                        <Link data-cursor-text="Sobre nós" href="/about-us">
                           <CommonAnimatedText
                             as="span"
                             className="manifest manifest-m manifest-accent mxd-split-lines active-cursor-permanent"
                             animation="splitLines"
                           >
-                            Somos uma agência digital criativa especializada em
-                            design inovador e desenvolvimento de ponta.
+                            A Pulso Digital é uma agência de performance, design
+                            e engenharia web orientada a crescimento.{" "}
                             <span>
-                              Ajudamos empresas a se destacarem e prosperarem
-                              no cenário moderno.
+                              Ajudamos empresas a transformar presença digital em
+                              aquisição previsível e receita recorrente.
                             </span>
                           </CommonAnimatedText>
                         </Link>
@@ -63,9 +64,9 @@ export default function AboutProcess() {
                     </div>
                     <div className="mxd-process-points__descr">
                       <p className="t-medium t-accent">
-                        Descubra como a inteligência artificial está transformando
-                        processos artísticos, expandindo limites e inspirando
-                        novas possibilidades no design digital.
+                        Diagnóstico de funil, posicionamento e arquitetura de
+                        informação para alinhar cada tela aos seus objetivos
+                        comerciais.
                       </p>
                     </div>
                     <div className="mxd-process-points__time">
@@ -93,9 +94,9 @@ export default function AboutProcess() {
                     </div>
                     <div className="mxd-process-points__descr">
                       <p className="t-medium t-accent">
-                        Descubra como a inteligência artificial está transformando
-                        processos artísticos, expandindo limites e inspirando
-                        novas possibilidades no design digital.
+                        Interfaces autorais de alta conversão, sistemas visuais
+                        consistentes e protótipos validados para desktop e
+                        mobile.
                       </p>
                     </div>
                     <div className="mxd-process-points__time">
@@ -123,9 +124,9 @@ export default function AboutProcess() {
                     </div>
                     <div className="mxd-process-points__descr">
                       <p className="t-medium t-accent">
-                        Descubra como a inteligência artificial está transformando
-                        processos artísticos, expandindo limites e inspirando
-                        novas possibilidades no design digital.
+                        Engenharia web moderna com carregamento ultrarrápido,
+                        SEO técnico, rastreamento de conversão e integrações sob
+                        medida.
                       </p>
                     </div>
                     <div className="mxd-process-points__time">

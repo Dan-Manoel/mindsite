@@ -62,7 +62,7 @@ export default function CTA() {
                           className="mxd-split-lines permanent"
                           animation="splitLines"
                         >
-                          Vamos falar sobre o seu projeto
+                          Vamos tirar seu projeto do papel
                         </CommonAnimatedText>
                       </Link>
                     </div>

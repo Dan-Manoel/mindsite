@@ -36,15 +36,18 @@ export default function StatisticsLines() {
                     <div className="col-12 col-xl-8 col-xxl-7 mxd-grid-item">
                       {/* Manifest Start */}
                       <div className="mxd-section-title__manifest title-manifest-s no-padding-mobile">
-                        <Link data-cursor-text="Sobre mim" href={`/about-me`}>
+                        <Link data-cursor-text="Sobre mim" href="/about-us">
                           <CommonAnimatedText
                             as="span"
                             className="manifest manifest-s mxd-split-lines active-cursor-accent"
                             animation="splitLines"
                           >
-                            O web design está evoluindo rapidamente e busco estar sempre na frente.
+                            Acredito que design editorial e usabilidade caminham
+                            lado a lado.{" "}
                             <span>
-                              Ferramentas e tecnologias emergentes me permitem criar sites visualmente impressionantes e com funcionalidade impecável.
+                              Projeto sistemas de marca e interfaces digitais
+                              que traduzem identidade em produtos desejados e
+                              intuitivos.
                             </span>
                           </CommonAnimatedText>
                         </Link>

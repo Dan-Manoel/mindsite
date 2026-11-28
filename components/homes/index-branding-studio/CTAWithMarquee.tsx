@@ -41,14 +41,14 @@ export default function CTAWithMarquee() {
                     <Link
                       className="active-cursor-accent"
                       data-cursor-text="Fale Conosco"
-                      href={`/contact`}
+                      href="/contact"
                     >
                       <CommonAnimatedText
                         as="h2"
                         className="opposite mxd-split-lines"
                         animation="splitLines"
                       >
-                        Vamos conversar sobre o seu projeto
+                        Vamos construir sua próxima marca no Atelier Kroma
                       </CommonAnimatedText>
                     </Link>
                   </div>

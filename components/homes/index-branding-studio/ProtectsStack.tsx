@@ -23,11 +23,11 @@ export default function ProtectsStack() {
   const cardMediaRefs = useRef<StackCardMedia[]>([]);
   const introMarqueeRef = useRef<HTMLDivElement | null>(null);
   const marqueeWords = [
-    "Design/",
-    "Desenvolvimento/",
+    "Identidade/",
+    "Posicionamento/",
     "Branding/",
-    "eCommerce/",
-    "Marketing/",
+    "Editorial/",
+    "Sistemas/",
   ];
 
   useLayoutEffect(() => {
@@ -176,7 +176,7 @@ export default function ProtectsStack() {
                         <div className="card__btngroup">
                           <Link
                             className="btn btn-line btn-line-permanent"
-                            href="/project-details"
+                            href="/works-grid"
                           >
                             <TextScramble className="btn-caption mxd-scramble">
                               Saiba Mais
@@ -187,7 +187,7 @@ export default function ProtectsStack() {
                       <Link
                         className="card__title active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href="/project-details"
+                        href="/works-grid"
                       >
                         <p
                           className="permanent"

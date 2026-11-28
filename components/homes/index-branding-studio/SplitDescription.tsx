@@ -43,11 +43,11 @@ export default function SplitDescription() {
                             href="/about-us"
                             animation="splitLines"
                           >
-                            Somos uma agência digital criativa especializada em
-                            design inovador e desenvolvimento de ponta.
+                            O Atelier Kroma é um estúdio boutique especializado em
+                            identidade visual, posicionamento e sistemas de marca.
                             <span>
-                              Ajudamos marcas a se destacarem e prosperarem no
-                              cenário digital moderno.
+                              Transformamos propósito em linguagens visuais memoráveis
+                              que elevam a percepção de valor do seu negócio.
                             </span>
                           </CommonAnimatedTextLink>
                         </div>
@@ -66,7 +66,7 @@ export default function SplitDescription() {
                     <div className="col-12 col-lg-6 mxd-grid-item">
                       <div className="mxd-split-descr__image">
                         <Image
-                          alt="MINDSITE Template Example Image"
+                          alt="Atelier Kroma — Direção de Arte e Branding"
                           src="/img/illustrations/about04.webp"
                           width={1200}
                           height={800}
@@ -81,13 +81,12 @@ export default function SplitDescription() {
                             className="t-bold t-large mxd-split-lines"
                             animation="splitLines"
                           >
-                            De designs impecáveis a código de alta performance, cada
-                            detalhe dos nossos projetos é construído com excelência para
-                            garantir o mais alto padrão de qualidade.
+                            Do conceito estratégico ao desdobramento digital, cada
+                            sistema de marca do Atelier Kroma nasce para sustentar
+                            consistência em todos os pontos de contato.
                             <span>
-                              Somos apaixonados por integrar as tecnologias e
-                              tendências mais recentes, incluindo animações
-                              interativas e estratégias mobile-first.
+                              Unimos tipografia autoral, direção criativa e design
+                              de interfaces para marcas que querem ser inconfundíveis.
                             </span>
                           </CommonAnimatedText>
                         </div>

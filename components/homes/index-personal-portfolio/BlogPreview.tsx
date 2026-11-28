@@ -9,7 +9,12 @@ import {
   CommonCardBatchAnimated,
 } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
+import { blogPosts } from "@/data/blogPosts";
+
 export default function BlogPreview() {
+  const posts = blogPosts.slice(0, 3);
+  if (posts.length === 0) return null;
+
   return (
     <>
       <PinnedSection
@@ -39,15 +44,21 @@ export default function BlogPreview() {
                     <div className="col-12 col-xl-1 mxd-grid-item" />
                     <div className="col-12 col-xl-8 mxd-grid-item">
                       <div className="mxd-section-title__title">
-                        <CommonAnimatedText
-                          as="h2"
-                          className="mxd-split-lines"
-                          animation="splitLines"
+                        <Link
+                          className="active-cursor-accent"
+                          data-cursor-text="Ver Blog"
+                          href="/blog"
                         >
-                          Meus insights
-                          <br />
-                          mais recentes
-                        </CommonAnimatedText>
+                          <CommonAnimatedText
+                            as="h2"
+                            className="mxd-split-lines"
+                            animation="splitLines"
+                          >
+                            Meus insights
+                            <br />
+                            mais recentes
+                          </CommonAnimatedText>
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -60,126 +71,50 @@ export default function BlogPreview() {
               <div className="mxd-blog-grid">
                 <div className="container-fluid p-0">
                   <div className="row g-0 mxd-blog-grid__gallery">
-                    <CommonCardBatchAnimated
-                      className="col-12 col-lg-4 mxd-blog-item animate-card-3"
-                      as="div"
-                      columns={3}
-                    >
-                      <div className="mxd-blog-item__date">
-                        <span className="meta-date">02 de Fevereiro de 2026</span>
-                      </div>
-                      <Link
-                        className="mxd-blog-item__media active-cursor-permanent"
-                        data-cursor-text="Ler Artigo"
-                        href={`/blog-article`}
+                    {posts.map((post) => (
+                      <CommonCardBatchAnimated
+                        key={post.slug}
+                        className="col-12 col-lg-4 mxd-blog-item animate-card-3"
+                        as="div"
+                        columns={3}
                       >
-                        <Image
-                          className=""
-                          alt="Blog Preview Image"
-                          src="/img/blog/preview/grid-x3/pr-01.webp"
-                          width={1170}
-                          height={800}
-                        />
-                      </Link>
-                      <div className="mxd-blog-item__caption">
-                        <div className="mxd-blog-item__title">
-                          <Link className="blog-name-m" href={`/blog-article`}>
-                            Inovações no Frontend e jornadas do usuário
-                          </Link>
+                        <div className="mxd-blog-item__date">
+                          <span className="meta-date">{post.publishedAt}</span>
                         </div>
-                        <div className="mxd-blog-item__tags">
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            UI/UX
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Desenvolvimento
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Insights
-                          </TextScramble>
+                        <Link
+                          className="mxd-blog-item__media active-cursor-permanent"
+                          data-cursor-text="Ler Artigo"
+                          href={`/blog/${post.slug}`}
+                        >
+                          <Image
+                            alt={post.title}
+                            src={post.featuredImage ?? post.coverImage}
+                            width={1170}
+                            height={800}
+                          />
+                        </Link>
+                        <div className="mxd-blog-item__caption">
+                          <div className="mxd-blog-item__title">
+                            <Link
+                              className="blog-name-m"
+                              href={`/blog/${post.slug}`}
+                            >
+                              {post.title}
+                            </Link>
+                          </div>
+                          <div className="mxd-blog-item__tags">
+                            {post.tags.map((tag) => (
+                              <TextScramble
+                                key={tag}
+                                className="tag tag-s tag-medium mxd-scramble"
+                              >
+                                {tag}
+                              </TextScramble>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    </CommonCardBatchAnimated>
-                    <CommonCardBatchAnimated
-                      className="col-12 col-lg-4 mxd-blog-item animate-card-3"
-                      as="div"
-                      columns={3}
-                    >
-                      <div className="mxd-blog-item__date">
-                        <span className="meta-date">28 de Janeiro de 2026</span>
-                      </div>
-                      <Link
-                        className="mxd-blog-item__media active-cursor-permanent"
-                        data-cursor-text="Ler Artigo"
-                        href={`/blog-article`}
-                      >
-                        <Image
-                          className=""
-                          alt="Blog Preview Image"
-                          src="/img/blog/preview/grid-x3/pr-02.webp"
-                          width={1200}
-                          height={1200}
-                        />
-                      </Link>
-                      <div className="mxd-blog-item__caption">
-                        <div className="mxd-blog-item__title">
-                          <Link className="blog-name-m" href={`/blog-article`}>
-                            Branding na criação de experiências digitais
-                          </Link>
-                        </div>
-                        <div className="mxd-blog-item__tags">
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Conceito
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Editorial
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Evento
-                          </TextScramble>
-                        </div>
-                      </div>
-                    </CommonCardBatchAnimated>
-                    <CommonCardBatchAnimated
-                      className="col-12 col-lg-4 mxd-blog-item animate-card-3"
-                      as="div"
-                      columns={3}
-                    >
-                      <div className="mxd-blog-item__date">
-                        <span className="meta-date">15 de Janeiro de 2026</span>
-                      </div>
-                      <Link
-                        className="mxd-blog-item__media active-cursor-permanent"
-                        data-cursor-text="Ler Artigo"
-                        href={`/blog-article`}
-                      >
-                        <Image
-                          className=""
-                          alt="Blog Preview Image"
-                          src="/img/blog/preview/grid-x3/pr-03.webp"
-                          width={1423}
-                          height={800}
-                        />
-                      </Link>
-                      <div className="mxd-blog-item__caption">
-                        <div className="mxd-blog-item__title">
-                          <Link className="blog-name-m" href={`/blog-article`}>
-                            Projetando para o futuro dos espaços digitais interativos
-                          </Link>
-                        </div>
-                        <div className="mxd-blog-item__tags">
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Midjourney
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Notícias
-                          </TextScramble>
-                          <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                            Editorial
-                          </TextScramble>
-                        </div>
-                      </div>
-                    </CommonCardBatchAnimated>
+                      </CommonCardBatchAnimated>
+                    ))}
                   </div>
                 </div>
               </div>

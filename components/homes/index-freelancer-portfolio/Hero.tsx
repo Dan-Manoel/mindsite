@@ -38,7 +38,7 @@ export default function Hero() {
                       className="loading-chars"
                       animation="animCharsLoad"
                     >
-                      MINDSITE
+                      Rafael Mendes
                     </CommonAnimatedText>
                   </div>
                   <div className="mxd-hero-09__divider" />
@@ -50,7 +50,7 @@ export default function Hero() {
                       <div className="mxd-hero__mark permanent loading-fade">
                         <span className="mark-icon" />
                         <span className="mark-text">
-                          Disponível para contratação
+                          Disponível para novos projetos · São Paulo
                         </span>
                       </div>
                     </CommonLoadFade>
@@ -60,10 +60,11 @@ export default function Hero() {
                         className="t-bold t-permanent loading-split"
                         animation="splitLinesLoad"
                       >
-                        Somos a MindSite.
+                        Sou Rafael Mendes.{" "}
                         <span>
-                          Somos apaixonados por criar designs que contam
-                          histórias, despertam emoções e causam impacto.
+                          Designer e desenvolvedor web independente focado em
+                          sites autorais e landing pages de alta conversão para
+                          marcas e profissionais liberais.
                         </span>
                       </CommonAnimatedText>
                     </div>
@@ -72,7 +73,7 @@ export default function Hero() {
                     <div className="mxd-hero-09__media mxd-grid-item loading-fade">
                       <Image
                         className="mxd-hero-09__image"
-                        alt="Hero Video Placeholder"
+                        alt="Portfólio Rafael Mendes"
                         src="/img/hero/1280x800_h01.webp"
                         width={1280}
                         height={800}
@@ -82,10 +83,10 @@ export default function Hero() {
                       <div className="mxd-hero-09__media-btn">
                         <Link
                           className="btn btn-default-icon-small btn-default-permanent slide-right"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            Novo Projeto
+                            Ver Projetos
                           </TextScramble>
                           {/* <i class="btn-icon ph-bold ph-arrow-right"></i> */}
                           <i className="btn-icon">

@@ -39,11 +39,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 01"
                               src="/img/cta/mar_15.webp"
                               width={800}
                               height={1200}
@@ -55,11 +55,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 02"
                               src="/img/cta/mar_14.webp"
                               width={737}
                               height={1200}
@@ -70,11 +70,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 03"
                               src="/img/cta/mar_13.webp"
                               width={700}
                               height={700}
@@ -85,11 +85,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 04"
                               src="/img/cta/mar_12.webp"
                               width={1200}
                               height={685}
@@ -100,11 +100,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 05"
                               src="/img/cta/mar_11.webp"
                               width={1200}
                               height={1200}
@@ -115,11 +115,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 06"
                               src="/img/cta/mar_10.webp"
                               width={1200}
                               height={873}
@@ -130,11 +130,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 07"
                               src="/img/cta/mar_09.webp"
                               width={800}
                               height={1200}
@@ -145,11 +145,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 08"
                               src="/img/cta/mar_08.webp"
                               width={737}
                               height={1200}
@@ -160,11 +160,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 09"
                               src="/img/cta/mar_07.webp"
                               width={1200}
                               height={900}
@@ -175,11 +175,11 @@ export default function Hero() {
                         <Link
                           className="marquee__item item-hero active-cursor-permanent"
                           data-cursor-text="Ver Projeto"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="MINDSITE Template Image Example"
+                              alt="Lucas Ferreira — Projeto Web 10"
                               src="/img/cta/mar_06.webp"
                               width={1200}
                               height={1200}
@@ -198,7 +198,7 @@ export default function Hero() {
                         <div className="mxd-hero__mark loading-fade">
                           <span className="mark-icon" />
                           <span className="mark-text">
-                            Disponível para projetos
+                            Engenheiro Full Stack · Disponível para projetos
                           </span>
                         </div>
                       </CommonLoadFade>
@@ -208,10 +208,10 @@ export default function Hero() {
                           className="t-bold t-large loading-split"
                           animation="splitLinesLoad"
                         >
-                          Somos a MindSite.
+                          Lucas Ferreira.
                           <span>
-                            Somos apaixonados por criar designs e aplicações web que contam
-                            histórias, despertam emoções e geram impacto.
+                            Engenheiro Full Stack especializado em Next.js, TypeScript,
+                            APIs robustas e sistemas web escaláveis de alta performance.
                           </span>
                         </CommonAnimatedText>
                       </div>
@@ -220,67 +220,62 @@ export default function Hero() {
                       <ul className="mxd-socials-line column">
                         <li>
                           <CommonLoadItem index={0}>
-                            <a
+                            <Link
                               className="mxd-socials-line__link loading-item"
-                              href="https://dribbble.com/"
-                              target="_blank"
+                              href="/works-grid"
                             >
                               <TextScramble className="mxd-scramble">
-                                Dribbble
+                                Projetos
                               </TextScramble>
-                            </a>
+                            </Link>
                           </CommonLoadItem>
                         </li>
                         <li>
                           <CommonLoadItem index={1}>
-                            <a
+                            <Link
                               className="mxd-socials-line__link loading-item"
-                              href="https://www.behance.net/"
-                              target="_blank"
+                              href="/services"
                             >
                               <TextScramble className="mxd-scramble">
-                                Behance
+                                Serviços
                               </TextScramble>
-                            </a>
+                            </Link>
                           </CommonLoadItem>
                         </li>
                         <li>
                           <CommonLoadItem index={2}>
-                            <a
+                            <Link
                               className="mxd-socials-line__link loading-item"
-                              href="https://github.com/"
-                              target="_blank"
+                              href="/pricing"
                             >
                               <TextScramble className="mxd-scramble">
-                                Github
+                                Planos
                               </TextScramble>
-                            </a>
+                            </Link>
                           </CommonLoadItem>
                         </li>
                         <li>
                           <CommonLoadItem index={3}>
-                            <a
+                            <Link
                               className="mxd-socials-line__link loading-item"
-                              href="https://codepen.io/"
-                              target="_blank"
+                              href="/blog"
                             >
                               <TextScramble className="mxd-scramble">
-                                Codepen
+                                Blog
                               </TextScramble>
-                            </a>
+                            </Link>
                           </CommonLoadItem>
                         </li>
                         <li>
                           <CommonLoadItem index={4}>
-                            <a
+                            <Link
                               className="mxd-socials-line__link loading-item"
-                              href="https://www.figma.com/community"
-                              target="_blank"
+                              href="/contact"
                             >
                               <TextScramble className="mxd-scramble">
-                                Figma Community
+                                Contato
                               </TextScramble>
-                            </a>
+                            </Link>
                           </CommonLoadItem>
                         </li>
                       </ul>

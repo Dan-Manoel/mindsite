@@ -66,5 +66,32 @@ export const softwareDevelopmentCompanyCapabilities: SoftwareCapabilityItem[] = 
   },
 ];
 
-export const personalPortfolioExpertiseCapabilities: SoftwareCapabilityItem[] =
-  softwareDevelopmentCompanyCapabilities.slice(0, 3);
+export const personalPortfolioExpertiseCapabilities: SoftwareCapabilityItem[] = [
+  {
+    number: "[01]",
+    name: "Direção de Arte",
+    imageSrc: "/img/services/1200x980_cpb01.webp",
+    descriptionLead: "Conceitos visuais autorais que transformam ideias em",
+    descriptionHighlight: "narrativas memoráveis e consistentes.",
+    tagsLeft: ["Conceito Visual", "Editorial", "Identidade"],
+    tagsRight: ["Composição", "Direção Criativa"],
+  },
+  {
+    number: "[02]",
+    name: "Design de Interfaces (UI/UX)",
+    imageSrc: "/img/services/1200x980_cpb04.webp",
+    descriptionLead: "Produtos digitais intuitivos que equilibram estética,",
+    descriptionHighlight: "clareza funcional e alta conversão.",
+    tagsLeft: ["Protótipos", "Wireframes", "Design System"],
+    tagsRight: ["Usabilidade", "Microinterações"],
+  },
+  {
+    number: "[03]",
+    name: "Sistemas de Marca",
+    imageSrc: "/img/services/1200x980_cpb02.webp",
+    descriptionLead: "Linguagens visuais completas preparadas para escalar em",
+    descriptionHighlight: "todos os pontos de contato digitais.",
+    tagsLeft: ["Branding", "Tipografia", "Guias de Marca"],
+    tagsRight: ["Posicionamento", "Identidade Digital"],
+  },
+];

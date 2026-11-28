@@ -1,9 +1,10 @@
+import Link from "next/link";
 import BlurSection from "@/components/animations/BlurSection";
-
 import Image from "next/image";
 import CommonAnimatedText from "@/components/animations/CommonAnimatedText";
 import { CommonScrollAnimated } from "@/components/animations/CommonScrollAnimated";
 import TextScramble from "@/components/animations/TextScramble";
+
 export default function TestimonialsSticky() {
   return (
     <>
@@ -35,37 +36,9 @@ export default function TestimonialsSticky() {
                             as="div"
                             animation="inUp"
                           >
-                            <a
-                              className="mxd-section-title__image-link"
-                              href="https://clutch.co/"
-                              target="_blank"
-                              aria-label="Clutch Website Link"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width={200}
-                                height={97}
-                                version="1.1"
-                                viewBox="0 0 200 97"
-                              >
-                                <style
-                                  dangerouslySetInnerHTML={{
-                                    __html:
-                                      "\n                                  .cls-1 {\n                                    fill: var(--t-bright);\n                                  }\n                                  .cls-2 {\n                                    fill: #e52421;\n                                  }\n                                ",
-                                  }}
-                                />
-                                <g>
-                                  <path
-                                    className="cls-1"
-                                    d="M52.1,0h9.2v56.7h-9.2V0ZM93.1,56.7h9.2V18.3h-9.2v20.3h.2c0,8.5-7.3,9.3-9.3,9.3-5.3,0-6.5-5.2-6.5-8.3v-21.3h-9.2v21.6c0,5.3,1.8,9.6,4.5,12.8,2.5,2.5,6.5,4,11,4s7.3-.8,9.3-3.2v3.2h0ZM111.1,56.7h9.2v-29.3h6.7v-9.2h-6.7V4.7h-9.2v13.6h-6.8v9.2h6.8v29.3ZM148.4,56.6c5.2,0,10-1.8,13.7-5.2l1.3-1.3-6.3-6.3-1.3,1.7c-2,1.8-4.5,2.8-7.3,2.8-6.3,0-11-4.5-11-11.1s4.5-11,11-11,5.3.8,7.3,2.8l1.3,1.2,6-6-1.3-1.3c-3.8-3.2-8.3-5.2-13.4-5.2-11.3-.2-19.7,8-19.7,19.5,0,10.8,8.5,19.5,19.7,19.5ZM176.9,35.3c0-8.5,6.3-9.3,8.3-9.3,5.3,0,5.3,5.2,5.3,8.3v22.5h9.2v-22.6c.2-5-1-9.5-4-12.5-2.5-2.5-5.8-4-10-4s-6.5.8-9,3.2V0h-9.2v56.7h9.2v-21.5h.2ZM26.2,56.6c7.3,0,14.4-2.8,19-8l1.3-1.3-6-6.3-1.2,1.7c-3.3,3.3-8.3,5.3-13.2,5.3-10.3,0-17.7-8-17.7-18.8S15.9,10.3,26,10.3s9.3,2,13.2,5.3l1.3,1.3,6-6-1.3-1.3c-5-5.3-11.8-8-19-8C11.2,1.8,0,13.5,0,29.1s11.2,27.5,26.2,27.5ZM14.9,85.7h-3.3v3h-4.2l6.7-9.3h-3.7l-7.3,9.8v2.3h8.3v3.3h3.5v-3.3h2.5v-2.8h-2.5v-3ZM20.9,90.7c-.7,0-1.2.2-1.5.7-.3.3-.7.8-.7,1.5s.2,1.2.7,1.5c.3.3,1,.7,1.5.7s1.2-.2,1.5-.7c.3-.3.7-1,.7-1.5s-.2-1.2-.7-1.5c-.3-.5-.8-.7-1.5-.7ZM35.2,81c-1.2-1.3-3-2-5.2-2s-2,.2-3,.7c-.8.5-1.7,1-2.2,1.8s-.8,1.7-.8,2.7.2,1.8.7,2.5,1.2,1.3,2,1.7c.8.3,1.7.7,2.7.7,1.7,0,3-.5,3.8-1.3,0,1.5-.5,2.5-1.2,3.3-.8.8-1.8,1.2-3.2,1.2s-2.2-.3-2.8-.8l-1.3,2.7c.5.3,1.2.7,2,.8.8.2,1.5.3,2.3.3,1.5,0,3-.3,4.2-1,1.2-.7,2.2-1.7,2.8-2.8.7-1.3,1-2.8,1-4.5,0-2.7-.7-4.5-1.8-5.8ZM32.4,85.7c-.5.5-1.2.7-1.8.7s-1.5-.2-1.8-.7c-.5-.5-.7-1-.7-1.7s.2-1.3.7-1.7c.5-.3,1.2-.7,1.8-.7s1.5.2,2,.7.7,1,.7,1.7c-.2.7-.3,1.2-.8,1.7ZM44.1,76.2l-7.3,20.8h3.2l7.2-20.8h-3ZM52.4,85.2h-1.3l.2-3h6.5v-2.8h-9.5l-.8,8.7h4c1.3,0,2.3.2,2.8.5.5.3.8.8.8,1.5s-.3,1.2-.8,1.5c-.5.3-1.2.5-2.2.5s-1.7-.2-2.3-.3c-.8-.2-1.5-.7-2-1l-1.3,2.7c.7.5,1.7,1,2.7,1.2,1,.3,2.2.5,3.2.5s2.7-.2,3.5-.7c1-.5,1.7-1,2.2-1.8.5-.8.7-1.7.7-2.5,0-1.5-.5-2.7-1.5-3.5-1-1-2.5-1.3-4.7-1.3ZM62.2,90.7c-.7,0-1.2.2-1.5.7-.3.3-.7.8-.7,1.5s.2,1.2.7,1.5c.3.3,1,.7,1.5.7s1.2-.2,1.5-.7c.3-.3.7-1,.7-1.5s-.2-1.2-.7-1.5c-.3-.5-.8-.7-1.5-.7ZM75.8,80c-1-.7-2.2-1-3.5-1s-2.5.3-3.5,1-1.8,1.5-2.3,2.8c-.5,1.2-.8,2.7-.8,4.3s.3,3.2.8,4.3,1.3,2.2,2.3,2.8,2.2,1,3.5,1,2.5-.3,3.5-1,1.8-1.5,2.3-2.8c.5-1.2.8-2.7.8-4.3s-.3-3.2-.8-4.3c-.5-1.3-1.3-2.2-2.3-2.8ZM74.6,90.8c-.5.8-1.3,1.2-2.2,1.2s-1.7-.3-2.2-1.2c-.5-.8-.8-2-.8-3.8s.3-3,.8-3.8,1.3-1.2,2.2-1.2,1.7.3,2.2,1.2.8,2,.8,3.8c0,1.8-.3,3-.8,3.8Z"
-                                  />
-                                  <path
-                                    className="cls-2"
-                                    d="M141.3,37.1c0,3.7,3,6.5,6.5,6.5s6.5-3,6.5-6.5-3-6.5-6.5-6.5-6.5,2.8-6.5,6.5ZM108.6,82.5h-7c-.2,0-.5-.2-.5-.3l-2.2-6.7c-.2-.5-1-.5-1.2,0l-2.2,6.7c0,.2-.3.3-.5.3h-7c-.5,0-.8.7-.3,1l5.7,4.2c.2.2.3.3.2.7l-2.2,6.7c-.2.5.5,1,.8.7l5.7-4.2c.2-.2.5-.2.7,0l5.7,4.2c.5.3,1-.2.8-.7l-2.2-6.7c0-.2,0-.5.2-.7l5.7-4.2c.7-.3.5-1-.2-1ZM131.2,82.5h-7c-.2,0-.5-.2-.5-.3l-2.2-6.7c-.2-.5-1-.5-1.2,0l-2.2,6.7c0,.2-.3.3-.5.3h-7c-.5,0-.8.7-.3,1l5.7,4.2c.2.2.3.3.2.7l-2.2,6.7c-.2.5.5,1,.8.7l5.7-4.2c.2-.2.5-.2.7,0l5.7,4.2c.5.3,1-.2.8-.7l-2.2-6.7c0-.2,0-.5.2-.7l5.7-4.2c.5-.3.3-1-.2-1ZM154.2,82.5h-7c-.2,0-.5-.2-.5-.3l-2.2-6.7c-.2-.5-1-.5-1.2,0l-2.2,6.7c0,.2-.3.3-.5.3h-7c-.5,0-.8.7-.3,1l5.7,4.2c.2.2.3.3.2.7l-2.2,6.7c-.2.5.5,1,.8.7l5.7-4.2c.2-.2.5-.2.7,0l5.7,4.2c.5.3,1-.2.8-.7l-2.2-6.7c0-.2,0-.5.2-.7l5.7-4.2c.5-.3.3-1-.2-1ZM177.1,82.5h-7c-.2,0-.5-.2-.5-.3l-2.2-6.7c-.2-.5-1-.5-1.2,0l-2.2,6.7c0,.2-.3.3-.5.3h-7c-.5,0-.8.7-.3,1l5.7,4.2c.2.2.3.3.2.7l-2.2,6.7c-.2.5.5,1,.8.7l5.7-4.2c.2-.2.5-.2.7,0l5.7,4.2c.5.3,1-.2.8-.7l-2.2-6.7c0-.2,0-.5.2-.7l5.7-4.2c.5-.3.3-1-.2-1ZM199.8,83.5c.5-.3.2-1-.3-1h-7c-.2,0-.5-.2-.5-.3l-2.2-6.7c-.2-.5-1-.5-1.2,0l-2.2,6.7c0,.2-.3.3-.5.3h-7c-.5,0-.8.7-.3,1l5.7,4.2c.2.2.3.3.2.7l-2.2,6.7c-.2.5.5,1,.8.7l5.7-4.2c.2-.2.5-.2.7,0l5.7,4.2c.5.3,1-.2.8-.7l-2.2-6.7c0-.2,0-.5.2-.7l5.8-4.2Z"
-                                  />
-                                </g>
-                              </svg>
-                            </a>
+                            <p className="t-small t-muted">
+                              4.9 / 5.0 · Avaliação média em projetos de marca e campanhas
+                            </p>
                           </CommonScrollAnimated>
                         </div>
                       </div>
@@ -96,9 +69,9 @@ export default function TestimonialsSticky() {
                                 </svg>
                               </div>
                               <div className="mxd-testimonials-card__btngroup">
-                                <a
+                                <Link
                                   className="btn btn-line-icon btn-line-icon-small btn-line-default slide-right"
-                                  href="#0"
+                                  href="/works-grid"
                                 >
                                   <TextScramble className="btn-caption mxd-scramble">
                                     Ver Projeto
@@ -112,19 +85,21 @@ export default function TestimonialsSticky() {
                                       <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
                                     </svg>
                                   </i>
-                                </a>
+                                </Link>
                               </div>
                             </div>
                             <div className="mxd-testimonials-card__content">
-                                <p className="mxd-testimonials-card__descr">
-                                  Trabalhar com a equipe MINDSITE foi
-                                  <span> um prazer absoluto!</span>
-                                </p>
+                              <p className="mxd-testimonials-card__descr">
+                                A Norte Criativo reposicionou toda a nossa identidade visual{" "}
+                                <span>
+                                  com direção de arte impecável e clareza estratégica.
+                                </span>
+                              </p>
                             </div>
                             <div className="mxd-testimonials-card__author">
                               <div className="mxd-testimonials-card__photo">
                                 <Image
-                                  alt="MINDSITE Template Example Image"
+                                  alt="Mariana Azevedo"
                                   src="/img/avatars/300x300_ava-01.webp"
                                   width={300}
                                   height={300}
@@ -132,15 +107,15 @@ export default function TestimonialsSticky() {
                               </div>
                               <div className="mxd-testimonials-card__data">
                                 <p className="mxd-testimonials-card__name">
-                                  John Lemon
+                                  Mariana Azevedo
                                 </p>
                                 <p className="mxd-testimonials-card__position">
-                                  Gerente de Marca na
-                                  <a href="#">
+                                  Diretora de Marketing,{" "}
+                                  <Link href="/works-grid">
                                     <TextScramble className="mxd-scramble">
-                                      Instant design
+                                      Grupo Solaris
                                     </TextScramble>
-                                  </a>
+                                  </Link>
                                 </p>
                               </div>
                             </div>
@@ -153,7 +128,7 @@ export default function TestimonialsSticky() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Template Example Image"
+                                alt="Equipe de direção criativa"
                                 src="/img/avatars/800x800_ava-01.webp"
                                 width={800}
                                 height={800}
@@ -176,9 +151,9 @@ export default function TestimonialsSticky() {
                                   </svg>
                                 </div>
                                 <div className="mxd-testimonials-card__btngroup">
-                                  <a
+                                  <Link
                                     className="btn btn-line-icon btn-line-icon-small btn-line-default slide-right"
-                                    href="#0"
+                                    href="/works-grid"
                                   >
                                     <TextScramble className="btn-caption mxd-scramble">
                                       Ver Projeto
@@ -192,21 +167,20 @@ export default function TestimonialsSticky() {
                                         <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
                                       </svg>
                                     </i>
-                                  </a>
+                                  </Link>
                                 </div>
                               </div>
-                                <p className="mxd-testimonials-card__descr">
-                                  A equipe MINDSITE dedicou tempo para entender nosso
-                                  negócio{" "}
-                                  <span>
-                                    e traduziu isso em um site belíssimo e intuitivo.
-                                  </span>
-                                </p>
+                              <p className="mxd-testimonials-card__descr">
+                                A equipe dedicou tempo para mergulhar na nossa história{" "}
+                                <span>
+                                  e traduziu isso em uma campanha digital que dobrou nosso reconhecimento de marca.
+                                </span>
+                              </p>
                             </div>
                             <div className="mxd-testimonials-card__author">
                               <div className="mxd-testimonials-card__photo">
                                 <Image
-                                  alt="MINDSITE Template Example Image"
+                                  alt="Henrique Prado"
                                   src="/img/avatars/300x300_ava-02.webp"
                                   width={300}
                                   height={300}
@@ -214,15 +188,15 @@ export default function TestimonialsSticky() {
                               </div>
                               <div className="mxd-testimonials-card__data">
                                 <p className="mxd-testimonials-card__name">
-                                  Ashley Cherry
+                                  Henrique Prado
                                 </p>
                                 <p className="mxd-testimonials-card__position">
-                                  SEO na
-                                  <a href="#">
+                                  Fundador,{" "}
+                                  <Link href="/works-grid">
                                     <TextScramble className="mxd-scramble">
-                                      Eye Candy
+                                      Casa Brava
                                     </TextScramble>
-                                  </a>
+                                  </Link>
                                 </p>
                               </div>
                             </div>
@@ -243,7 +217,7 @@ export default function TestimonialsSticky() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Template Example Image"
+                                alt="Produção editorial de marca"
                                 src="/img/avatars/800x800_ava-02.webp"
                                 width={800}
                                 height={800}
@@ -265,9 +239,9 @@ export default function TestimonialsSticky() {
                                 </svg>
                               </div>
                               <div className="mxd-testimonials-card__btngroup">
-                                <a
+                                <Link
                                   className="btn btn-line-icon btn-line-icon-small btn-line-default slide-right"
-                                  href="#0"
+                                  href="/works-grid"
                                 >
                                   <TextScramble className="btn-caption mxd-scramble">
                                     Ver Projeto
@@ -281,23 +255,21 @@ export default function TestimonialsSticky() {
                                       <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
                                     </svg>
                                   </i>
-                                </a>
+                                </Link>
                               </div>
                             </div>
                             <div className="mxd-testimonials-card__content">
-                                <p className="mxd-testimonials-card__descr">
-                                  A equipe MINDSITE acertou em cheio! Eles entenderam nossa
-                                  visão{" "}
-                                  <span>
-                                    e entregaram um site moderno e intuitivo que nossos
-                                    clientes adoram.
-                                  </span>
-                                </p>
+                              <p className="mxd-testimonials-card__descr">
+                                A Norte Criativo acertou em cheio na nossa nova linguagem visual{" "}
+                                <span>
+                                  e entregou uma vitrine digital moderna que elevou a percepção do nosso público.
+                                </span>
+                              </p>
                             </div>
                             <div className="mxd-testimonials-card__author">
                               <div className="mxd-testimonials-card__photo">
                                 <Image
-                                  alt="MINDSITE Template Example Image"
+                                  alt="Beatriz Nogueira"
                                   src="/img/avatars/300x300_ava-03.webp"
                                   width={300}
                                   height={300}
@@ -305,15 +277,15 @@ export default function TestimonialsSticky() {
                               </div>
                               <div className="mxd-testimonials-card__data">
                                 <p className="mxd-testimonials-card__name">
-                                  Lea Tomato
+                                  Beatriz Nogueira
                                 </p>
                                 <p className="mxd-testimonials-card__position">
-                                  Designer Sênior na
-                                  <a href="#">
+                                  Head de Marca,{" "}
+                                  <Link href="/works-grid">
                                     <TextScramble className="mxd-scramble">
-                                      The Way
+                                      Veloce
                                     </TextScramble>
-                                  </a>
+                                  </Link>
                                 </p>
                               </div>
                             </div>
@@ -327,7 +299,7 @@ export default function TestimonialsSticky() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Template Example Image"
+                                alt="Workshop de branding"
                                 src="/img/avatars/800x800_ava-03.webp"
                                 width={800}
                                 height={800}
@@ -356,9 +328,9 @@ export default function TestimonialsSticky() {
                                   </svg>
                                 </div>
                                 <div className="mxd-testimonials-card__btngroup">
-                                  <a
+                                  <Link
                                     className="btn btn-line-icon btn-line-icon-small btn-line-default slide-right"
-                                    href="#0"
+                                    href="/works-grid"
                                   >
                                     <TextScramble className="btn-caption mxd-scramble">
                                       Ver Projeto
@@ -372,23 +344,21 @@ export default function TestimonialsSticky() {
                                         <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
                                       </svg>
                                     </i>
-                                  </a>
+                                  </Link>
                                 </div>
                               </div>
-                                <p className="mxd-testimonials-card__descr">
-                                  A atenção aos detalhes, criatividade
-                                  e experiência técnica superaram nossas
-                                  expectativas.
-                                  <span>
-                                    Já recebemos inúmeros feedbacks positivos de
-                                    nossos clientes.
-                                  </span>
-                                </p>
+                              <p className="mxd-testimonials-card__descr">
+                                A atenção aos detalhes, sensibilidade estética e
+                                organização nas entregas superaram nossas expectativas.{" "}
+                                <span>
+                                  Nossa nova campanha ganhou destaque imediato no setor.
+                                </span>
+                              </p>
                             </div>
                             <div className="mxd-testimonials-card__author">
                               <div className="mxd-testimonials-card__photo">
                                 <Image
-                                  alt="MINDSITE Template Example Image"
+                                  alt="Rafael Monteiro"
                                   src="/img/avatars/300x300_ava-04.webp"
                                   width={300}
                                   height={300}
@@ -396,15 +366,15 @@ export default function TestimonialsSticky() {
                               </div>
                               <div className="mxd-testimonials-card__data">
                                 <p className="mxd-testimonials-card__name">
-                                  Patrick Pineapple
+                                  Rafael Monteiro
                                 </p>
                                 <p className="mxd-testimonials-card__position">
-                                  SEO na
-                                  <a href="#">
+                                  Sócio-Diretor,{" "}
+                                  <Link href="/works-grid">
                                     <TextScramble className="mxd-scramble">
-                                      Instant design
+                                      Atelier Paulista
                                     </TextScramble>
-                                  </a>
+                                  </Link>
                                 </p>
                               </div>
                             </div>
@@ -424,9 +394,9 @@ export default function TestimonialsSticky() {
                                 </svg>
                               </div>
                               <div className="mxd-testimonials-card__btngroup">
-                                <a
+                                <Link
                                   className="btn btn-line-icon btn-line-icon-small btn-line-default slide-right"
-                                  href="#0"
+                                  href="/works-grid"
                                 >
                                   <TextScramble className="btn-caption mxd-scramble">
                                     Ver Projeto
@@ -440,21 +410,21 @@ export default function TestimonialsSticky() {
                                       <path d="M10.8,0v3.6h-3.6V0h3.6ZM14.4,10.8h3.6v-3.6h-3.6v-3.6h-3.6v3.6H0v3.6h10.8v3.6h3.6v-3.6ZM10.8,14.4h-3.6v3.6h3.6v-3.6Z" />
                                     </svg>
                                   </i>
-                                </a>
+                                </Link>
                               </div>
                             </div>
                             <div className="mxd-testimonials-card__content">
-                                <p className="mxd-testimonials-card__descr">
-                                  Experiência incrível!
-                                  <span>
-                                    Nosso novo site realmente reflete nossa marca.
-                                  </span>
-                                </p>
+                              <p className="mxd-testimonials-card__descr">
+                                Experiência impecável do briefing ao lançamento!{" "}
+                                <span>
+                                  Nosso novo site finalmente reflete a personalidade da nossa marca.
+                                </span>
+                              </p>
                             </div>
                             <div className="mxd-testimonials-card__author">
                               <div className="mxd-testimonials-card__photo">
                                 <Image
-                                  alt="MINDSITE Template Example Image"
+                                  alt="Camila Teixeira"
                                   src="/img/avatars/300x300_ava-05.webp"
                                   width={300}
                                   height={300}
@@ -462,15 +432,15 @@ export default function TestimonialsSticky() {
                               </div>
                               <div className="mxd-testimonials-card__data">
                                 <p className="mxd-testimonials-card__name">
-                                  Mary Cucumber
+                                  Camila Teixeira
                                 </p>
                                 <p className="mxd-testimonials-card__position">
-                                  Gerente de Marca na
-                                  <a href="#">
+                                  Diretora Criativa,{" "}
+                                  <Link href="/works-grid">
                                     <TextScramble className="mxd-scramble">
-                                      Hyper
+                                      Aura Studio
                                     </TextScramble>
-                                  </a>
+                                  </Link>
                                 </p>
                               </div>
                             </div>
@@ -483,7 +453,7 @@ export default function TestimonialsSticky() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="MINDSITE Template Example Image"
+                                alt="Estúdio de design e branding"
                                 src="/img/avatars/800x800_ava-04.webp"
                                 width={800}
                                 height={800}

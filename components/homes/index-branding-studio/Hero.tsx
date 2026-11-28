@@ -71,35 +71,35 @@ export default function Hero() {
                           <CommonLoadItem index={5}>
                             <li className="loading-item">
                               <TextScramble className="tag tag-s-mobile tag-permanent mxd-scramble">
-                                UI/UX
+                                Identidade Visual
                               </TextScramble>
                             </li>
                           </CommonLoadItem>
                           <CommonLoadItem index={6}>
                             <li className="loading-item">
                               <TextScramble className="tag tag-s-mobile tag-permanent mxd-scramble">
-                                Design de App
+                                Posicionamento
                               </TextScramble>
                             </li>
                           </CommonLoadItem>
                           <CommonLoadItem index={7}>
                             <li className="loading-item">
                               <TextScramble className="tag tag-s-mobile tag-permanent mxd-scramble">
-                                Desenvolvimento
+                                Sistemas de Marca
                               </TextScramble>
                             </li>
                           </CommonLoadItem>
                           <CommonLoadItem index={8}>
                             <li className="loading-item">
                               <TextScramble className="tag tag-s-mobile tag-permanent mxd-scramble">
-                                Branding
+                                Direção de Arte
                               </TextScramble>
                             </li>
                           </CommonLoadItem>
                           <CommonLoadItem index={9}>
                             <li className="loading-item">
                               <TextScramble className="tag tag-s-mobile tag-permanent mxd-scramble">
-                                Animação
+                                Editorial
                               </TextScramble>
                             </li>
                           </CommonLoadItem>
@@ -122,21 +122,20 @@ export default function Hero() {
                         </CommonLoadItem>
                         <CommonLoadItem index={11}>
                           <li className="loading-item">
-                            <a
-                              href="https://www.instagram.com/"
-                              target="_blank"
+                            <Link
+                              href="/works-grid"
                               className="tag tag-s-mobile"
                             >
                               <TextScramble className="mxd-scramble">
-                                @MINDSITEagency
+                                @atelierkroma
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={12}>
                           <li className="loading-item">
                             <a
-                              href="mailto:contato@mindsite.com.br?subject=Message%20from%20your%20site"
+                              href="mailto:contato@mindsite.com.br?subject=Contato%20pelo%20site"
                               className="tag tag-s-mobile"
                             >
                               <TextScramble className="mxd-scramble">
@@ -150,7 +149,6 @@ export default function Hero() {
                   </div>
                   <CommonLoadFade index={0}>
                     <div className="mxd-hero-01__video-wrap loading-fade">
-                      {/* <Image   alt="Hero Placeholder"    src="/img/hero/1000x750_h02.webp" width="1000" height="750" /> */}
                       <AutoplayLoopVideo
                         className="mxd-hero-01__video"
                         poster="video/360x225_hero-01.webp"
@@ -168,12 +166,11 @@ export default function Hero() {
                       <div className="mxd-hero-01__video-btn">
                         <Link
                           className="btn btn-default-icon-small btn-default-permanent slide-right"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
                             Novo Case
                           </TextScramble>
-                          {/* <i class="btn-icon ph-bold ph-arrow-right"></i> */}
                           <i className="btn-icon">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -196,9 +193,9 @@ export default function Hero() {
                         <Link
                           className="fullwidth-text__content permanent active-cursor-accent"
                           data-cursor-text="Vamos Conversar"
-                          href={`/contact`}
+                          href="/contact"
                           style={{
-                            fontSize: "clamp(3rem, 20vw, 28rem)",
+                            fontSize: "clamp(2.8rem, 11.5vw, 17rem)",
                             lineHeight: "0.9",
                             letterSpacing: "-0.04em",
                             whiteSpace: "nowrap",
@@ -211,7 +208,7 @@ export default function Hero() {
                             className="loading-chars"
                             animation="animCharsLoad"
                           >
-                            MINDSITE
+                            Atelier Kroma
                           </CommonAnimatedText>
                         </Link>
                       </div>

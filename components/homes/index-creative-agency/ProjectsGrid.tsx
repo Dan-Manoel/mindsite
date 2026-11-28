@@ -30,7 +30,7 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
@@ -100,7 +100,7 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
                             Conceito interativo
                           </Link>
@@ -127,7 +127,7 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <Image
                           alt="Project Preview Image"
@@ -165,7 +165,7 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
                             Template de estúdio criativo
                           </Link>
@@ -193,7 +193,7 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <Image
                           alt="Project Preview Image"
@@ -231,7 +231,7 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
                             Template de estúdio criativo
                           </Link>
@@ -258,7 +258,7 @@ export default function ProjectsGrid() {
                       <Link
                         className="mxd-project-item__media active-cursor-permanent"
                         data-cursor-text="Ver Projeto"
-                        href={`/project-details`}
+                        href="/works-grid"
                       >
                         <MxdImgAnim
                           main={
@@ -315,7 +315,7 @@ export default function ProjectsGrid() {
                         <div className="mxd-project-item__name">
                           <Link
                             className="project-name-s"
-                            href={`/project-details`}
+                            href="/works-grid"
                           >
                             Conceito interativo
                           </Link>
@@ -364,7 +364,7 @@ export default function ProjectsGrid() {
                               >
                                 <Link
                                   className="btn btn-line btn-line-default"
-                                  href={`/works-default`}
+                                  href="/works-grid"
                                 >
                                   <TextScramble className="btn-caption mxd-scramble">
                                     Todos os Projetos
@@ -374,7 +374,7 @@ export default function ProjectsGrid() {
                               <CommonScrollAnimatedLink
                                 className="mxd-object-link__media active-cursor-permanent anim-uni-in-up"
                                 data-cursor-text="Todos os Projetos"
-                                href={`/works-default`}
+                                href="/works-grid"
                                 animation="inUp"
                               >
                                 <MxdImgAnim

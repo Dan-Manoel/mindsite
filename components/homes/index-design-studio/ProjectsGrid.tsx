@@ -44,7 +44,7 @@ export default function ProjectsGrid() {
                       >
                         <Link
                           className="btn btn-line btn-line-default"
-                          href={`/works-default`}
+                          href="/works-grid"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
                             Todos os Projetos
@@ -57,8 +57,8 @@ export default function ProjectsGrid() {
                           className="t-bold t-large mxd-split-lines"
                           animation="splitLines"
                         >
-                          Explore uma seleção de projetos que unem
-                          <span> criatividade com design prático</span>
+                          Explore uma seleção de projetos da Forma &amp; Luz que unem
+                          <span> direção criativa e design editorial</span>
                         </CommonAnimatedText>
                       </div>
                     </div>
@@ -81,12 +81,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Coleção Editorial Botânica"
                             src="/img/works/showcase-grid-x3/pr01-01.webp"
                             width={853}
                             height={1280}
@@ -95,28 +95,28 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr01-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Coleção Editorial Botânica"
                             src="/img/works/showcase-grid-x3/pr01-05.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr01-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Coleção Editorial Botânica"
                             src="/img/works/showcase-grid-x3/pr01-04.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr01-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Coleção Editorial Botânica"
                             src="/img/works/showcase-grid-x3/pr01-03.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr01-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Coleção Editorial Botânica"
                             src="/img/works/showcase-grid-x3/pr01-02.webp"
                             width={853}
                             height={1280}
@@ -128,23 +128,20 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Conjunto de ilustrações
+                          Coleção Editorial Botânica
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Design
+                          Design Editorial
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Ilustrações
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Embalagem
-                        </TextScramble>
-                        <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Marketing
                         </TextScramble>
                       </div>
                     </div>
@@ -157,12 +154,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Experiência Web Arquitetônica"
                             src="/img/works/showcase-grid-x3/pr02-01.webp"
                             width={1280}
                             height={843}
@@ -171,28 +168,28 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr02-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Experiência Web Arquitetônica"
                             src="/img/works/showcase-grid-x3/pr02-04.webp"
                             width={1280}
                             height={843}
                           />,
                           <Image
                             key="pr02-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Experiência Web Arquitetônica"
                             src="/img/works/showcase-grid-x3/pr02-05.webp"
                             width={1280}
                             height={843}
                           />,
                           <Image
                             key="pr02-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Experiência Web Arquitetônica"
                             src="/img/works/showcase-grid-x3/pr02-03.webp"
                             width={1280}
                             height={843}
                           />,
                           <Image
                             key="pr02-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Experiência Web Arquitetônica"
                             src="/img/works/showcase-grid-x3/pr02-02.webp"
                             width={1280}
                             height={843}
@@ -204,9 +201,9 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Conceito interativo
+                          Experiência Web Arquitetônica
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
@@ -214,7 +211,7 @@ export default function ProjectsGrid() {
                           UI/UX
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Desenvolvimento
+                          Web Design
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Branding
@@ -230,12 +227,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-01.webp"
                             width={1280}
                             height={1280}
@@ -244,35 +241,35 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr03-06"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-06.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr03-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-02.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr03-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-05.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr03-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-04.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr03-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Monografia Cultural"
                             src="/img/works/showcase-grid-x3/pr03-03.webp"
                             width={1280}
                             height={1280}
@@ -284,17 +281,17 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Template de estúdio criativo
+                          Identidade &amp; Monografia Cultural
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Branding
+                          Direção Criativa
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Marketing
+                          Editorial
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Website
@@ -310,12 +307,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-01.webp"
                             width={1280}
                             height={853}
@@ -324,42 +321,42 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr04-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-02.webp"
                             width={1280}
                             height={853}
                           />,
                           <Image
                             key="pr04-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-03.webp"
                             width={1280}
                             height={853}
                           />,
                           <Image
                             key="pr04-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-04.webp"
                             width={1280}
                             height={853}
                           />,
                           <Image
                             key="pr04-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-05.webp"
                             width={1280}
                             height={853}
                           />,
                           <Image
                             key="pr04-06"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-06.webp"
                             width={1280}
                             height={853}
                           />,
                           <Image
                             key="pr04-07"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Campanha Interativa de Moda"
                             src="/img/works/showcase-grid-x3/pr04-07.webp"
                             width={1280}
                             height={853}
@@ -371,17 +368,17 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Conceito interativo
+                          Campanha Interativa de Moda
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Branding
+                          Direção de Arte
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Marketing
+                          Motion
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Website
@@ -397,12 +394,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-01.webp"
                             width={853}
                             height={1280}
@@ -411,35 +408,35 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr05-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-04.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr05-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-05.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr05-06"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-06.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr05-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-03.webp"
                             width={853}
                             height={1280}
                           />,
                           <Image
                             key="pr05-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Direção Visual para Galeria"
                             src="/img/works/showcase-grid-x3/pr05-02.webp"
                             width={853}
                             height={1280}
@@ -451,9 +448,9 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Conceito interativo
+                          Direção Visual para Galeria
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
@@ -461,10 +458,10 @@ export default function ProjectsGrid() {
                           Branding
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Marketing
+                          Curadoria
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Website
+                          Web
                         </TextScramble>
                       </div>
                     </div>
@@ -477,12 +474,12 @@ export default function ProjectsGrid() {
                     <Link
                       className="mxd-project-item__media active-cursor-permanent"
                       data-cursor-text="Ver Projeto"
-                      href={`/project-details`}
+                      href="/works-grid"
                     >
                       <MxdImgAnim
                         main={
                           <Image
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-01.webp"
                             width={1280}
                             height={1280}
@@ -491,42 +488,42 @@ export default function ProjectsGrid() {
                         absolutes={[
                           <Image
                             key="pr06-07"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-07.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr06-06"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-06.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr06-05"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-05.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr06-04"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-04.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr06-03"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-03.webp"
                             width={1280}
                             height={1280}
                           />,
                           <Image
                             key="pr06-02"
-                            alt="Project Preview Image"
+                            alt="Forma & Luz — Sistema Tipográfico e Web"
                             src="/img/works/showcase-grid-x3/pr06-02.webp"
                             width={1280}
                             height={1280}
@@ -538,17 +535,17 @@ export default function ProjectsGrid() {
                       <div className="mxd-project-item__name">
                         <Link
                           className="project-name-s"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
-                          Conceito interativo
+                          Sistema Tipográfico &amp; Web
                         </Link>
                       </div>
                       <div className="mxd-project-item__tags">
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Branding
+                          Tipografia
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
-                          Marketing
+                          Editorial
                         </TextScramble>
                         <TextScramble className="tag tag-s tag-medium mxd-scramble">
                           Website
@@ -575,7 +572,6 @@ export default function ProjectsGrid() {
                             >
                               <path d="M143.9,0v28.8h-28.8V0h28.8ZM143.9,28.8v28.8h28.8v-28.8h-28.8ZM172.7,57.6v28.8h28.8v-28.8h-28.8ZM230.2,115.2v-28.8h-28.8v28.8H0v28.8h201.4v28.8h28.8v-28.8h28.8v-28.8h-28.8ZM172.7,201.6h28.8v-28.8h-28.8v28.8ZM143.9,230.4h28.8v-28.8h-28.8v28.8ZM114.3,260h28.8v-28.8h-28.8v28.8Z" />
                             </svg>
-                            {/* <Image   alt="MINDSITE Image"    src="/img/cursor-trail-transparent/07_trail.webp" width="400" height="480" /> */}
                           </CommonScrollAnimated>
                         </div>
                         <div className="col-12 col-md-6 col-xl-4 mxd-object-link__item justify-end">
@@ -587,7 +583,7 @@ export default function ProjectsGrid() {
                             >
                               <Link
                                 className="btn btn-line btn-line-default"
-                                href={`/works-default`}
+                                href="/works-grid"
                               >
                                 <TextScramble className="btn-caption mxd-scramble">
                                   Todos os Projetos
@@ -597,14 +593,14 @@ export default function ProjectsGrid() {
                             <CommonScrollAnimatedLink
                               className="mxd-object-link__media active-cursor-permanent anim-uni-in-up"
                               data-cursor-text="Todos os Projetos"
-                              href={`/works-default`}
+                              href="/works-grid"
                               animation="inUp"
                             >
                               <MxdImgAnim
                                 main={
                                   <Image
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all03.webp"
                                     width={800}
                                     height={450}
@@ -614,7 +610,7 @@ export default function ProjectsGrid() {
                                   <Image
                                     key="all02"
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all02.webp"
                                     width={800}
                                     height={450}
@@ -622,7 +618,7 @@ export default function ProjectsGrid() {
                                   <Image
                                     key="all01"
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all01.webp"
                                     width={800}
                                     height={450}
@@ -630,7 +626,7 @@ export default function ProjectsGrid() {
                                   <Image
                                     key="all04"
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all04.webp"
                                     width={800}
                                     height={450}
@@ -638,7 +634,7 @@ export default function ProjectsGrid() {
                                   <Image
                                     key="all05"
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all05.webp"
                                     width={800}
                                     height={450}
@@ -646,7 +642,7 @@ export default function ProjectsGrid() {
                                   <Image
                                     key="all06"
                                     className="centered-y"
-                                    alt="Project Preview Image"
+                                    alt="Forma & Luz — Prévia do portfólio"
                                     src="/img/works/800x450_all06.webp"
                                     width={800}
                                     height={450}

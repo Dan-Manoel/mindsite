@@ -66,10 +66,10 @@ export default function Hero() {
               <div className="mxd-hero-03__control-left loading-item">
                 <Link
                   className="btn btn-line btn-line-small btn-line-medium"
-                  href={`/about-us`}
+                  href="/about-us"
                 >
                   <TextScramble className="btn-caption mxd-scramble">
-                    Estúdio
+                    Nexus Engenharia
                   </TextScramble>
                 </Link>
               </div>
@@ -79,7 +79,7 @@ export default function Hero() {
               <div className="mxd-hero-03__control-right loading-item">
                 <Link
                   className="btn btn-line btn-line-small btn-line-medium"
-                  href={`/works-default`}
+                  href="/works-grid"
                 >
                   <TextScramble className="btn-caption mxd-scramble">
                     Projetos
@@ -94,59 +94,54 @@ export default function Hero() {
                   <div className="mxd-hero-03__socials mxd-grid-item">
                     <ul className="mxd-socials-line">
                       <li>
-                        <a
+                        <Link
                           className="mxd-socials-line__link"
-                          href="https://dribbble.com/"
-                          target="_blank"
+                          href="/works-grid"
                         >
                           <TextScramble className="mxd-scramble">
-                            Dribbble
+                            Projetos
                           </TextScramble>
-                        </a>
+                        </Link>
                       </li>
                       <li>
-                        <a
+                        <Link
                           className="mxd-socials-line__link"
-                          href="https://www.behance.net/"
-                          target="_blank"
+                          href="/services"
                         >
                           <TextScramble className="mxd-scramble">
-                            Behance
+                            Serviços
                           </TextScramble>
-                        </a>
+                        </Link>
                       </li>
                       <li>
-                        <a
+                        <Link
                           className="mxd-socials-line__link"
-                          href="https://github.com/"
-                          target="_blank"
+                          href="/pricing"
                         >
                           <TextScramble className="mxd-scramble">
-                            Github
+                            Planos
                           </TextScramble>
-                        </a>
+                        </Link>
                       </li>
                       <li>
-                        <a
+                        <Link
                           className="mxd-socials-line__link"
-                          href="https://codepen.io/"
-                          target="_blank"
+                          href="/blog"
                         >
                           <TextScramble className="mxd-scramble">
-                            Codepen
+                            Blog
                           </TextScramble>
-                        </a>
+                        </Link>
                       </li>
                       <li>
-                        <a
+                        <Link
                           className="mxd-socials-line__link"
-                          href="https://www.figma.com/community"
-                          target="_blank"
+                          href="/contact"
                         >
                           <TextScramble className="mxd-scramble">
-                            Figma Community
+                            Contato
                           </TextScramble>
-                        </a>
+                        </Link>
                       </li>
                     </ul>
                   </div>
