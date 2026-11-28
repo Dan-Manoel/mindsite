@@ -43,7 +43,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 01"
+                              alt="MindSite: Projeto Web 01"
                               src="/img/cta/mar_15.webp"
                               width={800}
                               height={1200}
@@ -59,7 +59,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 02"
+                              alt="MindSite: Projeto Web 02"
                               src="/img/cta/mar_14.webp"
                               width={737}
                               height={1200}
@@ -74,7 +74,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 03"
+                              alt="MindSite: Projeto Web 03"
                               src="/img/cta/mar_13.webp"
                               width={700}
                               height={700}
@@ -89,7 +89,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 04"
+                              alt="MindSite: Projeto Web 04"
                               src="/img/cta/mar_12.webp"
                               width={1200}
                               height={685}
@@ -104,7 +104,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 05"
+                              alt="MindSite: Projeto Web 05"
                               src="/img/cta/mar_11.webp"
                               width={1200}
                               height={1200}
@@ -119,7 +119,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 06"
+                              alt="MindSite: Projeto Web 06"
                               src="/img/cta/mar_10.webp"
                               width={1200}
                               height={873}
@@ -134,7 +134,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 07"
+                              alt="MindSite: Projeto Web 07"
                               src="/img/cta/mar_09.webp"
                               width={800}
                               height={1200}
@@ -149,7 +149,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 08"
+                              alt="MindSite: Projeto Web 08"
                               src="/img/cta/mar_08.webp"
                               width={737}
                               height={1200}
@@ -164,7 +164,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 09"
+                              alt="MindSite: Projeto Web 09"
                               src="/img/cta/mar_07.webp"
                               width={1200}
                               height={900}
@@ -179,7 +179,7 @@ export default function Hero() {
                         >
                           <div className="marquee__image">
                             <Image
-                              alt="Lucas Ferreira — Projeto Web 10"
+                              alt="MindSite: Projeto Web 10"
                               src="/img/cta/mar_06.webp"
                               width={1200}
                               height={1200}
@@ -198,7 +198,7 @@ export default function Hero() {
                         <div className="mxd-hero__mark loading-fade">
                           <span className="mark-icon" />
                           <span className="mark-text">
-                            Engenheiro Full Stack · Disponível para projetos
+                            Modelo MindSite · Pronto para personalizar
                           </span>
                         </div>
                       </CommonLoadFade>
@@ -208,10 +208,11 @@ export default function Hero() {
                           className="t-bold t-large loading-split"
                           animation="splitLinesLoad"
                         >
-                          Lucas Ferreira.
+                          MindSite.
                           <span>
-                            Engenheiro Full Stack especializado em Next.js, TypeScript,
-                            APIs robustas e sistemas web escaláveis de alta performance.
+                            Um modelo com galeria horizontal interativa, rolagem suave
+                            e alta performance, pronto para profissionais, consultores
+                            e empresas que buscam presença digital moderna.
                           </span>
                         </CommonAnimatedText>
                       </div>

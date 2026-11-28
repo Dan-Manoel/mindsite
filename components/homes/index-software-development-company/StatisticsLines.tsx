@@ -38,11 +38,11 @@ export default function StatisticsLines() {
                           className="manifest manifest-s mxd-split-lines active-cursor-accent"
                           animation="splitLines"
                         >
-                          Na Nexus Engenharia, projetamos sistemas corporativos,
+                          Na MindSite, projetamos sistemas corporativos,
                           nuvem e plataformas SaaS{" "}
                           <span>
-                            com arquitetura escalável, segurança de ponta e foco
-                            absoluto em confiabilidade operacional.
+                            com arquitetura escalável, carregamento rápido e
+                            personalização completa deste modelo para a sua empresa.
                           </span>
                         </CommonAnimatedText>
                       </Link>

@@ -43,11 +43,11 @@ export default function SplitDescription() {
                             href="/about-us"
                             animation="splitLines"
                           >
-                            O Atelier Kroma é um estúdio boutique especializado em
-                            identidade visual, posicionamento e sistemas de marca.
+                            A MindSite personaliza este modelo completo para a
+                            identidade, os serviços e os objetivos da sua empresa.
                             <span>
-                              Transformamos propósito em linguagens visuais memoráveis
-                              que elevam a percepção de valor do seu negócio.
+                              Cards empilhados com rolagem suave, vídeos em alta
+                              definição e tipografia editorial prontos para ir ao ar.
                             </span>
                           </CommonAnimatedTextLink>
                         </div>
@@ -66,7 +66,7 @@ export default function SplitDescription() {
                     <div className="col-12 col-lg-6 mxd-grid-item">
                       <div className="mxd-split-descr__image">
                         <Image
-                          alt="Atelier Kroma — Direção de Arte e Branding"
+                          alt="MindSite: Direção de Arte e Branding"
                           src="/img/illustrations/about04.webp"
                           width={1200}
                           height={800}
@@ -81,12 +81,12 @@ export default function SplitDescription() {
                             className="t-bold t-large mxd-split-lines"
                             animation="splitLines"
                           >
-                            Do conceito estratégico ao desdobramento digital, cada
-                            sistema de marca do Atelier Kroma nasce para sustentar
-                            consistência em todos os pontos de contato.
+                            Do conceito estratégico ao lançamento em produção, a
+                            MindSite adapta cada detalhe deste layout para elevar
+                            a percepção de valor da sua marca.
                             <span>
-                              Unimos tipografia autoral, direção criativa e design
-                              de interfaces para marcas que querem ser inconfundíveis.
+                              Você recebe carregamento rápido, transições interativas,
+                              SEO técnico e suporte contínuo no padrão MindSite.
                             </span>
                           </CommonAnimatedText>
                         </div>

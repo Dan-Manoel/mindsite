@@ -7,9 +7,9 @@ import DividerStickyImages from "@/components/animations/DividerStickyImages";
 import BlogPreview from "@/components/homes/index-freelancer-portfolio/BlogPreview";
 import CTA from "@/components/homes/index-freelancer-portfolio/CTA";
 export const metadata: Metadata = {
-  title: "Rafael Mendes | Designer & Desenvolvedor Web Independente",
+  title: "Portfólio Freelancer | MindSite",
   description:
-    "Portfólio de Rafael Mendes — Designer e Desenvolvedor Web Independente em São Paulo, especializado em sites autorais e landing pages de alta conversão.",
+    "Modelo demonstrativo da MindSite com tipografia editorial, animações fluidas e foco em conversão, pronto para personalizar para sua marca ou consultoria.",
 };
 export default function IndexFreelancerPortfolioPage() {
   return (
@@ -18,11 +18,11 @@ export default function IndexFreelancerPortfolioPage() {
         <Hero />
         <About />
         <ProjectsList />
-        <DividerStickyImages ctaHref="/about-us" ctaLabel="Minha Abordagem" />
+        <DividerStickyImages ctaHref="/about-us" ctaLabel="Nosso Processo" />
         <BlogPreview />
         <CTA />
       </>
-      <Footer2 name="Rafael Mendes" />
+      <Footer2 name="MindSite" />
     </>
   );
 }

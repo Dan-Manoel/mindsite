@@ -48,7 +48,7 @@ export default function CTAWithMarquee() {
                         className="opposite mxd-split-lines"
                         animation="splitLines"
                       >
-                        Vamos construir sua próxima marca no Atelier Kroma
+                        Leve este modelo ao ar com a MindSite para a sua empresa
                       </CommonAnimatedText>
                     </Link>
                   </div>

@@ -41,7 +41,7 @@ export default function CTA() {
                           className="permanent reveal-type"
                           animation="revealType"
                         >
-                          Vamos dar forma à sua próxima ideia na Forma &amp; Luz
+                          Quer este layout no ar para a sua marca? Fale com a MindSite
                         </CommonAnimatedText>
                       </Link>
                     </div>

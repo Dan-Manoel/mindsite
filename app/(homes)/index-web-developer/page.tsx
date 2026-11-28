@@ -9,9 +9,9 @@ import ParallaxDividerVideo from "@/components/homes/index-web-developer/Paralla
 import BlogPreview from "@/components/homes/index-web-developer/BlogPreview";
 import CTAWithMarquee from "@/components/homes/index-web-developer/CTAWithMarquee";
 export const metadata: Metadata = {
-  title: "Lucas Ferreira — Engenheiro Full Stack | MindSite",
+  title: "Desenvolvedor Web | MindSite",
   description:
-    "Portfólio de Lucas Ferreira, engenheiro full stack especializado em Next.js, TypeScript, APIs e sistemas web escaláveis.",
+    "Modelo demonstrativo da MindSite com galeria horizontal interativa, rolagem suave e apresentação de processos, pronto para profissionais, consultores e empresas.",
 };
 export default function IndexWebDeveloperPage() {
   return (
@@ -28,13 +28,13 @@ export default function IndexWebDeveloperPage() {
           captionHref="/services"
         >
           De <span>arquitetura sólida</span> a{" "}
-          <span>código de alta performance</span> — engenharia pensada para escalar.
+          <span>código de alta performance</span>, feito pela MindSite para escalar.
         </DividerStickyCaption>
         <ParallaxDividerVideo />
         <BlogPreview />
         <CTAWithMarquee />
       </>
-      <Footer4 name="Lucas Ferreira" />
+      <Footer4 name="MindSite" />
     </>
   );
 }

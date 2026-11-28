@@ -28,11 +28,12 @@ export default function AboutProcess() {
                             className="manifest manifest-m manifest-accent mxd-split-lines active-cursor-permanent"
                             animation="splitLines"
                           >
-                            A Pulso Digital é uma agência de performance, design
-                            e engenharia web orientada a crescimento.{" "}
+                            A MindSite personaliza este modelo de agência
+                            digital com galeria 3D interativa, rolagem suave e
+                            foco em performance.{" "}
                             <span>
-                              Ajudamos empresas a transformar presença digital em
-                              aquisição previsível e receita recorrente.
+                              Adaptamos estrutura, conteúdo e integrações para
+                              transformar o seu site em canal real de aquisição.
                             </span>
                           </CommonAnimatedText>
                         </Link>

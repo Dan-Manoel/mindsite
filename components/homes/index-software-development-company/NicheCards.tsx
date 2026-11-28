@@ -46,7 +46,7 @@ export default function NicheCards() {
                         </div>
                         <div className="mxd-niche-cards__image absolute-desktop-bottom">
                           <Image
-                            alt="Nexus Engenharia — Soluções Fintech"
+                            alt="MindSite: Soluções Fintech"
                             src="/img/illustrations/niche01.webp"
                             width={1200}
                             height={1611}
@@ -98,7 +98,7 @@ export default function NicheCards() {
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-full">
                                 <Image
-                                  alt="Nexus Engenharia — Soluções com IA"
+                                  alt="MindSite: Soluções com IA"
                                   src="/img/illustrations/niche02.webp"
                                   width={1320}
                                   height={800}
@@ -139,7 +139,7 @@ export default function NicheCards() {
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-full">
                                 <Image
-                                  alt="Nexus Engenharia — Cibersegurança"
+                                  alt="MindSite: Cibersegurança"
                                   src="/img/illustrations/niche03.webp"
                                   width={1200}
                                   height={974}
@@ -180,7 +180,7 @@ export default function NicheCards() {
                               </div>
                               <div className="mxd-niche-cards__image absolute-desktop-aside">
                                 <Image
-                                  alt="Nexus Engenharia — SaaS e Nuvem"
+                                  alt="MindSite: SaaS e Nuvem"
                                   src="/img/illustrations/niche04.webp"
                                   width={800}
                                   height={1040}

@@ -261,7 +261,7 @@ export default function SelectedWork() {
                             main={
                               <Image
                                 className="centered-y"
-                                alt="Prévia de projetos Vértice Studio"
+                                alt="Prévia de projetos MindSite"
                                 src="/img/works/800x450_all03.webp"
                                 width={800}
                                 height={450}

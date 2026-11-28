@@ -36,12 +36,12 @@ export default function About() {
                             className="manifest manifest-m mxd-split-lines active-cursor-accent"
                             animation="splitLines"
                           >
-                            A Norte Criativo une direção de arte, narrativa visual
-                            e design digital para dar voz às marcas mais ambiciosas.{" "}
+                            A MindSite personaliza este modelo criativo com
+                            rastro de imagens, vídeos em alta definição e
+                            narrativa visual sob medida.{" "}
                             <span>
-                              Criamos identidades marcantes e campanhas de alto
-                              impacto que transformam audiência em reconhecimento
-                              duradouro.
+                              Cada seção, cor e transição pode ser adaptada para
+                              revelar a personalidade da sua empresa na web.
                             </span>
                           </CommonAnimatedText>
                         </Link>

@@ -26,7 +26,7 @@ export default function AboutTeaser() {
                         href="/about-us"
                       >
                         <TextScramble className="btn-caption mxd-scramble">
-                          Eu crio
+                          MindSite cria
                         </TextScramble>
                       </Link>
                     </CommonScrollAnimated>
@@ -101,7 +101,7 @@ export default function AboutTeaser() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="Marina Costa — Processo criativo 01"
+                                alt="MindSite: Processo criativo 01"
                                 src="/img/illustrations/about01.webp"
                                 width={800}
                                 height={534}
@@ -126,7 +126,7 @@ export default function AboutTeaser() {
                             animation="clipImage"
                           >
                             <Image
-                              alt="Marina Costa — Estúdio criativo em São Paulo"
+                              alt="MindSite: Estúdio criativo em São Paulo"
                               src="/img/illustrations/about02.webp"
                               width={918}
                               height={1200}
@@ -135,7 +135,7 @@ export default function AboutTeaser() {
                           <div className="mxd-about-images__descr">
                             <div className="mxd-about-images__title">
                               <span className="meta-tag">
-                                Estúdio criativo · São Paulo
+                                Personalizado sob medida pela MindSite
                               </span>
                             </div>
                             <div className="mxd-about-images__date">
@@ -156,7 +156,7 @@ export default function AboutTeaser() {
                               animation="clipImage"
                             >
                               <Image
-                                alt="Marina Costa — Processo criativo 03"
+                                alt="MindSite: Processo criativo 03"
                                 src="/img/illustrations/about03.webp"
                                 width={800}
                                 height={534}

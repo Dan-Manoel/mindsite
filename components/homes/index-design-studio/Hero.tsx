@@ -137,9 +137,9 @@ export default function Hero() {
                       className="t-bold t-permanent loading-split"
                       animation="splitLinesLoad"
                     >
-                      Forma &amp; Luz — estúdio de design especializado em
+                      Modelo MindSite com vídeo em alta definição, rolagem suave e
                       <span>
-                        {" "}design editorial, web e direção criativa
+                        {" "}design editorial pronto para a sua empresa
                       </span>
                     </CommonAnimatedText>
                   </div>

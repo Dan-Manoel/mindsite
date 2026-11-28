@@ -48,7 +48,7 @@ export default function CTAWithMarquee() {
                         className="reveal-type opposite"
                         animation="revealType"
                       >
-                        Vamos falar sobre o seu projeto
+                        Personalize este modelo com a MindSite
                       </CommonAnimatedText>
                     </Link>
                   </div>

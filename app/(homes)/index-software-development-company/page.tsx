@@ -12,9 +12,9 @@ import ParallaxDividerImage3 from "@/components/homes/index-software-development
 import BlogPreview from "@/components/homes/index-software-development-company/BlogPreview";
 import CTA from "@/components/homes/index-software-development-company/CTA";
 export const metadata: Metadata = {
-  title: "Nexus Engenharia — Desenvolvimento de Software & SaaS | MindSite",
+  title: "Desenvolvimento de Software | MindSite",
   description:
-    "Nexus Engenharia desenvolve sistemas corporativos, plataformas SaaS, APIs e arquiteturas em nuvem de alta disponibilidade.",
+    "Modelo demonstrativo da MindSite para empresas de tecnologia, SaaS e engenharia de software, com vídeo em escala interativa, stack técnica e alta performance.",
 };
 export default function IndexSoftwareDevelopmentCompanyPage() {
   return (
@@ -32,7 +32,7 @@ export default function IndexSoftwareDevelopmentCompanyPage() {
         <BlogPreview />
         <CTA />
       </>
-      <Footer2 name="Nexus Engenharia" />
+      <Footer2 name="MindSite" />
     </>
   );
 }

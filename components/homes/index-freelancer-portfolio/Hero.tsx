@@ -38,7 +38,7 @@ export default function Hero() {
                       className="loading-chars"
                       animation="animCharsLoad"
                     >
-                      Rafael Mendes
+                      MINDSITE
                     </CommonAnimatedText>
                   </div>
                   <div className="mxd-hero-09__divider" />
@@ -50,7 +50,7 @@ export default function Hero() {
                       <div className="mxd-hero__mark permanent loading-fade">
                         <span className="mark-icon" />
                         <span className="mark-text">
-                          Disponível para novos projetos · São Paulo
+                          Modelo MindSite · Pronto para personalizar
                         </span>
                       </div>
                     </CommonLoadFade>
@@ -60,11 +60,11 @@ export default function Hero() {
                         className="t-bold t-permanent loading-split"
                         animation="splitLinesLoad"
                       >
-                        Sou Rafael Mendes.{" "}
+                        MindSite.{" "}
                         <span>
-                          Designer e desenvolvedor web independente focado em
-                          sites autorais e landing pages de alta conversão para
-                          marcas e profissionais liberais.
+                          Um modelo autoral com vídeo em fundo, tipografia
+                          editorial e rolagem suave, pronto para personalizar
+                          para sua marca ou consultoria.
                         </span>
                       </CommonAnimatedText>
                     </div>
@@ -73,7 +73,7 @@ export default function Hero() {
                     <div className="mxd-hero-09__media mxd-grid-item loading-fade">
                       <Image
                         className="mxd-hero-09__image"
-                        alt="Portfólio Rafael Mendes"
+                        alt="Modelo Portfólio MindSite"
                         src="/img/hero/1280x800_h01.webp"
                         width={1280}
                         height={800}

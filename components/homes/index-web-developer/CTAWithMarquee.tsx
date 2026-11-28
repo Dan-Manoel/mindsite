@@ -33,14 +33,14 @@ export default function CTAWithMarquee() {
                       href={`/contact`}
                     >
                       <TextScramble className="btn-caption mxd-scramble">
-                        Fale comigo
+                        Fale com a MindSite
                       </TextScramble>
                     </Link>
                   </CommonScrollAnimated>
                   <div className="mxd-promo__caption">
                     <Link
                       className="active-cursor-accent"
-                      data-cursor-text="Fale Comigo"
+                      data-cursor-text="Fale Conosco"
                       href={`/contact`}
                     >
                       <CommonAnimatedText
@@ -48,7 +48,7 @@ export default function CTAWithMarquee() {
                         className="reveal-type opposite"
                         animation="revealType"
                       >
-                        Vamos conversar sobre seu projeto
+                        Quer este modelo no ar para a sua empresa?
                       </CommonAnimatedText>
                     </Link>
                   </div>

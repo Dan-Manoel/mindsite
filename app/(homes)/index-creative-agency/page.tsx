@@ -9,9 +9,9 @@ import TestimonialsSticky from "@/components/homes/index-creative-agency/Testimo
 import BlogPreview from "@/components/homes/index-creative-agency/BlogPreview";
 import CTAWithMarquee from "@/components/homes/index-creative-agency/CTAWithMarquee";
 export const metadata: Metadata = {
-  title: "Norte Criativo | Agência de Identidade, Direção de Arte e Campanhas",
+  title: "Agência Criativa | MindSite",
   description:
-    "Norte Criativo — agência criativa focada em identidade de marca, direção de arte e experiências digitais de alto impacto.",
+    "Modelo demonstrativo da MindSite com estética editorial, vídeos em alta definição e transições interativas, pronto para personalização na identidade da sua empresa.",
 };
 export default function IndexCreativeAgencyPage() {
   return (
@@ -26,7 +26,7 @@ export default function IndexCreativeAgencyPage() {
         <BlogPreview />
         <CTAWithMarquee />
       </>
-      <Footer2 name="Norte Criativo" />
+      <Footer2 name="MindSite" />
     </>
   );
 }

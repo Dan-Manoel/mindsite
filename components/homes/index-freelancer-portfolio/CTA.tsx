@@ -54,7 +54,7 @@ export default function CTA() {
                     <div className="mxd-promo__caption">
                       <Link
                         className="active-cursor-permanent"
-                        data-cursor-text="Fale Comigo"
+                        data-cursor-text="Fale Conosco"
                         href={`/contact`}
                       >
                         <CommonAnimatedText
@@ -62,7 +62,7 @@ export default function CTA() {
                           className="mxd-split-lines permanent"
                           animation="splitLines"
                         >
-                          Vamos tirar seu projeto do papel
+                          Leve este modelo ao ar com a MindSite
                         </CommonAnimatedText>
                       </Link>
                     </div>

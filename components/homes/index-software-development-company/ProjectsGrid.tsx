@@ -80,7 +80,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
+                              alt="MindSite: Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-01.webp"
                               width={853}
                               height={1280}
@@ -89,28 +89,28 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr01-05"
-                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
+                              alt="MindSite: Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-05.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-04"
-                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
+                              alt="MindSite: Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-04.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-03"
-                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
+                              alt="MindSite: Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-03.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr01-02"
-                              alt="Nexus Engenharia — Core Bancário e Gateway Pix"
+                              alt="MindSite: Core Bancário e Gateway Pix"
                               src="/img/works/showcase-grid-x3/pr01-02.webp"
                               width={853}
                               height={1280}
@@ -156,7 +156,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
+                              alt="MindSite: Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-01.webp"
                               width={1280}
                               height={843}
@@ -165,28 +165,28 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr02-04"
-                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
+                              alt="MindSite: Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-04.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-05"
-                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
+                              alt="MindSite: Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-05.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-03"
-                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
+                              alt="MindSite: Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-03.webp"
                               width={1280}
                               height={843}
                             />,
                             <Image
                               key="pr02-02"
-                              alt="Nexus Engenharia — Plataforma SaaS Multi-tenant B2B"
+                              alt="MindSite: Plataforma SaaS Multi-tenant B2B"
                               src="/img/works/showcase-grid-x3/pr02-02.webp"
                               width={1280}
                               height={843}
@@ -229,7 +229,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-01.webp"
                               width={1280}
                               height={1280}
@@ -238,35 +238,35 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr03-06"
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-06.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-02"
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-02.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-05"
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-05.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-04"
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-04.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr03-03"
-                              alt="Nexus Engenharia — Motor de Dados e Analytics"
+                              alt="MindSite: Motor de Dados e Analytics"
                               src="/img/works/showcase-grid-x3/pr03-03.webp"
                               width={1280}
                               height={1280}
@@ -309,7 +309,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-01.webp"
                               width={1280}
                               height={853}
@@ -318,42 +318,42 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr04-02"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-02.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-03"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-03.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-04"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-04.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-05"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-05.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-06"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-06.webp"
                               width={1280}
                               height={853}
                             />,
                             <Image
                               key="pr04-07"
-                              alt="Nexus Engenharia — Portal Corporativo de Operações"
+                              alt="MindSite: Portal Corporativo de Operações"
                               src="/img/works/showcase-grid-x3/pr04-07.webp"
                               width={1280}
                               height={853}
@@ -396,7 +396,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-01.webp"
                               width={853}
                               height={1280}
@@ -405,35 +405,35 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr05-04"
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-04.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-05"
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-05.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-06"
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-06.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-03"
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-03.webp"
                               width={853}
                               height={1280}
                             />,
                             <Image
                               key="pr05-02"
-                              alt="Nexus Engenharia — Suite de Cibersegurança e Auditoria"
+                              alt="MindSite: Suite de Cibersegurança e Auditoria"
                               src="/img/works/showcase-grid-x3/pr05-02.webp"
                               width={853}
                               height={1280}
@@ -476,7 +476,7 @@ export default function ProjectsGrid() {
                         <MxdImgAnim
                           main={
                             <Image
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-01.webp"
                               width={1280}
                               height={1280}
@@ -485,42 +485,42 @@ export default function ProjectsGrid() {
                           absolutes={[
                             <Image
                               key="pr06-07"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-07.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-06"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-06.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-05"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-05.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-04"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-04.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-03"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-03.webp"
                               width={1280}
                               height={1280}
                             />,
                             <Image
                               key="pr06-02"
-                              alt="Nexus Engenharia — Ecossistema de Integrações e Webhooks"
+                              alt="MindSite: Ecossistema de Integrações e Webhooks"
                               src="/img/works/showcase-grid-x3/pr06-02.webp"
                               width={1280}
                               height={1280}
@@ -597,7 +597,7 @@ export default function ProjectsGrid() {
                                   main={
                                     <Image
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all03.webp"
                                       width={800}
                                       height={450}
@@ -607,7 +607,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all02"
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all02.webp"
                                       width={800}
                                       height={450}
@@ -615,7 +615,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all01"
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all01.webp"
                                       width={800}
                                       height={450}
@@ -623,7 +623,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all04"
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all04.webp"
                                       width={800}
                                       height={450}
@@ -631,7 +631,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all05"
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all05.webp"
                                       width={800}
                                       height={450}
@@ -639,7 +639,7 @@ export default function ProjectsGrid() {
                                     <Image
                                       key="all06"
                                       className="centered-y"
-                                      alt="Nexus Engenharia — Prévia do portfólio"
+                                      alt="MindSite: Prévia do portfólio"
                                       src="/img/works/800x450_all06.webp"
                                       width={800}
                                       height={450}

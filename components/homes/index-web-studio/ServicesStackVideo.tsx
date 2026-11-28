@@ -297,7 +297,7 @@ export default function ServicesStackVideo() {
                       ) : (
                         <Image
                           className="card__media"
-                          alt={`Serviço Vértice Studio — ${card.titleLines.join(" ")}`}
+                          alt={`Serviço MindSite: ${card.titleLines.join(" ")}`}
                           src={card.imageSrc}
                           width={card.imageWidth}
                           height={card.imageHeight}

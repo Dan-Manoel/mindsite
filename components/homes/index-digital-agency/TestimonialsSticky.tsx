@@ -90,7 +90,7 @@ export default function TestimonialsSticky() {
                             </div>
                             <div className="mxd-testimonials-card__content">
                               <p className="mxd-testimonials-card__descr">
-                                A Pulso Digital reduziu nosso tempo de carregamento pela metade{" "}
+                                A MindSite reduziu nosso tempo de carregamento pela metade{" "}
                                 <span>
                                   e elevou em 42% a taxa de conversão das campanhas.
                                 </span>
@@ -416,7 +416,7 @@ export default function TestimonialsSticky() {
                               <p className="mxd-testimonials-card__descr">
                                 Parceria de verdade do primeiro sprint à sustentação contínua.{" "}
                                 <span>
-                                  A Pulso Digital virou o braço técnico que precisávamos para escalar.
+                                  A MindSite virou o braço técnico que precisávamos para escalar.
                                 </span>
                               </p>
                             </div>

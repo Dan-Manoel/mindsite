@@ -90,7 +90,7 @@ export default function OurCapabilities() {
                         </div>
                         <div className="col-12 col-md-6 col-xl-4 mxd-grid-item mxd-cpb-list__image">
                           <Image
-                            alt={`Nexus Engenharia — ${item.name}`}
+                            alt={`MindSite: ${item.name}`}
                             src={item.imageSrc}
                             width={1200}
                             height={980}

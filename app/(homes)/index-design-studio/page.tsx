@@ -7,9 +7,9 @@ import MarqueeDivider from "@/components/homes/index-design-studio/MarqueeDivide
 import BlogPreview from "@/components/homes/index-design-studio/BlogPreview";
 import CTA from "@/components/homes/index-design-studio/CTA";
 export const metadata: Metadata = {
-  title: "Forma & Luz — Estúdio de Design | MindSite",
+  title: "Estúdio de Design | MindSite",
   description:
-    "Forma & Luz é um estúdio especializado em design editorial, experiências web e direção criativa.",
+    "Modelo demonstrativo da MindSite com vídeo fullscreen, rolagem suave e vitrine visual interativa, pronto para ser adaptado à sua empresa.",
 };
 export default function IndexDesignStudioPage() {
   return (
@@ -22,7 +22,7 @@ export default function IndexDesignStudioPage() {
         <BlogPreview />
         <CTA />
       </>
-      <Footer3 name="Forma & Luz" />
+      <Footer3 name="MindSite" />
     </>
   );
 }

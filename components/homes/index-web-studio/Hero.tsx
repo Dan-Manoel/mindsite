@@ -25,21 +25,21 @@ type HeroSlide = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     src: "/img/hero/1920x1200_h04.webp",
-    name: "Vértice Studio",
-    description: "Estúdio de produtos web",
-    descriptionAccent: "Interfaces de alta performance",
+    name: "MINDSITE",
+    description: "Modelo com slider fullscreen",
+    descriptionAccent: "Transições fluidas em tela cheia",
   },
   {
     src: "/img/hero/1920x1200_h03.webp",
-    name: "Vértice Studio",
-    description: "Experiências digitais sob medida",
-    descriptionAccent: "Design que gera resultados",
+    name: "MINDSITE",
+    description: "Rolagem suave e vídeos em HD",
+    descriptionAccent: "Experiência visual imersiva",
   },
   {
     src: "/img/hero/1920x1200_h05.webp",
-    name: "Vértice Studio",
-    description: "Engenharia web & direção de arte",
-    descriptionAccent: "Velocidade e precisão",
+    name: "MINDSITE",
+    description: "Personalizado para a sua marca",
+    descriptionAccent: "Velocidade e precisão na web",
   },
 ];
 
@@ -242,7 +242,7 @@ export default function Hero() {
                     >
                       <div className="mxd-hero-04__media">
                         <Image
-                          alt={`Vértice Studio — ${slide.description}`}
+                          alt={`MindSite: ${slide.description}`}
                           src={slide.src}
                           width={1920}
                           height={1200}

@@ -15,17 +15,17 @@ export default function AboutProcess() {
                   <div className="col-12 mxd-grid-item">
                     <div className="mxd-section-manifest__wrap wrap-text-m">
                       <div className="mxd-section-manifest__text manifest-text-m">
-                        <Link data-cursor-text="Sobre mim" href="/about-us">
+                        <Link data-cursor-text="Sobre a MindSite" href="/about-us">
                           <CommonAnimatedText
                             as="span"
                             className="manifest manifest-m manifest-accent mxd-split-lines active-cursor-permanent"
                             animation="splitLines"
                           >
-                            A engenharia web evolui rápido, e construo cada sistema pensando
-                            em performance e escala.
+                            A MindSite adapta este modelo de portfólio completo
+                            com a identidade e os serviços do seu negócio.
                             <span>
-                              Next.js, TypeScript e APIs bem estruturadas me permitem
-                              entregar aplicações rápidas, seguras e preparadas para crescer.
+                              Transições fluidas, carregamento rápido e arquitetura
+                              moderna para apresentar seu trabalho com autoridade.
                             </span>
                           </CommonAnimatedText>
                         </Link>

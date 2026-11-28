@@ -13,8 +13,9 @@ import ParallaxDividerVideo from "@/components/homes/index-personal-portfolio/Pa
 import BlogPreview from "@/components/homes/index-personal-portfolio/BlogPreview";
 import CTA from "@/components/homes/index-personal-portfolio/CTA";
 export const metadata: Metadata = {
-  title: "Portfólio Pessoal | Mindsite - Agência Digital",
-  description: "A infraestrutura que o seu negócio precisa para escalar. Descubra como o Mindsite otimiza seu ecossistema digital do início ao fim.",
+  title: "Portfólio Pessoal | MindSite",
+  description:
+    "Modelo demonstrativo da MindSite para portfólios autorais e marcas pessoais, com vídeos integrados, transições suaves e design de alta performance.",
 };
 export default function IndexPersonalPortfolioPage() {
   return (
@@ -25,7 +26,7 @@ export default function IndexPersonalPortfolioPage() {
         <ProjectsGrid />
         <ParallaxDividerImage2 />
         <StatisticsLines />
-        <DividerStickyImages ctaHref="/about-me" ctaLabel="Minha Abordagem" />
+        <DividerStickyImages ctaHref="/about-us" ctaLabel="Minha Abordagem" />
         <MyExpertise />
         <ParallaxDividerImage3 />
         <Resume />
@@ -33,7 +34,7 @@ export default function IndexPersonalPortfolioPage() {
         <BlogPreview />
         <CTA />
       </>
-      <Footer3 name="Mindsite" />
+      <Footer3 name="MindSite" />
     </>
   );
 }

@@ -8,9 +8,9 @@ import Process from "@/components/homes/index-web-studio/Process";
 import DividerCursor from "@/components/homes/index-web-studio/DividerCursor";
 import ParallaxDividerImage from "@/components/homes/index-web-studio/ParallaxDividerImage";
 export const metadata: Metadata = {
-  title: "Vértice Studio | Estúdio de Produtos Web e Experiências Digitais",
+  title: "Estúdio Web | MindSite",
   description:
-    "Vértice Studio — estúdio especializado em produtos web rápidos, direção de arte e engenharia digital sob medida.",
+    "Modelo demonstrativo da MindSite com slider fullscreen interativo, vídeos em alta definição e seções modulares prontas para a sua marca.",
 };
 export default function IndexWebStudioPage() {
   return (
@@ -24,7 +24,7 @@ export default function IndexWebStudioPage() {
         <DividerCursor />
         <ParallaxDividerImage />
       </>
-      <Footer3 name="Vértice Studio" />
+      <Footer3 name="MindSite" />
     </>
   );
 }

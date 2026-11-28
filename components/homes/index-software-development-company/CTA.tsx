@@ -41,7 +41,7 @@ export default function CTA() {
                           className="mxd-split-lines permanent"
                           animation="splitLines"
                         >
-                          Vamos arquitetar seu próximo sistema na Nexus Engenharia
+                          Personalize este modelo com a MindSite para a sua empresa
                         </CommonAnimatedText>
                       </Link>
                     </div>

@@ -28,7 +28,7 @@ export default function AboutMission() {
                           href={`/about-us`}
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            O Estúdio
+                            A MindSite
                           </TextScramble>
                         </Link>
                       </CommonScrollAnimated>
@@ -49,13 +49,12 @@ export default function AboutMission() {
                           className="t-bold t-extra t-opposite mxd-split-lines"
                           animation="splitLines"
                         >
-                          Na Vértice Studio, unimos direção de arte e engenharia
-                          web para construir produtos digitais que se destacam
-                          pela clareza e velocidade.{" "}
+                          Na MindSite, personalizamos este modelo interativo com
+                          slider em tela cheia, vídeos em alta definição e
+                          carregamento ultrarrápido.{" "}
                           <span>
-                            Transformamos desafios complexos de negócio em
-                            experiências web memoráveis, prontas para escalar
-                            com a sua marca.
+                            Cada bloco visual é adaptado para a identidade, os
+                            serviços e as metas comerciais da sua empresa.
                           </span>
                         </CommonAnimatedText>
                       </div>
@@ -91,7 +90,7 @@ export default function AboutMission() {
                       animation="animCharsLoad"
                       style={{ textTransform: "none" }}
                     >
-                      VÉRTICE
+                      MINDSITE
                     </CommonAnimatedText>
                   </Link>
                 </div>

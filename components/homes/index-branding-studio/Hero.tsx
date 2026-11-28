@@ -127,7 +127,7 @@ export default function Hero() {
                               className="tag tag-s-mobile"
                             >
                               <TextScramble className="mxd-scramble">
-                                @atelierkroma
+                                mindsite.com.br
                               </TextScramble>
                             </Link>
                           </li>
@@ -195,7 +195,7 @@ export default function Hero() {
                           data-cursor-text="Vamos Conversar"
                           href="/contact"
                           style={{
-                            fontSize: "clamp(2.8rem, 11.5vw, 17rem)",
+                            fontSize: "clamp(3rem, 20vw, 28rem)",
                             lineHeight: "0.9",
                             letterSpacing: "-0.04em",
                             whiteSpace: "nowrap",
@@ -208,7 +208,7 @@ export default function Hero() {
                             className="loading-chars"
                             animation="animCharsLoad"
                           >
-                            Atelier Kroma
+                            MINDSITE
                           </CommonAnimatedText>
                         </Link>
                       </div>

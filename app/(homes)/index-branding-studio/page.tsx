@@ -9,19 +9,19 @@ import ParallaxDivider from "@/components/homes/index-branding-studio/ParallaxDi
 import BlogPreview from "@/components/homes/index-branding-studio/BlogPreview";
 import CTAWithMarquee from "@/components/homes/index-branding-studio/CTAWithMarquee";
 export const metadata: Metadata = {
-  title: "Atelier Kroma — Estúdio de Branding | MindSite",
+  title: "MindSite | Estúdio Criativo",
   description:
-    "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
+    "Modelo demonstrativo da MindSite para estúdios de branding e empresas que buscam identidade marcante, rolagem suave e vitrine interativa personalizável.",
   openGraph: {
-    title: "Atelier Kroma — Estúdio de Branding | MindSite",
+    title: "MindSite | Estúdio Criativo",
     description:
-      "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
+      "Modelo demonstrativo da MindSite para estúdios de branding e empresas que buscam identidade marcante, rolagem suave e vitrine interativa personalizável.",
     images: [
       {
         url: "/img/logo_og.webp",
         width: 1599,
         height: 715,
-        alt: "Atelier Kroma — Estúdio de Branding",
+        alt: "MindSite | Estúdio Criativo",
         type: "image/webp",
       },
     ],
@@ -29,15 +29,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Atelier Kroma — Estúdio de Branding | MindSite",
+    title: "MindSite | Estúdio Criativo",
     description:
-      "Atelier Kroma é um estúdio boutique especializado em identidade visual, posicionamento estratégico e sistemas de marca.",
+      "Modelo demonstrativo da MindSite para estúdios de branding e empresas que buscam identidade marcante, rolagem suave e vitrine interativa personalizável.",
     images: [
       {
         url: "/img/logo_og.webp",
         width: 1599,
         height: 715,
-        alt: "Atelier Kroma — Estúdio de Branding",
+        alt: "MindSite | Estúdio Criativo",
       },
     ],
   },
@@ -53,15 +53,15 @@ export default function IndexBrandingStudioPage() {
         captionCursorText={"O Que\u00a0Fazemos"}
         captionHref="/services"
       >
-        Atelier Kroma — estúdio boutique especializado em{" "}
-        <span>identidade visual</span> &amp; <span>sistemas de marca</span>
+        Modelo MindSite pensado para{" "}
+        <span>posicionamento de marca</span> &amp; <span>presença digital sob medida</span>
       </DividerStickyCaption>
       <DividerStickyImages ctaHref="/services" ctaLabel="Processo" />
       <SplitDescription />
       <ParallaxDivider />
       <BlogPreview />
       <CTAWithMarquee />
-      <Footer2 name="Atelier Kroma" />
+      <Footer2 name="MindSite" />
     </>
   );
 }

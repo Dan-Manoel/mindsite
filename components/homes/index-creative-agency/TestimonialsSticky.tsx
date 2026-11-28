@@ -90,7 +90,7 @@ export default function TestimonialsSticky() {
                             </div>
                             <div className="mxd-testimonials-card__content">
                               <p className="mxd-testimonials-card__descr">
-                                A Norte Criativo reposicionou toda a nossa identidade visual{" "}
+                                A MindSite reposicionou toda a nossa presença digital{" "}
                                 <span>
                                   com direção de arte impecável e clareza estratégica.
                                 </span>
@@ -260,7 +260,7 @@ export default function TestimonialsSticky() {
                             </div>
                             <div className="mxd-testimonials-card__content">
                               <p className="mxd-testimonials-card__descr">
-                                A Norte Criativo acertou em cheio na nossa nova linguagem visual{" "}
+                                A MindSite acertou em cheio na nossa nova linguagem visual{" "}
                                 <span>
                                   e entregou uma vitrine digital moderna que elevou a percepção do nosso público.
                                 </span>

@@ -105,7 +105,7 @@ export default function Hero() {
                         href="/contact"
                       >
                         <TextScramble className="btn-caption mxd-scramble">
-                          Marina Costa · Vamos Conversar
+                          MindSite · Personalizar Modelo
                         </TextScramble>
                       </Link>
                     </div>
@@ -121,9 +121,9 @@ export default function Hero() {
                         className="small loading-split"
                         animation="splitLinesLoad"
                       >
-                        Marina Costa — Designer digital
+                        Modelo interativo MindSite
                         <br />
-                        focada em produtos e experiências web em São Paulo
+                        pronto para a sua marca
                       </CommonAnimatedText>
                     </Link>
                   </div>
@@ -135,7 +135,7 @@ export default function Hero() {
                       onMouseEnter={() => handleObjectMouseEnter(0)}
                     >
                       <Image
-                        alt="Marina Costa — Objeto interativo 01"
+                        alt="MindSite: Objeto interativo 01"
                         src="/img/hero/600x600_01.webp"
                         width={600}
                         height={600}
@@ -151,7 +151,7 @@ export default function Hero() {
                       onMouseEnter={() => handleObjectMouseEnter(1)}
                     >
                       <Image
-                        alt="Marina Costa — Objeto interativo 02"
+                        alt="MindSite: Objeto interativo 02"
                         src="/img/hero/600x600_02.webp"
                         width={600}
                         height={600}
@@ -167,7 +167,7 @@ export default function Hero() {
                       onMouseEnter={() => handleObjectMouseEnter(2)}
                     >
                       <Image
-                        alt="Marina Costa — Objeto interativo 03"
+                        alt="MindSite: Objeto interativo 03"
                         src="/img/hero/600x600_03.webp"
                         width={600}
                         height={600}
@@ -183,7 +183,7 @@ export default function Hero() {
                       onMouseEnter={() => handleObjectMouseEnter(3)}
                     >
                       <Image
-                        alt="Marina Costa — Objeto interativo 04"
+                        alt="MindSite: Objeto interativo 04"
                         src="/img/hero/600x600_04.webp"
                         width={600}
                         height={600}
@@ -199,7 +199,7 @@ export default function Hero() {
                       onMouseEnter={() => handleObjectMouseEnter(4)}
                     >
                       <Image
-                        alt="Marina Costa — Objeto interativo 05"
+                        alt="MindSite: Objeto interativo 05"
                         src="/img/hero/600x600_05.webp"
                         width={600}
                         height={600}

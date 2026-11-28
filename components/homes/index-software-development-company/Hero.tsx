@@ -69,7 +69,7 @@ export default function Hero() {
                   href="/about-us"
                 >
                   <TextScramble className="btn-caption mxd-scramble">
-                    Nexus Engenharia
+                    MindSite
                   </TextScramble>
                 </Link>
               </div>

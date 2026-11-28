@@ -25,23 +25,27 @@ export default function About() {
                           href="/about-us"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
-                            Sobre Mim
+                            Sobre a MindSite
                           </TextScramble>
                         </Link>
                       </CommonScrollAnimated>
                       <div className="mxd-section-manifest__text manifest-text-m">
-                        <Link data-cursor-text="Sobre mim" href="/about-us">
+                        <Link
+                          data-cursor-text="Sobre a MindSite"
+                          href="/about-us"
+                        >
                           <CommonAnimatedText
                             as="span"
                             className="manifest manifest-m mxd-split-lines active-cursor-accent"
                             animation="splitLines"
                           >
-                            Acompanho cada detalhe do design ao código para que
-                            o seu site transmita autoridade imediata.{" "}
+                            Na MindSite, personalizamos cada detalhe deste
+                            modelo do design ao código para que o seu site
+                            transmita autoridade imediata.{" "}
                             <span>
-                              Combino direção visual autoral e desenvolvimento
-                              rápido para transformar visitantes em clientes
-                              reais.
+                              Unimos transições interativas, rolagem suave e
+                              carregamento rápido para transformar visitantes em
+                              clientes reais.
                             </span>
                           </CommonAnimatedText>
                         </Link>

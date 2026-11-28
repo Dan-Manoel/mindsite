@@ -75,7 +75,7 @@ export default function Hero() {
                       >
                         Somos a MindSite.
                         <span>
-                          Somos apassixonados por criar designs que contam
+                          Somos apaixonados por criar designs que contam
                           histórias, despertam emoções e causam impacto.
                         </span>
                       </CommonAnimatedText>
@@ -100,7 +100,7 @@ export default function Hero() {
                       <div className="mxd-hero-10__video-btn">
                         <Link
                           className="btn btn-default-icon-small btn-default-permanent slide-right"
-                          href={`/project-details`}
+                          href="/works-grid"
                         >
                           <TextScramble className="btn-caption mxd-scramble">
                             Novo Projeto
@@ -118,7 +118,7 @@ export default function Hero() {
                       </div>
                       <div className="mxd-hero-10__video-info">
                         <div className="hero-10-video__name">
-                          <Link href={`/project-details`}>MINDSITE</Link>
+                          <Link href="/works-grid">MINDSITE</Link>
                         </div>
                         <div className="hero-10-video__tags">
                           <TextScramble className="tag tag-s tag-medium mxd-scramble">
@@ -144,72 +144,62 @@ export default function Hero() {
                       <ul className="mxd-socials-line column">
                         <CommonLoadItem index={0}>
                           <li className="loading-item">
-                            <a
+                            <Link
                               className="mxd-socials-line__link"
-                              href="https://dribbble.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/works-grid"
                             >
                               <TextScramble className="mxd-scramble">
-                                Dribbble
+                                Projetos
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={1}>
                           <li className="loading-item">
-                            <a
+                            <Link
                               className="mxd-socials-line__link"
-                              href="https://www.behance.net/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/services"
                             >
                               <TextScramble className="mxd-scramble">
-                                Behance
+                                Serviços
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={2}>
                           <li className="loading-item">
-                            <a
+                            <Link
                               className="mxd-socials-line__link"
-                              href="https://github.com/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/pricing"
                             >
                               <TextScramble className="mxd-scramble">
-                                Github
+                                Planos
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={3}>
                           <li className="loading-item">
-                            <a
+                            <Link
                               className="mxd-socials-line__link"
-                              href="https://codepen.io/"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/blog"
                             >
                               <TextScramble className="mxd-scramble">
-                                Codepen
+                                Blog
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                         <CommonLoadItem index={4}>
                           <li className="loading-item">
-                            <a
+                            <Link
                               className="mxd-socials-line__link"
-                              href="https://www.figma.com/community"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/contact"
                             >
                               <TextScramble className="mxd-scramble">
-                                Figma Community
+                                Contato
                               </TextScramble>
-                            </a>
+                            </Link>
                           </li>
                         </CommonLoadItem>
                       </ul>
