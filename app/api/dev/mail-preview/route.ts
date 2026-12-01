@@ -70,8 +70,8 @@ export async function GET(req: NextRequest) {
             { description: "Sustentação Mensal - Plano Development (Nov/2026)", amount: 300.0 },
             { description: "Parcela 02/03 - Implantação de Plataforma", amount: 1200.0 },
           ],
-          paymentUrl: "https://www.asaas.com/i/mock-invoice",
-          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          paymentUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          bankSlipUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas#boleto-pdf`,
           boletoBarcode: "23793.38128 60000.000003 00000.000400 1 84340000150000",
           pixCopyPaste: "00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-42661417400052040000",
         }),
@@ -87,8 +87,8 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "05/11/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://www.asaas.com/i/mock-invoice",
-          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          paymentUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          bankSlipUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas#boleto-pdf`,
           boletoBarcode: "23793.38128 60000.000003 00000.000400 1 84340000030000",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
@@ -103,8 +103,8 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "28/10/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://www.asaas.com/i/mock-invoice",
-          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          paymentUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          bankSlipUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas#boleto-pdf`,
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
@@ -118,8 +118,8 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "27/10/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://www.asaas.com/i/mock-invoice",
-          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          paymentUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          bankSlipUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas#boleto-pdf`,
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );

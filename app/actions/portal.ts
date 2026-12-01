@@ -1,18 +1,206 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { TicketCategory, InvoiceStatus } from "@prisma/client";
+import { TicketCategory, InvoiceStatus, PaymentMethod } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import {
   ensureAsaasCustomer,
   createAsaasPayment,
-  type AsaasBillingType,
+  fetchAsaasPaymentBillingDetails,
+  getAsaasPaymentStatus,
+  payAsaasPaymentWithCreditCard,
 } from "@/lib/payment/asaas";
 import { createAdminClient, supabaseAdmin } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit";
+import { sendTransactionalEmail } from "@/lib/resend";
 import { getAutentiqueDocument } from "@/lib/integrations/autentique";
 import { isDateStrictlyOverdue, isDateDueToday, getAppBaseUrl } from "@/lib/utils";
+
+export interface TransparentCheckoutData {
+  invoiceId: string;
+  invoiceNumber: string;
+  totalAmount: number;
+  dueDate: string;
+  status: string;
+  items: Array<{ id: string; description: string; amount: number }>;
+  pixQrCode: string | null;
+  pixCopyPaste: string | null;
+  boletoBarcode: string | null;
+  bankSlipUrl: string | null;
+  clientBillingInfo: {
+    postalCode: string | null;
+    addressNumber: string | null;
+  };
+}
+
+function mapAsaasBillingToMethod(billingType?: string | null): PaymentMethod {
+  const normalized = (billingType || "").toUpperCase();
+  if (normalized === "BOLETO") return PaymentMethod.BOLETO;
+  if (normalized === "CREDIT_CARD" || normalized === "DEBIT_CARD") {
+    return PaymentMethod.CREDIT_CARD;
+  }
+  return PaymentMethod.PIX;
+}
+
+function formatPaymentMethodName(method: PaymentMethod): string {
+  if (method === PaymentMethod.CREDIT_CARD) return "Cartão de Crédito";
+  if (method === PaymentMethod.BOLETO) return "Boleto Registrado";
+  if (method === PaymentMethod.MANUAL_TRANSFER) return "Transferência Bancária";
+  return "Pix";
+}
+
+async function settleInvoiceAtomically(params: {
+  invoiceId: string;
+  paymentMethod: PaymentMethod;
+  billingType?: string | null;
+  receiptUrl?: string | null;
+  paidAt?: Date;
+  source: string;
+  extraDetails?: Record<string, unknown>;
+}) {
+  const safePaidAt =
+    params.paidAt && !isNaN(params.paidAt.getTime()) ? params.paidAt : new Date();
+
+  const txResult = await prisma.$transaction(async (tx) => {
+    const invoice = await tx.invoice.findUnique({
+      where: { id: params.invoiceId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            companyName: true,
+          },
+        },
+        items: {
+          include: {
+            installment: true,
+          },
+        },
+      },
+    });
+
+    if (!invoice) {
+      return { settledNow: false as const, invoice: null };
+    }
+
+    if (invoice.status === "PAID") {
+      return { settledNow: false as const, invoice };
+    }
+
+    const finalReceiptUrl = params.receiptUrl || invoice.receiptUrl || null;
+
+    await tx.invoice.update({
+      where: { id: invoice.id },
+      data: {
+        status: "PAID",
+        paidAt: safePaidAt,
+        paymentMethod: params.paymentMethod,
+        billingType: params.billingType || invoice.billingType,
+        receiptUrl: finalReceiptUrl,
+      },
+    });
+
+    const itemIds = invoice.items.map((it) => it.id);
+    if (itemIds.length > 0) {
+      await tx.contractInstallment.updateMany({
+        where: { invoiceItemId: { in: itemIds } },
+        data: { status: "PAID" },
+      });
+    }
+
+    for (const item of invoice.items) {
+      if (item.installment?.contractId && item.installment.status !== "PAID") {
+        await tx.contract.update({
+          where: { id: item.installment.contractId },
+          data: { paidAmount: { increment: item.amount } },
+        });
+      }
+    }
+
+    await tx.auditLog.create({
+      data: {
+        userId: invoice.userId,
+        action: "PAYMENT_CONFIRMED",
+        details: {
+          provider: "ASAAS",
+          source: params.source,
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          asaasPaymentId: invoice.asaasPaymentId,
+          billingType: params.billingType || invoice.billingType || null,
+          paymentMethod: params.paymentMethod,
+          paidAmountBrl: Number(invoice.totalAmount),
+          ...(params.extraDetails || {}),
+          timestamp: new Date().toISOString(),
+        },
+      },
+    });
+
+    return {
+      settledNow: true as const,
+      invoice,
+      finalReceiptUrl,
+    };
+  });
+
+  if (txResult.settledNow && txResult.invoice) {
+    const inv = txResult.invoice;
+
+    try {
+      revalidatePath("/portal/dashboard");
+      revalidatePath("/admin/dashboard");
+      revalidatePath("/admin/clients");
+      revalidatePath(`/admin/clients/${inv.userId}/edit`);
+    } catch {
+      // ignora erro de revalidação
+    }
+
+    if (inv.user?.email) {
+      try {
+        const valorExibicao = Number(inv.totalAmount).toFixed(2).replace(".", ",");
+        const metodoLabel = formatPaymentMethodName(params.paymentMethod);
+        const portalUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
+
+        await sendTransactionalEmail({
+          from: "MindSite Financeiro <financeiro@mindsite.com.br>",
+          to: inv.user.email,
+          bcc: ["contato@mindsite.com.br", "financeiro@mindsite.com.br"],
+          subject: `Confirmação de Pagamento: Fatura #${inv.invoiceNumber}`,
+          html: `
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: auto; padding: 28px; border: 1px solid #e5e5e5; border-radius: 8px; background-color: #ffffff;">
+              <div style="margin-bottom: 20px;">
+                <span style="display: inline-block; padding: 4px 10px; background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 4px; font-family: monospace; font-size: 11px; text-transform: uppercase; color: #10b981; font-weight: 700;">
+                  [ PAGAMENTO CONFIRMADO ]
+                </span>
+              </div>
+              <h2 style="color: #002bba; margin: 0 0 12px 0; font-size: 20px;">Pagamento Liquidado com Sucesso!</h2>
+              <p style="color: #4b5563; line-height: 1.6; font-size: 14px;">Olá, <strong>${inv.user.fullName || inv.user.companyName || "Cliente"}</strong>.</p>
+              <p style="color: #4b5563; line-height: 1.6; font-size: 14px;">Confirmamos o recebimento e a liquidação da sua fatura <strong>#${inv.invoiceNumber}</strong>.</p>
+              <div style="background-color: #f9f7f7; border: 1px solid #e5e5e5; border-radius: 6px; padding: 16px; margin: 20px 0;">
+                <p style="margin: 0 0 8px 0; font-size: 13px; color: #0f0f0f;"><strong>Valor Liquidado:</strong> R$ ${valorExibicao}</p>
+                <p style="margin: 0 0 8px 0; font-size: 13px; color: #0f0f0f;"><strong>Método de Pagamento:</strong> ${metodoLabel}</p>
+                <p style="margin: 0; font-size: 13px; color: #0f0f0f;"><strong>Data:</strong> ${safePaidAt.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
+              </div>
+              <p style="margin: 24px 0;">
+                <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" style="background:#002bba; color:#ffffff; padding:12px 20px; text-decoration:none; border-radius:6px; font-weight:700; font-size:13px; display:inline-block;">Acessar Portal MindSite →</a>
+              </p>
+              <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 24px 0;" />
+              <p style="font-size: 11px; color: #6b7280; margin: 0;">MindSite Agência Digital · CNPJ 19.725.535/0001-58 · Suporte: contato@mindsite.com.br</p>
+            </div>
+          `,
+        });
+      } catch (mailErr) {
+        console.error("[Portal Payment Receipt] Falha ao enviar recibo por e-mail:", mailErr);
+      }
+    }
+  }
+
+  return txResult;
+}
 
 export async function getClientDashboardData() {
   const supabase = await createClient();
@@ -34,6 +222,8 @@ export async function getClientDashboardData() {
     phone: true,
     document: true,
     address: true,
+    postalCode: true,
+    addressNumber: true,
     avatarUrl: true,
     companyName: true,
     autentiqueDocId: true,
@@ -167,10 +357,10 @@ export async function getClientDashboardData() {
         .findMany({
           where: {
             userId: user.id,
-            status: { in: ["PENDING", "OVERDUE", "PAID"] },
+            status: { in: ["PENDING", "OVERDUE", "PAID", "REFUNDED", "CANCELLED"] },
           },
           orderBy: { dueDate: "desc" },
-          take: 20,
+          take: 30,
           select: invoiceSelect,
         })
         .catch((err) => {
@@ -190,6 +380,8 @@ export async function getClientDashboardData() {
     phone: null,
     document: null,
     address: null,
+    postalCode: null,
+    addressNumber: null,
     avatarUrl: null,
     companyName: null,
     autentiqueDocId: null,
@@ -371,15 +563,21 @@ export async function getClientDashboardData() {
   } | null = null;
 
   if (docId) {
-    const autoDoc = await getAutentiqueDocument(docId);
+    const autoDoc = await getAutentiqueDocument(docId, {
+      clientEmail: client.email,
+    });
     autentiqueContract = {
       docId,
-      name: autoDoc?.name || "Termo de Sustentação & Prestação de Serviços Digitais",
+      name: autoDoc?.name || "Termo de Sustentação e Prestação de Serviços Digitais",
       signed: autoDoc?.signed ?? false,
-      signUrl: autoDoc?.signUrl || `https://autentique.com.br/documentos/${docId}`,
-      downloadUrl: autoDoc?.downloadUrl || `https://autentique.com.br/documentos/${docId}`,
+      signUrl: autoDoc?.signUrl || null,
+      downloadUrl: autoDoc?.downloadUrl || null,
     };
   }
+
+  const allOpenInvoices = [...overdueInvoices, ...pendingInvoices].sort(
+    (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+  );
 
   return {
     isFirstLogin,
@@ -391,6 +589,8 @@ export async function getClientDashboardData() {
       phone: client.phone,
       document: client.document,
       address: client.address,
+      postalCode: client.postalCode,
+      addressNumber: client.addressNumber,
       avatarUrl: client.avatarUrl,
       companyName: client.companyName,
       activeProject: client.projects[0]
@@ -472,6 +672,27 @@ export async function getClientDashboardData() {
           })),
         }
       : null,
+    openInvoices: allOpenInvoices.map((inv) => ({
+      id: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      dueDate: inv.dueDate.toISOString(),
+      totalAmount: Number(inv.totalAmount),
+      pixCopyPaste: inv.pixCopyPaste,
+      pixQrCode: inv.pixQrCode,
+      bankSlipUrl: inv.bankSlipUrl || null,
+      boletoBarcode: inv.boletoBarcode || null,
+      billingType: inv.billingType || null,
+      status: isDateStrictlyOverdue(inv.dueDate)
+        ? "OVERDUE"
+        : inv.status === "OVERDUE"
+        ? "PENDING"
+        : inv.status,
+      items: inv.items.map((i) => ({
+        id: i.id,
+        description: i.description,
+        amount: Number(i.amount),
+      })),
+    })),
     billingSummary: {
       isOverdue,
       totalOverdueAmount,
@@ -797,7 +1018,10 @@ export async function clientSelfIssueInvoiceAction(payload: {
   includeSustainability?: boolean;
   includeCurrentInvoice?: boolean;
   paymentMethod?: "PIX" | "BOLETO" | "CREDIT_CARD";
-}) {
+}): Promise<
+  | ({ success: true } & TransparentCheckoutData)
+  | { success: false; error: string }
+> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -817,6 +1041,8 @@ export async function clientSelfIssueInvoiceAction(payload: {
         email: true,
         phone: true,
         document: true,
+        postalCode: true,
+        addressNumber: true,
         asaasCustomerId: true,
         invoices: {
           where: { status: "PENDING" },
@@ -917,8 +1143,6 @@ export async function clientSelfIssueInvoiceAction(payload: {
 
   const invoiceNumber = `INV-${Date.now().toString().slice(-6)}`;
 
-  // Herança Obrigatória de Vencimento: A Invoice gerada para uma parcela de contrato
-  // DEVE herdar a data acordada da parcela mais antiga, ou hoje se apenas sustentação
   let dueDate = new Date();
   if (selectedInstallmentsList.length > 0) {
     selectedInstallmentsList.sort((a, b) => a.scheduledDate.getTime() - b.scheduledDate.getTime());
@@ -930,24 +1154,14 @@ export async function clientSelfIssueInvoiceAction(payload: {
   const isOverdue = isDateStrictlyOverdue(dueDate);
   const initialStatus: InvoiceStatus = isOverdue ? "OVERDUE" : "PENDING";
 
-  // Regra de negócio Asaas: exclusivamente sustentação mensal -> BOLETO (DDA + Pix);
-  // parcelas/setup/combo -> UNDEFINED (cliente escolhe Pix, Cartão ou Boleto)
-  const isOnlySustainability =
-    Boolean(payload.includeSustainability) &&
-    selectedInstallmentsList.length === 0 &&
-    !payload.includeCurrentInvoice;
-  const billingType: AsaasBillingType = isOnlySustainability
-    ? "BOLETO"
-    : "UNDEFINED";
-
-  // 4. Garante cliente e gera cobrança oficial no Asaas API v3
+  // Regra única Asaas: sempre BOLETO (ativa DDA + PDF + QR Code Pix + aceita payWithCreditCard)
   let asaasCustomerId: string;
   let asaasPayment;
   try {
     asaasCustomerId = await ensureAsaasCustomer(client);
     asaasPayment = await createAsaasPayment({
       customer: asaasCustomerId,
-      billingType,
+      billingType: "BOLETO",
       value: totalAmount,
       dueDate,
       description: itemsToBill.map((item) => item.description).join(" | "),
@@ -957,14 +1171,11 @@ export async function clientSelfIssueInvoiceAction(payload: {
     const message =
       asaasErr instanceof Error
         ? asaasErr.message
-        : "Não foi possível gerar a cobrança no Asaas.";
+        : "Não foi possível gerar a cobrança no gateway de pagamento.";
     return { success: false, error: message };
   }
 
-  const checkoutUrl =
-    asaasPayment.invoiceUrl ||
-    asaasPayment.bankSlipUrl ||
-    `${getAppBaseUrl()}/portal/dashboard`;
+  const portalBillingUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
   // 5. Salva a fatura no Prisma e vincula as parcelas dentro de uma transação resiliente
   const invoice = await prisma.$transaction(
@@ -975,11 +1186,11 @@ export async function clientSelfIssueInvoiceAction(payload: {
           dueDate,
           totalAmount: Number(totalAmount),
           status: initialStatus,
-          paymentMethod: billingType === "BOLETO" ? "BOLETO" : "PIX",
+          paymentMethod: "BOLETO",
           asaasPaymentId: asaasPayment.asaasPaymentId,
-          billingType,
-          checkoutUrl,
-          gatewayInvoiceUrl: checkoutUrl,
+          billingType: "BOLETO",
+          checkoutUrl: portalBillingUrl,
+          gatewayInvoiceUrl: portalBillingUrl,
           bankSlipUrl: asaasPayment.bankSlipUrl,
           boletoBarcode: asaasPayment.boletoBarcode,
           pixQrCode: asaasPayment.pixQrCode,
@@ -995,8 +1206,9 @@ export async function clientSelfIssueInvoiceAction(payload: {
         select: {
           id: true,
           invoiceNumber: true,
-          checkoutUrl: true,
-          gatewayInvoiceUrl: true,
+          dueDate: true,
+          totalAmount: true,
+          status: true,
           bankSlipUrl: true,
           boletoBarcode: true,
           pixQrCode: true,
@@ -1004,6 +1216,8 @@ export async function clientSelfIssueInvoiceAction(payload: {
           items: {
             select: {
               id: true,
+              description: true,
+              amount: true,
             },
           },
         },
@@ -1030,16 +1244,481 @@ export async function clientSelfIssueInvoiceAction(payload: {
   revalidatePath("/portal/dashboard");
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/clients");
+
   return {
     success: true,
     invoiceId: invoice.id,
     invoiceNumber: invoice.invoiceNumber,
-    checkoutUrl: invoice.checkoutUrl || invoice.gatewayInvoiceUrl,
-    bankSlipUrl: invoice.bankSlipUrl,
+    totalAmount: Number(invoice.totalAmount),
+    dueDate: invoice.dueDate.toISOString(),
+    status: invoice.status,
+    items: invoice.items.map((it) => ({
+      id: it.id,
+      description: it.description,
+      amount: Number(it.amount),
+    })),
     pixQrCode: invoice.pixQrCode,
     pixCopyPaste: invoice.pixCopyPaste,
     boletoBarcode: invoice.boletoBarcode,
+    bankSlipUrl: invoice.bankSlipUrl,
+    clientBillingInfo: {
+      postalCode: client.postalCode || null,
+      addressNumber: client.addressNumber || null,
+    },
   };
+}
+
+export async function getInvoiceCheckoutDataAction(
+  invoiceId: string
+): Promise<
+  | { success: true; data: TransparentCheckoutData }
+  | { success: false; error: string }
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Não autenticado." };
+  }
+
+  if (!invoiceId) {
+    return { success: false, error: "Fatura inválida." };
+  }
+
+  const invoice = await prisma.invoice.findFirst({
+    where: {
+      id: invoiceId,
+      userId: user.id,
+    },
+    include: {
+      items: {
+        select: {
+          id: true,
+          description: true,
+          amount: true,
+        },
+      },
+      user: {
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          companyName: true,
+          document: true,
+          phone: true,
+          postalCode: true,
+          addressNumber: true,
+          asaasCustomerId: true,
+        },
+      },
+    },
+  });
+
+  if (!invoice) {
+    return { success: false, error: "Fatura não encontrada." };
+  }
+
+  if (invoice.status === "PAID") {
+    return { success: false, error: "Esta fatura já foi liquidada." };
+  }
+
+  if (invoice.status === "CANCELLED" || invoice.status === "REFUNDED") {
+    return { success: false, error: "Esta fatura não está disponível para pagamento." };
+  }
+
+  let pixQrCode = invoice.pixQrCode;
+  let pixCopyPaste = invoice.pixCopyPaste;
+  let boletoBarcode = invoice.boletoBarcode;
+  let bankSlipUrl = invoice.bankSlipUrl;
+
+  try {
+    if (!invoice.asaasPaymentId) {
+      const asaasCustomerId = await ensureAsaasCustomer(invoice.user);
+      const description =
+        invoice.items.map((it) => it.description).join(" | ") ||
+        `Fatura ${invoice.invoiceNumber}`;
+      const created = await createAsaasPayment({
+        customer: asaasCustomerId,
+        billingType: "BOLETO",
+        value: Number(invoice.totalAmount),
+        dueDate: invoice.dueDate,
+        description,
+        externalReference: invoice.invoiceNumber,
+      });
+
+      pixQrCode = created.pixQrCode;
+      pixCopyPaste = created.pixCopyPaste;
+      boletoBarcode = created.boletoBarcode;
+      bankSlipUrl = created.bankSlipUrl;
+
+      await prisma.invoice.update({
+        where: { id: invoice.id },
+        data: {
+          asaasPaymentId: created.asaasPaymentId,
+          billingType: "BOLETO",
+          checkoutUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          gatewayInvoiceUrl: `${getAppBaseUrl()}/portal/dashboard?aba=faturas`,
+          bankSlipUrl,
+          boletoBarcode,
+          pixQrCode,
+          pixCopyPaste,
+        },
+      });
+    } else if (!pixQrCode || !pixCopyPaste || !boletoBarcode || !bankSlipUrl) {
+      const details = await fetchAsaasPaymentBillingDetails(
+        invoice.asaasPaymentId,
+        { includePaymentLookup: !bankSlipUrl }
+      );
+
+      const nextPixQr = pixQrCode || details.pixQrCode;
+      const nextPixCopy = pixCopyPaste || details.pixCopyPaste;
+      const nextBarcode = boletoBarcode || details.boletoBarcode;
+      const nextSlip = bankSlipUrl || details.bankSlipUrl;
+
+      if (
+        nextPixQr !== pixQrCode ||
+        nextPixCopy !== pixCopyPaste ||
+        nextBarcode !== boletoBarcode ||
+        nextSlip !== bankSlipUrl
+      ) {
+        pixQrCode = nextPixQr;
+        pixCopyPaste = nextPixCopy;
+        boletoBarcode = nextBarcode;
+        bankSlipUrl = nextSlip;
+
+        await prisma.invoice.update({
+          where: { id: invoice.id },
+          data: {
+            pixQrCode,
+            pixCopyPaste,
+            boletoBarcode,
+            bankSlipUrl,
+          },
+        });
+      }
+    }
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Não foi possível carregar os dados de pagamento.";
+    return { success: false, error: message };
+  }
+
+  return {
+    success: true,
+    data: {
+      invoiceId: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      totalAmount: Number(invoice.totalAmount),
+      dueDate: invoice.dueDate.toISOString(),
+      status: isDateStrictlyOverdue(invoice.dueDate)
+        ? "OVERDUE"
+        : invoice.status,
+      items: invoice.items.map((it) => ({
+        id: it.id,
+        description: it.description,
+        amount: Number(it.amount),
+      })),
+      pixQrCode,
+      pixCopyPaste,
+      boletoBarcode,
+      bankSlipUrl,
+      clientBillingInfo: {
+        postalCode: invoice.user.postalCode || null,
+        addressNumber: invoice.user.addressNumber || null,
+      },
+    },
+  };
+}
+
+export async function payInvoiceWithCardAction(payload: {
+  invoiceId: string;
+  holderName: string;
+  cardNumber: string;
+  expiryMonth: string;
+  expiryYear: string;
+  ccv: string;
+  postalCode?: string;
+  addressNumber?: string;
+}): Promise<
+  | { success: true; status: string }
+  | { success: false; error: string }
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Não autenticado." };
+  }
+
+  const invoice = await prisma.invoice.findFirst({
+    where: {
+      id: payload.invoiceId,
+      userId: user.id,
+    },
+    include: {
+      items: {
+        select: {
+          description: true,
+        },
+      },
+      user: {
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          companyName: true,
+          document: true,
+          phone: true,
+          postalCode: true,
+          addressNumber: true,
+          asaasCustomerId: true,
+        },
+      },
+    },
+  });
+
+  if (!invoice) {
+    return { success: false, error: "Fatura não encontrada." };
+  }
+
+  if (invoice.status === "PAID") {
+    return { success: true, status: "PAID" };
+  }
+
+  if (invoice.status === "CANCELLED" || invoice.status === "REFUNDED") {
+    return { success: false, error: "Esta fatura não está disponível para pagamento." };
+  }
+
+  const cleanPostalCode = (
+    payload.postalCode ||
+    invoice.user.postalCode ||
+    ""
+  ).replace(/\D/g, "");
+  const cleanAddressNumber = (
+    payload.addressNumber ||
+    invoice.user.addressNumber ||
+    ""
+  ).trim();
+
+  if (cleanPostalCode.length !== 8) {
+    return {
+      success: false,
+      error: "Informe um CEP válido com 8 dígitos para confirmar o pagamento com cartão.",
+    };
+  }
+
+  if (!cleanAddressNumber) {
+    return {
+      success: false,
+      error: "Informe o número do endereço de cobrança para confirmar o pagamento com cartão.",
+    };
+  }
+
+  const cleanDocument = (invoice.user.document || "").replace(/\D/g, "");
+  if (cleanDocument.length !== 11 && cleanDocument.length !== 14) {
+    return {
+      success: false,
+      error: "CPF ou CNPJ não cadastrado no seu perfil. Atualize seu cadastro ou pague via Pix.",
+    };
+  }
+
+  // Persiste CEP e número no cadastro do usuário para não solicitar novamente
+  if (payload.postalCode || payload.addressNumber) {
+    await prisma.user
+      .update({
+        where: { id: invoice.user.id },
+        data: {
+          ...(payload.postalCode ? { postalCode: cleanPostalCode } : {}),
+          ...(payload.addressNumber ? { addressNumber: cleanAddressNumber } : {}),
+        },
+      })
+      .catch(() => {
+        // não bloqueia o pagamento caso a atualização auxiliar falhe
+      });
+  }
+
+  let asaasPaymentId = invoice.asaasPaymentId;
+  if (!asaasPaymentId) {
+    try {
+      const asaasCustomerId = await ensureAsaasCustomer({
+        ...invoice.user,
+        postalCode: cleanPostalCode,
+        addressNumber: cleanAddressNumber,
+      });
+      const created = await createAsaasPayment({
+        customer: asaasCustomerId,
+        billingType: "BOLETO",
+        value: Number(invoice.totalAmount),
+        dueDate: invoice.dueDate,
+        description:
+          invoice.items.map((it) => it.description).join(" | ") ||
+          `Fatura ${invoice.invoiceNumber}`,
+        externalReference: invoice.invoiceNumber,
+      });
+
+      asaasPaymentId = created.asaasPaymentId;
+      await prisma.invoice.update({
+        where: { id: invoice.id },
+        data: {
+          asaasPaymentId,
+          billingType: "BOLETO",
+          bankSlipUrl: created.bankSlipUrl,
+          boletoBarcode: created.boletoBarcode,
+          pixQrCode: created.pixQrCode,
+          pixCopyPaste: created.pixCopyPaste,
+        },
+      });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Não foi possível preparar a cobrança para pagamento com cartão.";
+      return { success: false, error: message };
+    }
+  }
+
+  let remoteIp: string | null = null;
+  try {
+    const reqHeaders = await headers();
+    const forwarded = reqHeaders.get("x-forwarded-for");
+    remoteIp =
+      (forwarded ? forwarded.split(",")[0]?.trim() : null) ||
+      reqHeaders.get("x-real-ip") ||
+      null;
+  } catch {
+    remoteIp = null;
+  }
+
+  try {
+    const cardResult = await payAsaasPaymentWithCreditCard({
+      asaasPaymentId,
+      creditCard: {
+        holderName: payload.holderName,
+        number: payload.cardNumber,
+        expiryMonth: payload.expiryMonth,
+        expiryYear: payload.expiryYear,
+        ccv: payload.ccv,
+      },
+      creditCardHolderInfo: {
+        name: invoice.user.fullName || invoice.user.companyName || payload.holderName,
+        email: invoice.user.email,
+        cpfCnpj: cleanDocument,
+        postalCode: cleanPostalCode,
+        addressNumber: cleanAddressNumber,
+        phone: invoice.user.phone,
+      },
+      remoteIp,
+    });
+
+    const normalizedStatus = (cardResult.status || "").toUpperCase();
+    if (
+      normalizedStatus === "CONFIRMED" ||
+      normalizedStatus === "RECEIVED" ||
+      normalizedStatus === "RECEIVED_IN_CASH"
+    ) {
+      await settleInvoiceAtomically({
+        invoiceId: invoice.id,
+        paymentMethod: PaymentMethod.CREDIT_CARD,
+        billingType: "CREDIT_CARD",
+        receiptUrl: cardResult.transactionReceiptUrl,
+        paidAt: new Date(),
+        source: "TRANSPARENT_CREDIT_CARD",
+        extraDetails: {
+          creditCardBrand: cardResult.creditCardBrand,
+          creditCardLast4: cardResult.creditCardNumber,
+        },
+      });
+
+      return { success: true, status: "PAID" };
+    }
+
+    return { success: true, status: normalizedStatus || "PENDING" };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Pagamento recusado pela operadora do cartão. Verifique os dados ou tente via Pix.";
+    return { success: false, error: message };
+  }
+}
+
+export async function checkInvoicePaymentStatusAction(
+  invoiceId: string
+): Promise<
+  | { success: true; status: string }
+  | { success: false; error: string }
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Não autenticado." };
+  }
+
+  const invoice = await prisma.invoice.findFirst({
+    where: {
+      id: invoiceId,
+      userId: user.id,
+    },
+    select: {
+      id: true,
+      status: true,
+      asaasPaymentId: true,
+      billingType: true,
+    },
+  });
+
+  if (!invoice) {
+    return { success: false, error: "Fatura não encontrada." };
+  }
+
+  if (invoice.status === "PAID") {
+    return { success: true, status: "PAID" };
+  }
+
+  if (invoice.asaasPaymentId) {
+    const asaasStatus = await getAsaasPaymentStatus(invoice.asaasPaymentId);
+    const normalized = (asaasStatus?.status || "").toUpperCase();
+
+    if (
+      normalized === "RECEIVED" ||
+      normalized === "CONFIRMED" ||
+      normalized === "RECEIVED_IN_CASH"
+    ) {
+      const paidAtRaw = asaasStatus?.paymentDate || asaasStatus?.confirmedDate;
+      const paidAtDate = paidAtRaw
+        ? new Date(
+            paidAtRaw.includes("T") ? paidAtRaw : `${paidAtRaw}T12:00:00.000Z`
+          )
+        : new Date();
+
+      await settleInvoiceAtomically({
+        invoiceId: invoice.id,
+        paymentMethod: mapAsaasBillingToMethod(
+          asaasStatus?.billingType || invoice.billingType
+        ),
+        billingType: asaasStatus?.billingType || invoice.billingType,
+        receiptUrl: asaasStatus?.transactionReceiptUrl || null,
+        paidAt: paidAtDate,
+        source: "TRANSPARENT_PIX_POLLING",
+        extraDetails: {
+          asaasStatus: normalized,
+        },
+      });
+
+      return { success: true, status: "PAID" };
+    }
+  }
+
+  return { success: true, status: invoice.status };
 }
 
 export async function generateConsolidatedPaymentAction(payload: {

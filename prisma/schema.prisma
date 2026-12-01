@@ -104,6 +104,8 @@ model User {
   phone           String?
   document        String?     // CPF ou CNPJ
   address         String?     // Endereço completo
+  postalCode      String?     // CEP (8 dígitos, exigido pelo Asaas em checkout transparente)
+  addressNumber   String?     // Número do endereço (exigido pelo Asaas em checkout transparente)
   avatarUrl              String?
   autentiqueDocId        String?
   asaasCustomerId        String?     @unique

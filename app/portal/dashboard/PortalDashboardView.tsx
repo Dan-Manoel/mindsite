@@ -7,7 +7,9 @@ import { TicketCategory } from "@prisma/client";
 import {
   createTicketAction,
   clientSelfIssueInvoiceAction,
+  getInvoiceCheckoutDataAction,
   uploadTicketAttachmentAction,
+  type TransparentCheckoutData,
 } from "@/app/actions/portal";
 import {
   addTicketReplyAction,
@@ -17,6 +19,7 @@ import {
 } from "@/app/actions/tickets";
 import { signOut } from "@/app/actions/auth";
 import { isDateStrictlyOverdue, isDateDueToday } from "@/lib/utils";
+import TransparentCheckoutModal from "@/components/portal/TransparentCheckoutModal";
 import FirstLoginPasswordModal from "./FirstLoginPasswordModal";
 
 function SLACountdownBadge({
@@ -153,6 +156,7 @@ function SLACountdownBadge({
 
 interface PortalProps {
   isFirstLogin?: boolean;
+  initialTab?: "TICKETS" | "BILLING" | "EMAILS";
   data: {
     client: {
       id: string;
@@ -162,6 +166,8 @@ interface PortalProps {
       phone?: string | null;
       document?: string | null;
       address?: string | null;
+      postalCode?: string | null;
+      addressNumber?: string | null;
       avatarUrl?: string | null;
       companyName: string | null;
       activeProject: {
@@ -241,6 +247,19 @@ interface PortalProps {
       status?: string;
       items: Array<{ id: string; description: string; amount: number }>;
     } | null;
+    openInvoices?: Array<{
+      id: string;
+      invoiceNumber: string;
+      dueDate: string;
+      totalAmount: number;
+      pixCopyPaste: string | null;
+      pixQrCode: string | null;
+      bankSlipUrl?: string | null;
+      boletoBarcode?: string | null;
+      billingType?: string | null;
+      status?: string;
+      items: Array<{ id: string; description: string; amount: number }>;
+    }>;
     unbilledSustainability?: {
       contractId: string;
       planName: string;
@@ -270,9 +289,15 @@ interface PortalProps {
   };
 }
 
-export default function PortalDashboardView({ data, isFirstLogin }: PortalProps) {
+export default function PortalDashboardView({
+  data,
+  isFirstLogin,
+  initialTab,
+}: PortalProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"TICKETS" | "BILLING" | "EMAILS">("TICKETS");
+  const [activeTab, setActiveTab] = useState<"TICKETS" | "BILLING" | "EMAILS">(
+    initialTab || "TICKETS"
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -307,36 +332,14 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
   const [acceptFeedbackText, setAcceptFeedbackText] = useState("");
   const [isAcceptingResolution, setIsAcceptingResolution] = useState(false);
 
-  // Estados de Auto-Emissão de Parcelas e Sustentação
+  // Estados de Auto-Emissão de Parcelas, Sustentação e Checkout Transparente
   const [selectedInstallments, setSelectedInstallments] = useState<string[]>([]);
   const [includeSustainability, setIncludeSustainability] = useState<boolean>(
     Boolean(data.unbilledSustainability)
   );
   const [isConsolidating, setIsConsolidating] = useState(false);
-  const [isInvoiceDetailsModalOpen, setIsInvoiceDetailsModalOpen] = useState(false);
-  const [copiedField, setCopiedField] = useState<"pix" | "boleto" | null>(null);
-
-  const handleCopyText = (text: string, field: "pix" | "boleto") => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(field);
-    setTimeout(() => {
-      setCopiedField((curr) => (curr === field ? null : curr));
-    }, 2500);
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsInvoiceDetailsModalOpen(false);
-      }
-    };
-    if (isInvoiceDetailsModalOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isInvoiceDetailsModalOpen]);
+  const [activeCheckout, setActiveCheckout] = useState<TransparentCheckoutData | null>(null);
+  const [openingInvoiceId, setOpeningInvoiceId] = useState<string | null>(null);
 
   const toggleInstallment = (id: string) => {
     setSelectedInstallments((prev) =>
@@ -344,10 +347,28 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
     );
   };
 
+  const handleOpenInvoiceCheckout = async (invoiceId: string) => {
+    setOpeningInvoiceId(invoiceId);
+    try {
+      const res = await getInvoiceCheckoutDataAction(invoiceId);
+      if (res.success) {
+        setActiveCheckout(res.data);
+      } else {
+        alert(res.error || "Não foi possível abrir o pagamento desta fatura.");
+      }
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Erro ao carregar dados de pagamento.";
+      alert(message);
+    } finally {
+      setOpeningInvoiceId(null);
+    }
+  };
+
   const handleSelfIssueInvoice = async () => {
     const hasSust = Boolean(data.unbilledSustainability) && includeSustainability;
     if (selectedInstallments.length === 0 && !hasSust) {
-      alert("Selecione ao menos uma parcela ou a mensalidade de sustentação para gerar a fatura.");
+      alert("Selecione ao menos uma parcela ou a mensalidade de sustentação para pagar.");
       return;
     }
     setIsConsolidating(true);
@@ -355,20 +376,30 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
       const res = await clientSelfIssueInvoiceAction({
         selectedInstallmentIds: selectedInstallments,
         includeSustainability: hasSust,
-        paymentMethod: "PIX",
       });
-      if (res.success && res.checkoutUrl) {
+      if (res.success) {
         setSelectedInstallments([]);
         setIncludeSustainability(false);
-        // Redirecionamento automático imediato para o checkout oficial do Asaas
-        window.location.href = res.checkoutUrl;
+        setActiveCheckout({
+          invoiceId: res.invoiceId,
+          invoiceNumber: res.invoiceNumber,
+          totalAmount: res.totalAmount,
+          dueDate: res.dueDate,
+          status: res.status,
+          items: res.items,
+          pixQrCode: res.pixQrCode,
+          pixCopyPaste: res.pixCopyPaste,
+          boletoBarcode: res.boletoBarcode,
+          bankSlipUrl: res.bankSlipUrl,
+          clientBillingInfo: res.clientBillingInfo,
+        });
       } else {
-        alert(res.error || "Erro ao gerar fatura e link de pagamento.");
-        setIsConsolidating(false);
+        alert(res.error || "Erro ao gerar fatura para pagamento.");
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Erro de conexão ao emitir fatura.";
       alert(message);
+    } finally {
       setIsConsolidating(false);
     }
   };
@@ -988,6 +1019,21 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     </svg>
                   </i>
                 </a>
+              ) : data.autentiqueContract?.docId && !data.autentiqueContract.signed ? (
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "0.8rem 1.4rem",
+                    fontSize: "1.15rem",
+                    fontFamily: "var(--_font-accent)",
+                    color: "var(--t-muted)",
+                    backgroundColor: "var(--base)",
+                    border: "1px solid var(--st-medium)",
+                    borderRadius: "0.2rem",
+                  }}
+                >
+                  Link de assinatura em processamento
+                </span>
               ) : null}
             </div>
           </div>
@@ -2010,301 +2056,174 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
         )}
 
         {/* ABA 2: FATURAS & PAGAMENTOS */}
-        {activeTab === "BILLING" && (
+        {activeTab === "BILLING" && (() => {
+          const openInvoicesList =
+            data.openInvoices && data.openInvoices.length > 0
+              ? data.openInvoices
+              : data.activeInvoice
+              ? [data.activeInvoice]
+              : [];
+          const historyInvoices = data.invoicesHistory.filter(
+            (inv) =>
+              inv.status === "PAID" ||
+              inv.status === "REFUNDED" ||
+              inv.status === "CANCELLED"
+          );
+
+          return (
           <div style={{ display: "flex", flexDirection: "column", gap: "4rem" }}>
-            {/* Fatura Vigente em Aberto */}
-            {data.activeInvoice ? (
-              (() => {
-                const isInvoiceOverdue =
-                  data.activeInvoice.status === "OVERDUE" ||
-                  isDateStrictlyOverdue(data.activeInvoice.dueDate);
+            {/* Bloco 1: Em aberto (Faturas fechadas) */}
+            {openInvoicesList.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
+                {openInvoicesList.map((openInv) => {
+                  const isInvoiceOverdue =
+                    openInv.status === "OVERDUE" ||
+                    isDateStrictlyOverdue(openInv.dueDate);
+                  const isInvoiceDueToday =
+                    isDateDueToday(openInv.dueDate) && !isInvoiceOverdue;
+                  const isOpeningThis = openingInvoiceId === openInv.id;
 
-                const isInvoiceDueToday =
-                  isDateDueToday(data.activeInvoice.dueDate) && !isInvoiceOverdue;
-
-                return (
-                  <div
-                    style={{
-                      backgroundColor: "var(--base-tint)",
-                      border: isInvoiceOverdue
-                        ? "1px solid rgba(239, 68, 68, 0.4)"
-                        : isInvoiceDueToday
-                          ? "1px solid rgba(245, 158, 11, 0.5)"
-                          : "1px solid var(--accent)",
-                      padding: "3.5rem",
-                      borderRadius: "0.4rem",
-                    }}
-                  >
-                    <span
-                      className="tag tag-s tag-medium"
-                      style={{
-                        backgroundColor: isInvoiceOverdue
-                          ? "rgba(239, 68, 68, 0.15)"
-                          : isInvoiceDueToday
-                            ? "rgba(245, 158, 11, 0.15)"
-                            : undefined,
-                        color: isInvoiceOverdue
-                          ? "#ef4444"
-                          : isInvoiceDueToday
-                            ? "#f59e0b"
-                            : "var(--accent)",
-                        border: isInvoiceOverdue
-                          ? "1px solid rgba(239, 68, 68, 0.3)"
-                          : isInvoiceDueToday
-                            ? "1px solid rgba(245, 158, 11, 0.4)"
-                            : undefined,
-                        marginBottom: "1rem",
-                        display: "inline-block",
-                        fontFamily: "var(--_font-accent)",
-                        fontWeight: 700,
-                      }}
-                    >
-                      {isInvoiceOverdue
-                        ? "EM ATRASO"
-                        : isInvoiceDueToday
-                          ? "VENCE HOJE"
-                          : "Fatura em Aberto"}
-                    </span>
-                    <h3
-                      style={{
-                        fontSize: "2.4rem",
-                        fontWeight: 700,
-                        color: "var(--t-bright)",
-                        margin: "0 0 1rem 0",
-                        fontFamily: "var(--_font-default)",
-                      }}
-                    >
-                      {data.activeInvoice.invoiceNumber} — Vencimento:{" "}
-                      {new Date(data.activeInvoice.dueDate).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
-                    </h3>
-
+                  return (
                     <div
+                      key={openInv.id}
                       style={{
-                        borderTop: "1px solid var(--st-medium)",
-                        borderBottom: "1px solid var(--st-medium)",
-                        padding: "1.5rem 0",
-                        margin: "2rem 0",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "0.8rem",
+                        backgroundColor: "var(--base-tint)",
+                        border: isInvoiceOverdue
+                          ? "1px solid rgba(239, 68, 68, 0.4)"
+                          : isInvoiceDueToday
+                            ? "1px solid rgba(245, 158, 11, 0.5)"
+                            : "1px solid var(--accent)",
+                        padding: "3.5rem",
+                        borderRadius: "0.4rem",
                       }}
                     >
-                      {data.activeInvoice.items.map((item) => (
+                      <span
+                        className="tag tag-s tag-medium"
+                        style={{
+                          backgroundColor: isInvoiceOverdue
+                            ? "rgba(239, 68, 68, 0.15)"
+                            : isInvoiceDueToday
+                              ? "rgba(245, 158, 11, 0.15)"
+                              : undefined,
+                          color: isInvoiceOverdue
+                            ? "#ef4444"
+                            : isInvoiceDueToday
+                              ? "#f59e0b"
+                              : "var(--accent)",
+                          border: isInvoiceOverdue
+                            ? "1px solid rgba(239, 68, 68, 0.3)"
+                            : isInvoiceDueToday
+                              ? "1px solid rgba(245, 158, 11, 0.4)"
+                              : undefined,
+                          marginBottom: "1rem",
+                          display: "inline-block",
+                          fontFamily: "var(--_font-accent)",
+                          fontWeight: 700,
+                        }}
+                      >
+                        {isInvoiceOverdue
+                          ? "EM ATRASO"
+                          : isInvoiceDueToday
+                            ? "VENCE HOJE"
+                            : "Fatura em Aberto"}
+                      </span>
+
+                      <h3
+                        style={{
+                          fontSize: "2.4rem",
+                          fontWeight: 700,
+                          color: "var(--t-bright)",
+                          margin: "0 0 1rem 0",
+                          fontFamily: "var(--_font-default)",
+                        }}
+                      >
+                        {openInv.invoiceNumber} · Vencimento:{" "}
+                        {new Date(openInv.dueDate).toLocaleDateString("pt-BR", {
+                          timeZone: "America/Sao_Paulo",
+                        })}
+                      </h3>
+
+                      <div
+                        style={{
+                          borderTop: "1px solid var(--st-medium)",
+                          borderBottom: "1px solid var(--st-medium)",
+                          padding: "1.5rem 0",
+                          margin: "2rem 0",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "0.8rem",
+                        }}
+                      >
+                        {openInv.items.map((item) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              fontFamily: "var(--_font-accent)",
+                              fontSize: "1.3rem",
+                              gap: "1.2rem",
+                            }}
+                          >
+                            <span style={{ color: "var(--t-medium)" }}>
+                              {item.description}
+                            </span>
+                            <strong
+                              style={{ color: "var(--t-bright)", whiteSpace: "nowrap" }}
+                            >
+                              R$ {item.amount.toFixed(2).replace(".", ",")}
+                            </strong>
+                          </div>
+                        ))}
                         <div
-                          key={item.id}
                           style={{
                             display: "flex",
                             justifyContent: "space-between",
                             fontFamily: "var(--_font-accent)",
-                            fontSize: "1.3rem",
+                            fontSize: "1.6rem",
+                            marginTop: "1rem",
+                            paddingTop: "1rem",
+                            borderTop: "1px dashed var(--st-medium)",
                           }}
                         >
-                          <span style={{ color: "var(--t-medium)" }}>{item.description}</span>
-                          <strong style={{ color: "var(--t-bright)" }}>
-                            R$ {item.amount.toFixed(2).replace(".", ",")}
+                          <span style={{ color: "var(--t-bright)", fontWeight: 700 }}>
+                            Total a Pagar:
+                          </span>
+                          <strong style={{ color: "var(--accent)" }}>
+                            R$ {openInv.totalAmount.toFixed(2).replace(".", ",")}
                           </strong>
                         </div>
-                      ))}
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          fontFamily: "var(--_font-accent)",
-                          fontSize: "1.6rem",
-                          marginTop: "1rem",
-                          paddingTop: "1rem",
-                          borderTop: "1px dashed var(--st-medium)",
-                        }}
-                      >
-                        <span style={{ color: "var(--t-bright)", fontWeight: 700 }}>Total a Pagar:</span>
-                        <strong style={{ color: "var(--accent)" }}>
-                          R$ {data.activeInvoice.totalAmount.toFixed(2).replace(".", ",")}
-                        </strong>
                       </div>
-                    </div>
 
-                    {data.activeInvoice.pixCopyPaste && (
                       <div
                         style={{
-                          backgroundColor: "var(--base)",
-                          border: "1px solid var(--st-medium)",
-                          padding: "2rem",
-                          borderRadius: "0.2rem",
                           marginTop: "2rem",
+                          display: "flex",
+                          justifyContent: "flex-end",
                         }}
                       >
-                        <span
-                          style={{
-                            display: "block",
-                            fontFamily: "var(--_font-accent)",
-                            fontSize: "1.1rem",
-                            textTransform: "uppercase",
-                            color: "var(--t-muted)",
-                            marginBottom: "0.6rem",
-                          }}
-                        >
-                          Código Pix Copia e Cola
-                        </span>
-                        <div style={{ display: "flex", gap: "1rem" }}>
-                          <input
-                            readOnly
-                            value={data.activeInvoice.pixCopyPaste}
-                            style={{
-                              width: "100%",
-                              height: "4.2rem",
-                              padding: "0 1.2rem",
-                              backgroundColor: "var(--base-tint)",
-                              border: "1px solid var(--st-medium)",
-                              color: "var(--t-bright)",
-                              fontFamily: "var(--_font-accent)",
-                              fontSize: "1.2rem",
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText(data.activeInvoice!.pixCopyPaste!, "pix")
-                            }
-                            className="btn btn-default-icon btn-default-accent"
-                            style={{ height: "4.2rem", padding: "0 1.6rem", fontSize: "1.2rem", whiteSpace: "nowrap" }}
-                          >
-                            {copiedField === "pix" ? "✓ Copiado!" : "Copiar Pix"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {data.activeInvoice.boletoBarcode && (
-                      <div style={{ marginTop: "1.6rem" }}>
-                        <span
-                          style={{
-                            display: "block",
-                            fontSize: "1.1rem",
-                            fontFamily: "var(--_font-accent)",
-                            color: "var(--t-muted)",
-                            textTransform: "uppercase",
-                            marginBottom: "0.6rem",
-                          }}
-                        >
-                          Linha Digitável do Boleto:
-                        </span>
-                        <div style={{ display: "flex", gap: "1rem" }}>
-                          <input
-                            type="text"
-                            readOnly
-                            value={data.activeInvoice.boletoBarcode}
-                            style={{
-                              width: "100%",
-                              height: "4.2rem",
-                              padding: "0 1.2rem",
-                              backgroundColor: "var(--base-tint)",
-                              border: "1px solid var(--st-medium)",
-                              color: "var(--t-bright)",
-                              fontFamily: "var(--_font-accent)",
-                              fontSize: "1.2rem",
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText(data.activeInvoice!.boletoBarcode!, "boleto")
-                            }
-                            className="btn btn-default-icon btn-default-outline"
-                            style={{
-                              height: "4.2rem",
-                              padding: "0 1.6rem",
-                              fontSize: "1.2rem",
-                              whiteSpace: "nowrap",
-                              borderColor: "var(--st-medium)",
-                              color: "var(--t-bright)",
-                              cursor: "pointer",
-                            }}
-                          >
-                            {copiedField === "boleto" ? "✓ Copiado!" : "Copiar Linha"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div
-                      style={{
-                        marginTop: "2.5rem",
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        gap: "1.2rem",
-                      }}
-                    >
-                      {(data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl) && (
-                        <a
-                          href={data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl || "#"}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
+                          disabled={isOpeningThis}
+                          onClick={() => handleOpenInvoiceCheckout(openInv.id)}
                           className="btn btn-default-icon btn-default-accent"
                           style={{
                             height: "4.8rem",
-                            padding: "0 2.4rem",
-                            fontSize: "1.3rem",
-                            fontFamily: "var(--_font-accent)",
-                            textDecoration: "none",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "1rem",
-                            fontWeight: 700,
-                          }}
-                        >
-                          PAGAR AGORA (PIX / CARTÃO / BOLETO) →
-                        </a>
-                      )}
-                      {data.activeInvoice.bankSlipUrl && (
-                        <a
-                          href={data.activeInvoice.bankSlipUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-default-icon btn-default-outline"
-                          style={{
-                            height: "4.8rem",
-                            padding: "0 2.2rem",
-                            fontSize: "1.3rem",
+                            padding: "0 3rem",
+                            fontSize: "1.35rem",
                             fontFamily: "var(--_font-accent)",
                             fontWeight: 700,
-                            borderColor: "var(--st-medium)",
-                            color: "var(--t-bright)",
-                            textDecoration: "none",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.8rem",
-                            borderRadius: "0.2rem",
+                            cursor: isOpeningThis ? "not-allowed" : "pointer",
+                            opacity: isOpeningThis ? 0.75 : 1,
                           }}
                         >
-                          ⬇ Baixar Boleto (PDF)
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setIsInvoiceDetailsModalOpen(true)}
-                        className="btn btn-default-icon btn-default-outline"
-                        style={{
-                          height: "4.8rem",
-                          padding: "0 2.2rem",
-                          fontSize: "1.3rem",
-                          fontFamily: "var(--_font-accent)",
-                          fontWeight: 700,
-                          borderColor: "var(--accent)",
-                          color: "var(--accent)",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "0.8rem",
-                          borderRadius: "0.2rem",
-                        }}
-                      >
-                        📄 Visualizar Fatura
-                      </button>
+                          {isOpeningThis ? "Abrindo pagamento..." : "Pagar"}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })()
+                  );
+                })}
+              </div>
             ) : data.billingSummary?.hasOverdueInstallmentsWithoutInvoice ? (
               <div
                 style={{
@@ -2337,9 +2256,8 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     color: "#ef4444",
                   }}
                 >
-                  Você possui um ou mais pagamento em atraso no valor de R${" "}
-                  {data.billingSummary.totalOverdueAmount.toFixed(2).replace(".", ",")}. Entre em contato
-                  com a equipe financeira para regularização.
+                  Você possui pagamento em atraso no valor de R${" "}
+                  {data.billingSummary.totalOverdueAmount.toFixed(2).replace(".", ",")}. Selecione a parcela abaixo para efetuar o pagamento.
                 </p>
               </div>
             ) : (
@@ -2360,7 +2278,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
               </div>
             )}
 
-            {/* Seção "Próximos pagamentos agendados" (Parcelas de Setup com Visão Transparente) */}
+            {/* Bloco 2: Próximos vencimentos (Antecipação) */}
             <div
               style={{
                 backgroundColor: "var(--base-tint)",
@@ -2389,10 +2307,10 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                       fontFamily: "var(--_font-default)",
                     }}
                   >
-                    Próximos pagamentos agendados
+                    Próximos vencimentos
                   </h4>
                   <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: 0 }}>
-                    Cronograma de parcelas futuras de implantação/setup contratadas com a agência.
+                    Selecione uma ou mais parcelas abaixo para antecipar o pagamento diretamente pelo portal.
                   </p>
                 </div>
                 <div
@@ -2473,7 +2391,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                             />
                           </td>
                           <td style={{ padding: "1.2rem 1rem", color: "var(--t-bright)" }}>
-                            <strong>SUSTENTAÇÃO</strong> — {data.unbilledSustainability.description}
+                            <strong>SUSTENTAÇÃO</strong> · {data.unbilledSustainability.description}
                           </td>
                           <td style={{ padding: "1.2rem 1rem", color: "var(--t-medium)" }}>
                             {data.client.activeProject?.name || "Sustentação Contínua"}
@@ -2532,7 +2450,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                               />
                             </td>
                             <td style={{ padding: "1.2rem 1rem", color: "var(--t-bright)" }}>
-                              <strong>#{inst.installmentNumber}</strong> — {inst.description}
+                              <strong>#{inst.installmentNumber}</strong> · {inst.description}
                             </td>
                             <td style={{ padding: "1.2rem 1rem", color: "var(--t-medium)" }}>
                               {inst.projectName}
@@ -2594,7 +2512,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                       className="btn btn-default-icon btn-default-accent"
                       style={{
                         height: "4.6rem",
-                        padding: "0 2.4rem",
+                        padding: "0 2.6rem",
                         fontSize: "1.3rem",
                         fontFamily: "var(--_font-accent)",
                         fontWeight: 700,
@@ -2608,16 +2526,14 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                             : "pointer",
                       }}
                     >
-                      {isConsolidating
-                        ? "Gerando checkout seguro..."
-                        : "PAGAR AGORA (PIX / CARTÃO / BOLETO) →"}
+                      {isConsolidating ? "Abrindo pagamento..." : "Pagar selecionados"}
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Histórico Anterior de Faturas */}
+            {/* Bloco 3: Histórico de pagamentos (exclusivamente PAID, REFUNDED ou CANCELLED) */}
             <div
               style={{
                 backgroundColor: "var(--base-tint)",
@@ -2635,7 +2551,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                   fontFamily: "var(--_font-default)",
                 }}
               >
-                Histórico de Faturas Anteriores
+                Histórico de pagamentos
               </h4>
               <table
                 style={{
@@ -2659,21 +2575,21 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     <th style={{ padding: "1rem" }}>Vencimento</th>
                     <th style={{ padding: "1rem", textAlign: "right" }}>Valor</th>
                     <th style={{ padding: "1rem", textAlign: "center" }}>Status</th>
-                    <th style={{ padding: "1rem", textAlign: "right" }}>Ações</th>
+                    <th style={{ padding: "1rem", textAlign: "right" }}>Comprovante</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.invoicesHistory.length === 0 ? (
+                  {historyInvoices.length === 0 ? (
                     <tr>
                       <td
                         colSpan={5}
                         style={{ padding: "2rem", textAlign: "center", color: "var(--t-muted)" }}
                       >
-                        Nenhum registro de fatura arquivado.
+                        Nenhum pagamento concluído registrado até o momento.
                       </td>
                     </tr>
                   ) : (
-                    data.invoicesHistory.map((inv) => (
+                    historyInvoices.map((inv) => (
                       <tr key={inv.id} style={{ borderBottom: "1px solid var(--st-medium)" }}>
                         <td style={{ padding: "1.2rem 1rem", color: "var(--t-bright)" }}>
                           {inv.invoiceNumber}
@@ -2701,28 +2617,28 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                               backgroundColor:
                                 inv.status === "PAID"
                                   ? "rgba(16, 185, 129, 0.1)"
-                                  : inv.status === "OVERDUE"
-                                    ? "rgba(239, 68, 68, 0.15)"
-                                    : "rgba(245, 158, 11, 0.1)",
+                                  : inv.status === "REFUNDED"
+                                    ? "rgba(245, 158, 11, 0.1)"
+                                    : "rgba(161, 161, 170, 0.12)",
                               color:
                                 inv.status === "PAID"
                                   ? "#10b981"
-                                  : inv.status === "OVERDUE"
-                                    ? "#ef4444"
-                                    : "#f59e0b",
+                                  : inv.status === "REFUNDED"
+                                    ? "#f59e0b"
+                                    : "var(--t-muted)",
                               border: `1px solid ${inv.status === "PAID"
                                   ? "rgba(16, 185, 129, 0.3)"
-                                  : inv.status === "OVERDUE"
-                                    ? "rgba(239, 68, 68, 0.3)"
-                                    : "rgba(245, 158, 11, 0.3)"
+                                  : inv.status === "REFUNDED"
+                                    ? "rgba(245, 158, 11, 0.3)"
+                                    : "var(--st-medium)"
                                 }`,
                             }}
                           >
                             {inv.status === "PAID"
                               ? "PAGO"
-                              : inv.status === "OVERDUE"
-                                ? "EM ATRASO"
-                                : "PENDENTE"}
+                              : inv.status === "REFUNDED"
+                                ? "ESTORNADO"
+                                : "CANCELADO"}
                           </span>
                         </td>
                         <td style={{ padding: "1.2rem 1rem", textAlign: "right" }}>
@@ -2757,20 +2673,6 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                                 ✓ PAGO
                               </span>
                             )
-                          ) : inv.gatewayInvoiceUrl ? (
-                            <a
-                              href={inv.gatewayInvoiceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                color: "var(--accent)",
-                                textDecoration: "underline",
-                                fontSize: "1.1rem",
-                                fontWeight: 600,
-                              }}
-                            >
-                              Pagar ➔
-                            </a>
                           ) : (
                             <span style={{ color: "var(--t-muted)", fontSize: "1.1rem" }}>-</span>
                           )}
@@ -2782,7 +2684,8 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
               </table>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* ABA 3: E-MAILS CORPORATIVOS (TITAN MAIL) */}
         {activeTab === "EMAILS" && (
@@ -3089,12 +2992,12 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     outline: "none",
                   }}
                 >
-                  <option value="BASIC">Básico — SLA 24h (Dúvidas, correções pontuais de texto)</option>
+                  <option value="BASIC">Básico: SLA 24h (Dúvidas, correções pontuais de texto)</option>
                   <option value="INTERMEDIATE">
-                    Intermediário — SLA 72h (Ajustes de layout, novas seções, formulários)
+                    Intermediário: SLA 72h (Ajustes de layout, novas seções, formulários)
                   </option>
                   <option value="ADVANCED">
-                    Avançado / Add-on — SLA 7 dias (Regras de negócio, integrações, novas rotas)
+                    Avançado / Add-on: SLA 7 dias (Regras de negócio, integrações, novas rotas)
                   </option>
                 </select>
               </div>
@@ -3728,343 +3631,21 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
         </div>
       )}
 
-      {/* MODAL: DETALHAMENTO DA FATURA ATIVA ("VISUALIZAR FATURA") */}
-      {isInvoiceDetailsModalOpen && data.activeInvoice && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsInvoiceDetailsModalOpen(false);
+      {/* MODAL: CHECKOUT TRANSPARENTE 100% MINDSITE (PIX, CARTÃO E BOLETO) */}
+      {activeCheckout && (
+        <TransparentCheckoutModal
+          key={activeCheckout.invoiceId}
+          checkoutData={activeCheckout}
+          onClose={() => {
+            setActiveCheckout(null);
+            router.refresh();
           }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 10000,
-            backgroundColor: "rgba(0,0,0,0.85)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "2rem",
+          onPaymentConfirmed={() => {
+            setFeedback("Pagamento confirmado com sucesso!");
+            setTimeout(() => setFeedback(null), 5000);
+            router.refresh();
           }}
-        >
-          <div
-            style={{
-              backgroundColor: "var(--base-tint)",
-              border: "1px solid var(--st-medium)",
-              maxWidth: "640px",
-              width: "100%",
-              padding: "3.5rem",
-              borderRadius: "0.4rem",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              position: "relative",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem" }}>
-              <div>
-                <span
-                  style={{
-                    fontFamily: "var(--_font-accent)",
-                    fontSize: "1.1rem",
-                    textTransform: "uppercase",
-                    color: "var(--accent)",
-                    fontWeight: 700,
-                    display: "block",
-                    marginBottom: "0.4rem",
-                  }}
-                >
-                  Detalhamento de Cobrança
-                </span>
-                <h3
-                  style={{
-                    fontSize: "2.4rem",
-                    fontFamily: "var(--_font-default)",
-                    fontWeight: 700,
-                    color: "var(--t-bright)",
-                    margin: "0 0 0.6rem 0",
-                  }}
-                >
-                  Fatura #{data.activeInvoice.invoiceNumber}
-                </h3>
-                <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: 0, fontFamily: "var(--_font-accent)" }}>
-                  Data de Vencimento:{" "}
-                  <strong style={{ color: "var(--t-bright)" }}>
-                    {new Date(data.activeInvoice.dueDate).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
-                  </strong>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsInvoiceDetailsModalOpen(false)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--t-muted)",
-                  cursor: "pointer",
-                  fontSize: "1.8rem",
-                  lineHeight: 1,
-                  padding: "0.4rem",
-                }}
-                aria-label="Fechar modal"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div
-              style={{
-                borderTop: "1px solid var(--st-medium)",
-                borderBottom: "1px solid var(--st-medium)",
-                padding: "2rem 0",
-                margin: "2rem 0",
-              }}
-            >
-              <h4
-                style={{
-                  fontSize: "1.2rem",
-                  textTransform: "uppercase",
-                  fontFamily: "var(--_font-accent)",
-                  color: "var(--t-muted)",
-                  margin: "0 0 1.5rem 0",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                Itens e Serviços Discriminados
-              </h4>
-              <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
-                {data.activeInvoice.items.map((item) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      fontFamily: "var(--_font-accent)",
-                      fontSize: "1.3rem",
-                      padding: "1.2rem 1.4rem",
-                      backgroundColor: "var(--base)",
-                      borderRadius: "0.2rem",
-                      border: "1px solid var(--st-medium)",
-                    }}
-                  >
-                    <span style={{ color: "var(--t-bright)" }}>{item.description}</span>
-                    <strong style={{ color: "var(--t-bright)", whiteSpace: "nowrap" }}>
-                      R$ {item.amount.toFixed(2).replace(".", ",")}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  fontFamily: "var(--_font-accent)",
-                  fontSize: "1.6rem",
-                  marginTop: "2rem",
-                  paddingTop: "1.5rem",
-                  borderTop: "1px dashed var(--st-medium)",
-                }}
-              >
-                <span style={{ color: "var(--t-bright)", fontWeight: 700 }}>Total Consolidado:</span>
-                <strong style={{ color: "var(--accent)", fontSize: "1.8rem" }}>
-                  R$ {data.activeInvoice.totalAmount.toFixed(2).replace(".", ",")}
-                </strong>
-              </div>
-            </div>
-
-            {/* Códigos de Pagamento (Pix Copia e Cola + Linha Digitável do Boleto) */}
-            {(data.activeInvoice.pixCopyPaste || data.activeInvoice.boletoBarcode) && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "1.4rem", marginBottom: "2rem" }}>
-                {data.activeInvoice.pixCopyPaste && (
-                  <div
-                    style={{
-                      padding: "1.4rem",
-                      backgroundColor: "var(--base)",
-                      border: "1px dashed var(--st-medium)",
-                      borderRadius: "0.3rem",
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: "block",
-                        fontSize: "1.1rem",
-                        fontFamily: "var(--_font-accent)",
-                        color: "var(--t-muted)",
-                        textTransform: "uppercase",
-                        marginBottom: "0.6rem",
-                        fontWeight: 700,
-                      }}
-                    >
-                      Pix Copia e Cola
-                    </span>
-                    <div style={{ display: "flex", gap: "0.8rem", alignItems: "center" }}>
-                      <input
-                        type="text"
-                        readOnly
-                        value={data.activeInvoice.pixCopyPaste}
-                        style={{
-                          flex: 1,
-                          height: "3.8rem",
-                          padding: "0 1rem",
-                          backgroundColor: "var(--base-tint)",
-                          border: "1px solid var(--st-medium)",
-                          color: "var(--t-bright)",
-                          fontFamily: "var(--_font-accent)",
-                          fontSize: "1.15rem",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleCopyText(data.activeInvoice!.pixCopyPaste!, "pix")}
-                        style={{
-                          height: "3.8rem",
-                          padding: "0 1.4rem",
-                          backgroundColor: copiedField === "pix" ? "#10b981" : "var(--accent)",
-                          color: "#ffffff",
-                          border: "none",
-                          borderRadius: "0.2rem",
-                          fontFamily: "var(--_font-accent)",
-                          fontSize: "1.15rem",
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {copiedField === "pix" ? "✓ Copiado!" : "Copiar Pix"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {data.activeInvoice.boletoBarcode && (
-                  <div
-                    style={{
-                      padding: "1.4rem",
-                      backgroundColor: "var(--base)",
-                      border: "1px dashed var(--st-medium)",
-                      borderRadius: "0.3rem",
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: "block",
-                        fontSize: "1.1rem",
-                        fontFamily: "var(--_font-accent)",
-                        color: "var(--t-muted)",
-                        textTransform: "uppercase",
-                        marginBottom: "0.6rem",
-                        fontWeight: 700,
-                      }}
-                    >
-                      Linha Digitável do Boleto
-                    </span>
-                    <div style={{ display: "flex", gap: "0.8rem", alignItems: "center" }}>
-                      <input
-                        type="text"
-                        readOnly
-                        value={data.activeInvoice.boletoBarcode}
-                        style={{
-                          flex: 1,
-                          height: "3.8rem",
-                          padding: "0 1rem",
-                          backgroundColor: "var(--base-tint)",
-                          border: "1px solid var(--st-medium)",
-                          color: "var(--t-bright)",
-                          fontFamily: "var(--_font-accent)",
-                          fontSize: "1.15rem",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleCopyText(data.activeInvoice!.boletoBarcode!, "boleto")}
-                        style={{
-                          height: "3.8rem",
-                          padding: "0 1.4rem",
-                          backgroundColor: copiedField === "boleto" ? "#10b981" : "var(--base-tint)",
-                          color: copiedField === "boleto" ? "#ffffff" : "var(--t-bright)",
-                          border: `1px solid ${copiedField === "boleto" ? "#10b981" : "var(--st-medium)"}`,
-                          borderRadius: "0.2rem",
-                          fontFamily: "var(--_font-accent)",
-                          fontSize: "1.15rem",
-                          fontWeight: 700,
-                          cursor: "pointer",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {copiedField === "boleto" ? "✓ Copiado!" : "Copiar Linha"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "1.2rem", flexWrap: "wrap", marginTop: "2rem" }}>
-              <button
-                type="button"
-                onClick={() => setIsInvoiceDetailsModalOpen(false)}
-                className="btn btn-default-icon btn-default-outline"
-                style={{
-                  height: "4.4rem",
-                  padding: "0 2rem",
-                  fontSize: "1.2rem",
-                  fontFamily: "var(--_font-accent)",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                Fechar
-              </button>
-              {data.activeInvoice.bankSlipUrl && (
-                <a
-                  href={data.activeInvoice.bankSlipUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-default-icon btn-default-outline"
-                  style={{
-                    height: "4.4rem",
-                    padding: "0 2rem",
-                    fontSize: "1.2rem",
-                    fontFamily: "var(--_font-accent)",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    borderColor: "var(--accent)",
-                    color: "var(--accent)",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.8rem",
-                  }}
-                >
-                  ⬇ Baixar Boleto (PDF)
-                </a>
-              )}
-              {(data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl) && (
-                <a
-                  href={data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl || "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-default-icon btn-default-accent"
-                  style={{
-                    height: "4.4rem",
-                    padding: "0 2.2rem",
-                    fontSize: "1.2rem",
-                    fontFamily: "var(--_font-accent)",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.8rem",
-                  }}
-                >
-                  PAGAR AGORA (PIX / CARTÃO / BOLETO) →
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
+        />
       )}
 
       {/* MODAL: BOAS-VINDAS / PRIMEIRO LOGIN & TROCA DE SENHA COM VALIDAÇÃO ESTRITA */}

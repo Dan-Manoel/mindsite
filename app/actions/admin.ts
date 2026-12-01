@@ -1254,8 +1254,8 @@ export async function issueImmediateInvoiceAction(data: {
   const isOverdue = isDateStrictlyOverdue(dueDate);
   const initialStatus: InvoiceStatus = isOverdue ? "OVERDUE" : "PENDING";
 
-  const billingType: AsaasBillingType =
-    data.billingType === "BOLETO" ? "BOLETO" : "UNDEFINED";
+  // Regra única Asaas: sempre BOLETO (ativa DDA + Boleto PDF + QR Code Pix + aceita payWithCreditCard)
+  const billingType: AsaasBillingType = "BOLETO";
 
   // 1. Garante customer e cria cobrança oficial no Asaas API v3
   let asaasPayment;
@@ -1277,10 +1277,7 @@ export async function issueImmediateInvoiceAction(data: {
     return { success: false, error: message };
   }
 
-  const checkoutUrl =
-    asaasPayment.invoiceUrl ||
-    asaasPayment.bankSlipUrl ||
-    `${getAppBaseUrl()}/portal/dashboard`;
+  const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
   // 2. Salva a fatura no Prisma com múltiplos itens e dados do Asaas
   const invoice = await prisma.invoice.create({
@@ -1289,11 +1286,11 @@ export async function issueImmediateInvoiceAction(data: {
       dueDate,
       totalAmount,
       status: initialStatus,
-      paymentMethod: billingType === "BOLETO" ? "BOLETO" : undefined,
+      paymentMethod: "BOLETO",
       asaasPaymentId: asaasPayment.asaasPaymentId,
       billingType,
-      checkoutUrl,
-      gatewayInvoiceUrl: checkoutUrl,
+      checkoutUrl: portalPaymentUrl,
+      gatewayInvoiceUrl: portalPaymentUrl,
       bankSlipUrl: asaasPayment.bankSlipUrl,
       boletoBarcode: asaasPayment.boletoBarcode,
       pixQrCode: asaasPayment.pixQrCode,
@@ -1345,7 +1342,7 @@ export async function issueImmediateInvoiceAction(data: {
         description: it.description.trim(),
         amount: it.amount,
       })),
-      paymentUrl: checkoutUrl,
+      paymentUrl: portalPaymentUrl,
       bankSlipUrl: asaasPayment.bankSlipUrl,
       boletoBarcode: asaasPayment.boletoBarcode,
       pixCopyPaste: asaasPayment.pixCopyPaste || undefined,
@@ -1369,7 +1366,7 @@ export async function issueImmediateInvoiceAction(data: {
   return {
     success: true,
     invoiceNumber,
-    checkoutUrl,
+    checkoutUrl: portalPaymentUrl,
     bankSlipUrl: asaasPayment.bankSlipUrl,
     message: "Fatura emitida no Asaas e enviada por e-mail com sucesso!",
   };

@@ -200,7 +200,9 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
 
       if (cleanAutentiqueDocId) {
         try {
-          const autentiqueDoc = await getAutentiqueDocument(cleanAutentiqueDocId);
+          const autentiqueDoc = await getAutentiqueDocument(cleanAutentiqueDocId, {
+            clientEmail: data.primaryEmail,
+          });
           if (autentiqueDoc?.signUrl) {
             contractSignUrl = autentiqueDoc.signUrl;
           } else {
@@ -538,39 +540,45 @@ export async function updateClientAction(clientId: string, data: Partial<ClientD
     // Dispara e-mail automático de assinatura digital caso autentiqueDocId seja novo ou alterado
     if (newDocId.length > 0 && newDocId !== previousDocId && existingClient.email) {
       try {
-        const autentiqueDoc = await getAutentiqueDocument(newDocId);
-        const signUrl =
-          autentiqueDoc?.signUrl ||
-          autentiqueDoc?.downloadUrl ||
-          `https://autentique.com.br/documentos/${newDocId}`;
-        const clientName =
-          data.fullName ||
-          existingClient.fullName ||
-          data.companyName ||
-          existingClient.companyName ||
-          "Cliente";
-        const projectName = existingClient.projects[0]?.name || "Projeto Digital MindSite";
-
-        const html = renderContractSignatureEmailHtml({
-          clientName,
-          projectName,
-          documentName: autentiqueDoc?.name || null,
-          signUrl,
-          portalUrl: `${getAppBaseUrl()}/portal/dashboard`,
+        const autentiqueDoc = await getAutentiqueDocument(newDocId, {
+          clientEmail: existingClient.email,
         });
+        const signUrl = autentiqueDoc?.signUrl || null;
 
-        const recipients = [existingClient.email];
-        const secEmail = data.secondaryEmail ?? existingClient.secondaryEmail;
-        if (secEmail && secEmail !== existingClient.email) {
-          recipients.push(secEmail);
+        if (!signUrl) {
+          console.warn(
+            `[Autentique Signature Email] Link de assinatura ainda indisponível para documento ${newDocId}. E-mail não enviado para evitar link quebrado.`
+          );
+        } else {
+          const clientName =
+            data.fullName ||
+            existingClient.fullName ||
+            data.companyName ||
+            existingClient.companyName ||
+            "Cliente";
+          const projectName = existingClient.projects[0]?.name || "Projeto Digital MindSite";
+
+          const html = renderContractSignatureEmailHtml({
+            clientName,
+            projectName,
+            documentName: autentiqueDoc?.name || null,
+            signUrl,
+            portalUrl: `${getAppBaseUrl()}/portal/dashboard`,
+          });
+
+          const recipients = [existingClient.email];
+          const secEmail = data.secondaryEmail ?? existingClient.secondaryEmail;
+          if (secEmail && secEmail !== existingClient.email) {
+            recipients.push(secEmail);
+          }
+
+          await sendTransactionalEmail({
+            from: "MindSite <contato@mindsite.com.br>",
+            to: recipients,
+            subject: `Assinatura Digital Pendente: Contrato ${projectName} | MindSite`,
+            html,
+          });
         }
-
-        await sendTransactionalEmail({
-          from: "MindSite <contato@mindsite.com.br>",
-          to: recipients,
-          subject: `Assinatura Digital Pendente: Contrato ${projectName} — MindSite`,
-          html,
-        });
       } catch (mailErr: unknown) {
         console.error("[Autentique Signature Email] Erro ao enviar e-mail de assinatura:", mailErr);
       }
@@ -955,27 +963,16 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
       return { success: false, error: "Cliente não possui e-mail cadastrado." };
     }
 
-    let checkoutUrl = invoice.checkoutUrl || invoice.gatewayInvoiceUrl;
+    const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
     let bankSlipUrl = invoice.bankSlipUrl;
     let boletoBarcode = invoice.boletoBarcode;
     let pixCopyPaste = invoice.pixCopyPaste;
 
-    const needsAsaasGeneration =
-      !invoice.asaasPaymentId ||
-      !checkoutUrl ||
-      checkoutUrl.includes("infinitepay");
+    const needsAsaasGeneration = !invoice.asaasPaymentId;
 
     if (needsAsaasGeneration) {
       const asaasCustomerId = await ensureAsaasCustomer(invoice.user);
-      const isOnlySustainability =
-        invoice.items.length > 0 &&
-        invoice.items.every((it) =>
-          it.description.toLowerCase().includes("sustenta")
-        );
-      const billingType: AsaasBillingType =
-        invoice.billingType === "BOLETO" || isOnlySustainability
-          ? "BOLETO"
-          : "UNDEFINED";
+      const billingType: AsaasBillingType = "BOLETO";
 
       const asaasPayment = await createAsaasPayment({
         customer: asaasCustomerId,
@@ -988,10 +985,6 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
         externalReference: invoice.invoiceNumber,
       });
 
-      checkoutUrl =
-        asaasPayment.invoiceUrl ||
-        asaasPayment.bankSlipUrl ||
-        `${getAppBaseUrl()}/portal/dashboard`;
       bankSlipUrl = asaasPayment.bankSlipUrl;
       boletoBarcode = asaasPayment.boletoBarcode;
       pixCopyPaste = asaasPayment.pixCopyPaste;
@@ -1001,8 +994,8 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
         data: {
           asaasPaymentId: asaasPayment.asaasPaymentId,
           billingType,
-          checkoutUrl,
-          gatewayInvoiceUrl: checkoutUrl,
+          checkoutUrl: portalPaymentUrl,
+          gatewayInvoiceUrl: portalPaymentUrl,
           bankSlipUrl,
           boletoBarcode,
           pixQrCode: asaasPayment.pixQrCode,
@@ -1025,7 +1018,7 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
         description: it.description,
         amount: Number(it.amount),
       })),
-      paymentUrl: checkoutUrl!,
+      paymentUrl: portalPaymentUrl,
       bankSlipUrl,
       boletoBarcode,
       pixCopyPaste: pixCopyPaste || undefined,

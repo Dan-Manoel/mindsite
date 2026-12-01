@@ -1,3 +1,5 @@
+import { getAppBaseUrl } from "@/lib/utils";
+
 export interface InvoiceItem {
   description: string;
   amount: number;
@@ -9,13 +11,16 @@ export interface InvoiceEmailProps {
   totalAmount: number;
   dueDate: string;
   items: InvoiceItem[];
-  paymentUrl: string;
+  paymentUrl?: string;
   bankSlipUrl?: string | null;
   boletoBarcode?: string | null;
   pixCopyPaste?: string;
 }
 
 export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
+  const appUrl = getAppBaseUrl();
+  const portalPaymentUrl = `${appUrl}/portal/dashboard?aba=faturas`;
+
   const itemsHtml = params.items
     .map(
       (item) => `
@@ -35,7 +40,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fatura Emitida — MindSite</title>
+  <title>Fatura Emitida | MindSite</title>
   <style>
     @media only screen and (max-width: 480px) {
       .header-table td {
@@ -58,20 +63,20 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
 </head>
 <body style="margin: 0; padding: 40px 16px; background-color: #eeeae8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #0f0f0f;">
   <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2dedc; border-radius: 6px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06); overflow: hidden;">
-    
-    <!-- Header Institucional com Fundo Claro e Alto Contraste -->
+
+    <!-- Header Institucional -->
     <tr>
       <td style="padding: 24px 32px; background-color: #f9f7f7; border-bottom: 2px solid #eeeae8;">
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="header-table" style="margin-bottom: 0;">
           <tr>
             <td class="header-logo-cell" align="left" valign="middle">
-              <a href="https://www.mindsite.com.br" target="_blank" style="text-decoration: none; display: inline-block;">
-                <img 
-                  src="https://www.mindsite.com.br/img/logo-email.png" 
-                  alt="MindSite" 
-                  width="72" 
-                  height="72" 
-                  style="display: block; width: 72px; height: 72px; max-width: 72px; border: 0; outline: none;" 
+              <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block;">
+                <img
+                  src="${appUrl}/img/logo-email.png"
+                  alt="MindSite"
+                  width="72"
+                  height="72"
+                  style="display: block; width: 72px; height: 72px; max-width: 72px; border: 0; outline: none;"
                 />
               </a>
             </td>
@@ -95,7 +100,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
           Fatura MindSite
         </h1>
         <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4b5563;">
-          Olá, <strong style="color: #0f0f0f;">${params.clientName}</strong>. Emitimos uma fatura referente a serviços de desenvolvimento, manutenção e/ou infraestrutura digital. Confira abaixo a discriminação detalhada e efetue a liquidação via Pix, Cartão de Crédito ou Boleto Registrado.
+          Olá, <strong style="color: #0f0f0f;">${params.clientName}</strong>. Emitimos uma fatura referente aos serviços de desenvolvimento, manutenção e/ou infraestrutura digital. Você pode pagar diretamente no Portal MindSite via Pix, Cartão de Crédito ou Boleto Registrado.
         </p>
       </td>
     </tr>
@@ -127,7 +132,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
           </tbody>
         </table>
 
-        <!-- Box de Vencimento com Alerta Visual -->
+        <!-- Box de Vencimento -->
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px solid #eeeae8; border-left: 4px solid #002bba; border-radius: 4px; margin-bottom: 28px;">
           <tr>
             <td style="padding: 14px 18px;">
@@ -145,12 +150,12 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
           </tr>
         </table>
 
-        <!-- Botão Principal de Liquidação -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: ${params.bankSlipUrl ? "14px" : "24px"};">
+        <!-- Botão Principal: Portal MindSite -->
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: ${params.bankSlipUrl ? "14px" : "20px"};">
           <tr>
             <td align="center">
-              <a href="${params.paymentUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #002bba; color: #ffffff; padding: 16px 24px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center; box-shadow: 0 4px 14px rgba(0, 43, 186, 0.25);">
-                PAGAR FATURA (PIX, CARTÃO OU BOLETO) &nbsp;→
+              <a href="${portalPaymentUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #002bba; color: #ffffff; padding: 16px 24px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center; box-shadow: 0 4px 14px rgba(0, 43, 186, 0.25);">
+                PAGAR NO PORTAL MINDSITE (PIX, CARTÃO OU BOLETO) &nbsp;→
               </a>
             </td>
           </tr>
@@ -160,7 +165,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
         ${
           params.bankSlipUrl
             ? `
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 18px;">
           <tr>
             <td align="center">
               <a href="${params.bankSlipUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #ffffff; color: #002bba; border: 1px solid #002bba; padding: 13px 20px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center;">
@@ -172,30 +177,16 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
             : ""
         }
 
-        <!-- Bloco Linha Digitável do Boleto (quando disponível) -->
-        ${
-          params.boletoBarcode
-            ? `
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 18px;">
-          <tr>
-            <td style="padding: 16px;">
-              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #374151; letter-spacing: 0.08em; margin-bottom: 8px;">
-                LINHA DIGITÁVEL DO BOLETO:
-              </span>
-              <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; line-height: 1.45; color: #1f2937; word-break: break-all; border-radius: 3px;">
-                ${params.boletoBarcode}
-              </div>
-            </td>
-          </tr>
-        </table>`
-            : ""
-        }
+        <!-- Nota DDA -->
+        <p style="margin: 0 0 22px 0; font-size: 12px; line-height: 1.55; color: #4b5563; background-color: #f4f7ff; border: 1px solid #d5e0ff; border-radius: 4px; padding: 12px 14px;">
+          <strong style="color: #002bba;">Boleto Registrado e DDA:</strong> este boleto também fica disponível automaticamente no DDA (Débito Direto Autorizado) do seu banco.
+        </p>
 
         <!-- Bloco Pix Copia e Cola (quando disponível) -->
         ${
           params.pixCopyPaste
             ? `
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 24px;">
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 18px;">
           <tr>
             <td style="padding: 16px;">
               <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #374151; letter-spacing: 0.08em; margin-bottom: 8px;">
@@ -203,6 +194,25 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
               </span>
               <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; line-height: 1.4; color: #1f2937; word-break: break-all; border-radius: 3px;">
                 ${params.pixCopyPaste}
+              </div>
+            </td>
+          </tr>
+        </table>`
+            : ""
+        }
+
+        <!-- Bloco Linha Digitável do Boleto (quando disponível) -->
+        ${
+          params.boletoBarcode
+            ? `
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 24px;">
+          <tr>
+            <td style="padding: 16px;">
+              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #374151; letter-spacing: 0.08em; margin-bottom: 8px;">
+                LINHA DIGITÁVEL DO BOLETO:
+              </span>
+              <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; line-height: 1.45; color: #1f2937; word-break: break-all; border-radius: 3px;">
+                ${params.boletoBarcode}
               </div>
             </td>
           </tr>
@@ -220,21 +230,21 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://www.mindsite.com.br/portal/dashboard" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
-                      → Acessar Área do Cliente / Portal
+                    <a href="${portalPaymentUrl}" target="_blank" rel="noopener noreferrer" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                      → Acessar Faturas no Portal do Cliente
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 4px 0;">
-                    <a href="https://www.mindsite.com.br" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
+                    <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; color: #002bba; text-decoration: underline;">
                       → Conhecer nossos Serviços / Visitar Site Oficial
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0 0 0; font-size: 12px; color: #6b7280; line-height: 1.5;">
-                    Dúvidas ou Suporte? <a href="https://www.mindsite.com.br/portal/dashboard" target="_blank" style="color: #002bba; font-weight: 600; text-decoration: underline;">Abra um chamado no portal</a> ou responda diretamente a este e-mail (<a href="mailto:contato@mindsite.com.br" style="color: #002bba; text-decoration: underline;">contato@mindsite.com.br</a>).
+                    Dúvidas ou Suporte? <a href="${appUrl}/portal/dashboard" target="_blank" rel="noopener noreferrer" style="color: #002bba; font-weight: 600; text-decoration: underline;">Abra um chamado no portal</a> ou responda diretamente a este e-mail (<a href="mailto:contato@mindsite.com.br" style="color: #002bba; text-decoration: underline;">contato@mindsite.com.br</a>).
                   </td>
                 </tr>
               </table>
@@ -249,7 +259,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
     <tr>
       <td style="padding: 24px 32px; background-color: #f9f7f7; border-top: 1px solid #eeeae8; text-align: center;">
         <p style="margin: 0 0 4px 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em;">
-          MindSite Agência Digital — CNPJ 19.725.535/0001-58
+          MindSite Agência Digital · CNPJ 19.725.535/0001-58
         </p>
         <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #6b7280;">
           Infraestrutura, Desenvolvimento Web e Soluções Digitais de Alta Performance

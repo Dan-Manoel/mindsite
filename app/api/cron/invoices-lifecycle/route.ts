@@ -118,15 +118,11 @@ async function ensureInvoiceAsaasAssets(inv: {
     asaasCustomerId: string | null;
   };
 }): Promise<InvoicePaymentAssets> {
-  const existingUrl = inv.checkoutUrl || inv.gatewayInvoiceUrl;
-  const isLegacyOrMissing =
-    !inv.asaasPaymentId ||
-    !existingUrl ||
-    existingUrl.includes("infinitepay");
+  const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
-  if (!isLegacyOrMissing && existingUrl) {
+  if (inv.asaasPaymentId) {
     return {
-      checkoutUrl: existingUrl,
+      checkoutUrl: portalPaymentUrl,
       bankSlipUrl: inv.bankSlipUrl,
       boletoBarcode: inv.boletoBarcode,
       pixCopyPaste: inv.pixCopyPaste,
@@ -135,15 +131,7 @@ async function ensureInvoiceAsaasAssets(inv: {
 
   try {
     const asaasCustomerId = await ensureAsaasCustomer(inv.user);
-    const isOnlySustainability =
-      inv.items.length > 0 &&
-      inv.items.every((it) =>
-        it.description.toLowerCase().includes("sustenta")
-      );
-    const billingType: AsaasBillingType =
-      inv.billingType === "BOLETO" || isOnlySustainability
-        ? "BOLETO"
-        : "UNDEFINED";
+    const billingType: AsaasBillingType = "BOLETO";
 
     const description =
       inv.items.map((it) => it.description).join(" | ") ||
@@ -158,18 +146,13 @@ async function ensureInvoiceAsaasAssets(inv: {
       externalReference: inv.invoiceNumber,
     });
 
-    const resolvedUrl =
-      payment.invoiceUrl ||
-      payment.bankSlipUrl ||
-      `${getAppBaseUrl()}/portal/dashboard`;
-
     await prisma.invoice.update({
       where: { id: inv.id },
       data: {
         asaasPaymentId: payment.asaasPaymentId,
         billingType,
-        checkoutUrl: resolvedUrl,
-        gatewayInvoiceUrl: resolvedUrl,
+        checkoutUrl: portalPaymentUrl,
+        gatewayInvoiceUrl: portalPaymentUrl,
         bankSlipUrl: payment.bankSlipUrl,
         boletoBarcode: payment.boletoBarcode,
         pixQrCode: payment.pixQrCode,
@@ -178,7 +161,7 @@ async function ensureInvoiceAsaasAssets(inv: {
     });
 
     return {
-      checkoutUrl: resolvedUrl,
+      checkoutUrl: portalPaymentUrl,
       bankSlipUrl: payment.bankSlipUrl,
       boletoBarcode: payment.boletoBarcode,
       pixCopyPaste: payment.pixCopyPaste,
@@ -191,7 +174,7 @@ async function ensureInvoiceAsaasAssets(inv: {
   }
 
   return {
-    checkoutUrl: existingUrl || `${getAppBaseUrl()}/portal/dashboard`,
+    checkoutUrl: portalPaymentUrl,
     bankSlipUrl: inv.bankSlipUrl,
     boletoBarcode: inv.boletoBarcode,
     pixCopyPaste: inv.pixCopyPaste,
@@ -288,10 +271,7 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
           externalReference: invoiceNumber,
         });
 
-        const checkoutUrl =
-          payment.invoiceUrl ||
-          payment.bankSlipUrl ||
-          `${getAppBaseUrl()}/portal/dashboard`;
+        const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
         await prisma.invoice.create({
           data: {
@@ -302,8 +282,8 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
             paymentMethod: "BOLETO",
             asaasPaymentId: payment.asaasPaymentId,
             billingType: "BOLETO",
-            checkoutUrl,
-            gatewayInvoiceUrl: checkoutUrl,
+            checkoutUrl: portalPaymentUrl,
+            gatewayInvoiceUrl: portalPaymentUrl,
             bankSlipUrl: payment.bankSlipUrl,
             boletoBarcode: payment.boletoBarcode,
             pixQrCode: payment.pixQrCode,
@@ -338,7 +318,7 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
             totalAmount: amountNum,
             dueDate: formatBrDate(dueDate),
             items: [{ description: itemDescription, amount: amountNum }],
-            paymentUrl: checkoutUrl,
+            paymentUrl: portalPaymentUrl,
             bankSlipUrl: payment.bankSlipUrl,
             boletoBarcode: payment.boletoBarcode,
             pixCopyPaste: payment.pixCopyPaste || undefined,
@@ -411,17 +391,14 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
         const asaasCustomerId = await ensureAsaasCustomer(inst.contract.user);
         const payment = await createAsaasPayment({
           customer: asaasCustomerId,
-          billingType: "UNDEFINED",
+          billingType: "BOLETO",
           value: amountNum,
           dueDate: inst.scheduledDate,
           description: itemDescription,
           externalReference: invoiceNumber,
         });
 
-        const checkoutUrl =
-          payment.invoiceUrl ||
-          payment.bankSlipUrl ||
-          `${getAppBaseUrl()}/portal/dashboard`;
+        const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
         await prisma.$transaction(async (tx) => {
           const createdInvoice = await tx.invoice.create({
@@ -430,10 +407,11 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
               dueDate: inst.scheduledDate,
               totalAmount: amountNum,
               status: "PENDING",
+              paymentMethod: "BOLETO",
               asaasPaymentId: payment.asaasPaymentId,
-              billingType: "UNDEFINED",
-              checkoutUrl,
-              gatewayInvoiceUrl: checkoutUrl,
+              billingType: "BOLETO",
+              checkoutUrl: portalPaymentUrl,
+              gatewayInvoiceUrl: portalPaymentUrl,
               bankSlipUrl: payment.bankSlipUrl,
               boletoBarcode: payment.boletoBarcode,
               pixQrCode: payment.pixQrCode,
@@ -485,7 +463,7 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
             totalAmount: amountNum,
             dueDate: formatBrDate(inst.scheduledDate),
             items: [{ description: itemDescription, amount: amountNum }],
-            paymentUrl: checkoutUrl,
+            paymentUrl: portalPaymentUrl,
             bankSlipUrl: payment.bankSlipUrl,
             boletoBarcode: payment.boletoBarcode,
             pixCopyPaste: payment.pixCopyPaste || undefined,

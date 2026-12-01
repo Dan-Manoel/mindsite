@@ -33,10 +33,19 @@ export default async function ClientDashboardPage({
     data: { user },
   } = await supabase.auth.getUser();
 
+  const params = searchParams ? await searchParams : {};
+  const abaParam =
+    typeof params.aba === "string" ? params.aba.toLowerCase() : undefined;
+  const initialTab: "TICKETS" | "BILLING" | "EMAILS" =
+    abaParam === "faturas"
+      ? "BILLING"
+      : abaParam === "emails"
+      ? "EMAILS"
+      : "TICKETS";
+
   // Reconciliação síncrona idempotente via Asaas API v3 para faturas abertas com asaasPaymentId
   if (user?.id) {
     try {
-      const params = searchParams ? await searchParams : {};
       const paymentParam =
         typeof params.payment === "string" ? params.payment : undefined;
       const invoiceRefParam =
@@ -168,5 +177,11 @@ export default async function ClientDashboardPage({
     redirect("/login");
   }
 
-  return <PortalDashboardView data={data} isFirstLogin={data.isFirstLogin} />;
+  return (
+    <PortalDashboardView
+      data={data}
+      isFirstLogin={data.isFirstLogin}
+      initialTab={initialTab}
+    />
+  );
 }
