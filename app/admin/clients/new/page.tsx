@@ -20,6 +20,7 @@ export default function NewClientPage() {
   const [phone, setPhone] = useState("");
   const [document, setDocument] = useState("");
   const [address, setAddress] = useState("");
+  const [autentiqueDocId, setAutentiqueDocId] = useState("");
 
   const [projects, setProjects] = useState<ProjectInputDTO[]>([
     {
@@ -142,6 +143,7 @@ export default function NewClientPage() {
         phone,
         document,
         address,
+        autentiqueDocId: autentiqueDocId.trim() || undefined,
         projects,
       });
 
@@ -325,6 +327,26 @@ export default function NewClientPage() {
                   style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
                 />
               </div>
+
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label
+                  htmlFor="autentiqueDocId"
+                  style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}
+                >
+                  ID do Documento no Autentique (Contrato Digital)
+                </label>
+                <input
+                  id="autentiqueDocId"
+                  type="text"
+                  value={autentiqueDocId}
+                  onChange={(e) => setAutentiqueDocId(e.target.value)}
+                  placeholder="Ex: c7a9e34b-1234-5678-9abc-def012345678"
+                  style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
+                />
+                <span style={{ display: "block", marginTop: "0.6rem", fontSize: "1.15rem", lineHeight: 1.45, color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                  Opcional. Se preenchido agora, o link de assinatura digital já será incluído no e-mail de boas-vindas. Se deixar em branco, você poderá vincular depois na edição do cliente.
+                </span>
+              </div>
             </div>
           </div>
 
@@ -503,9 +525,9 @@ export default function NewClientPage() {
                         style={{ width: "100%", height: "4.5rem", padding: "0 1rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem", outline: "none" }}
                       >
                         <option value="NONE">Sem Sustentação (R$ 0,00/mês)</option>
-                        <option value="ESSENTIAL">Essential (R$ 100,00/mês — 5 e-mails / SLA 24h)</option>
-                        <option value="DEVELOPMENT">Development (R$ 300,00/mês — 15 e-mails / SLA 72h)</option>
-                        <option value="ADVANCED">Advanced (R$ 700,00/mês — 30+ e-mails / SLA 7d)</option>
+                        <option value="ESSENTIAL">Essential (R$ 100,00/mês, 5 e-mails / SLA 24h)</option>
+                        <option value="DEVELOPMENT">Development (R$ 300,00/mês, 15 e-mails / SLA 72h)</option>
+                        <option value="ADVANCED">Advanced (R$ 700,00/mês, 30+ e-mails / SLA 7d)</option>
                         <option value="CUSTOM">Customizado (Definir valor manual)</option>
                       </select>
                     </div>

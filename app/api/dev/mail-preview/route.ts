@@ -6,6 +6,12 @@ import { renderInvoiceReminderEmailHtml } from "@/src/lib/mail/invoiceReminderTe
 import { renderAdminInvoiceOverdueEmailHtml } from "@/src/lib/mail/adminInvoiceOverdueTemplate";
 import { renderTicketNotificationEmailHtml } from "@/src/lib/mail/ticketNotificationTemplate";
 import { renderContractSignatureEmailHtml } from "@/src/lib/mail/contractSignatureTemplate";
+import {
+  renderBlogDigestEmailHtml,
+  resolveBlogEmailAssetUrl,
+} from "@/src/lib/mail/blogDigestTemplate";
+import { blogPosts } from "@/data/blogPosts";
+import { getAppBaseUrl } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   // Bloqueio de segurança em produção (exceto com chave de dev)
@@ -31,7 +37,8 @@ export async function GET(req: NextRequest) {
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
 
-    case "welcome":
+    case "welcome": {
+      const withContract = req.nextUrl.searchParams.get("contract") !== "0";
       return new NextResponse(
         renderWelcomeEmailHtml({
           clientName: "Danilo Manoel Soares de Oliveira",
@@ -44,10 +51,13 @@ export async function GET(req: NextRequest) {
             "Visualização de faturas e pagamentos com liquidação imediata",
             "Acompanhamento de SLAs contratuais em tempo real",
           ],
-          contractSignUrl: "https://autentique.com.br/sign/mock-token",
+          contractSignUrl: withContract
+            ? "https://autentique.com.br/sign/mock-token"
+            : undefined,
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
+    }
 
     case "invoice-nova":
       return new NextResponse(
@@ -155,6 +165,32 @@ export async function GET(req: NextRequest) {
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
 
+    case "blog-digest": {
+      const baseUrl = getAppBaseUrl();
+      const previewAssetBaseUrl = isDev ? req.nextUrl.origin : baseUrl;
+      return new NextResponse(
+        renderBlogDigestEmailHtml({
+          clientName: "Danilo Oliveira",
+          customIntro:
+            "Acabamos de publicar novos conteúdos no blog da MindSite pensando nas decisões de tecnologia e performance do seu negócio.",
+          articles: blogPosts.map((post) => ({
+            slug: post.slug,
+            title: post.title,
+            excerpt: post.excerpt,
+            category: post.category,
+            readTime: post.readTime,
+            publishedAt: post.publishedAt,
+            url: `${baseUrl}/blog/${post.slug}`,
+            coverImageUrl: resolveBlogEmailAssetUrl(
+              post.featuredImage || post.coverImage,
+              previewAssetBaseUrl
+            ),
+          })),
+        }),
+        { headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+    }
+
     default:
       // Catálogo com links diretos para cada template
       return new NextResponse(
@@ -176,7 +212,8 @@ export async function GET(req: NextRequest) {
           <h1>[ MINDSITE // CATÁLOGO DE TEMPLATES TRANSACIONAIS ]</h1>
           <ul>
             <li><a href="?template=lead" target="_blank">1. Lead Capturado (Tema Dark)</a></li>
-            <li><a href="?template=welcome" target="_blank">2. Boas-vindas ao Cliente (Ativação Segura)</a></li>
+            <li><a href="?template=welcome" target="_blank">2. Boas-vindas ao Cliente (Com Contrato Digital)</a></li>
+            <li><a href="?template=welcome&amp;contract=0" target="_blank">2b. Boas-vindas ao Cliente (Sem Contrato Vinculado)</a></li>
             <li><a href="?template=invoice-nova" target="_blank">3. Nova Fatura Emitida (Tema Claro)</a></li>
             <li><a href="?template=reminder-5d" target="_blank">4. Cobrança: 5 Dias para Vencer (Tema Claro)</a></li>
             <li><a href="?template=reminder-today" target="_blank">5. Cobrança: Vence Hoje (Tema Claro)</a></li>
@@ -184,6 +221,7 @@ export async function GET(req: NextRequest) {
             <li><a href="?template=admin-overdue" target="_blank">7. Alerta de Inadimplência para Diretoria (Tema Dark)</a></li>
             <li><a href="?template=ticket-notify" target="_blank">8. Notificação de Chamado / SLA (Tema Dark)</a></li>
             <li><a href="?template=contract-signature" target="_blank">9. Assinatura Digital Autentique (Tema Dark)</a></li>
+            <li><a href="?template=blog-digest" target="_blank">10. Disparador de Artigos do Blog (Tema Claro)</a></li>
           </ul>
         </body>
         </html>`,

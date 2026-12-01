@@ -77,6 +77,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
   }
 
   let createdAuthUserId: string | null = null;
+  const cleanAutentiqueDocId = data.autentiqueDocId?.trim() || "";
   // Senha longa aleatória descartável: impede acesso antes da definição segura via link único
   const disposablePassword = generateDisposablePassword();
   const { rawToken, tokenHash, expiresAt } = createPasswordSetupToken();
@@ -105,7 +106,6 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
     // 2. Persistência atômica no banco relacional via Prisma
     await prisma.$transaction(
       async (tx) => {
-        // ATENÇÃO: User NÃO possui autentiqueDocId no create.
         await tx.user.create({
           data: {
             id: userId,
@@ -116,6 +116,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
             phone: data.phone || null,
             document: data.document || null,
             address: data.address || null,
+            autentiqueDocId: cleanAutentiqueDocId || null,
             passwordSetupToken: tokenHash,
             passwordSetupExpiresAt: expiresAt,
             role: UserRole.CLIENT,
@@ -143,7 +144,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
                 totalAmount: proj.setupAmount,
                 userId: userId,
                 projectId: createdProject.id,
-                autentiqueDocId: data.autentiqueDocId?.trim() || null,
+                autentiqueDocId: cleanAutentiqueDocId || null,
               },
             });
 
@@ -184,7 +185,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
                 startDate: proj.sustainabilityStartDate ? parseLocalDate(proj.sustainabilityStartDate) : new Date(),
                 userId: userId,
                 projectId: createdProject.id,
-                autentiqueDocId: data.autentiqueDocId?.trim() || null,
+                autentiqueDocId: cleanAutentiqueDocId || null,
               },
             });
           }
@@ -193,8 +194,31 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
       { timeout: 15000 }
     );
 
-    // 3. Disparo do E-mail de Boas-Vindas Seguro (Link Único 72h, sem senha em texto puro)
+    // 3. Consulta segura ao Autentique (se informado) e Disparo do E-mail de Boas-Vindas (Link Único 72h)
     try {
+      let contractSignUrl: string | undefined = undefined;
+
+      if (cleanAutentiqueDocId) {
+        try {
+          const autentiqueDoc = await getAutentiqueDocument(cleanAutentiqueDocId);
+          if (autentiqueDoc?.signUrl) {
+            contractSignUrl = autentiqueDoc.signUrl;
+          } else {
+            console.warn(
+              `[Autentique Onboarding] Documento ${cleanAutentiqueDocId} não retornou link de assinatura disponível. E-mail de boas-vindas será enviado sem botão de assinatura.`
+            );
+          }
+        } catch (autentiqueError: unknown) {
+          const authErrMsg =
+            autentiqueError instanceof Error ? autentiqueError.message : "Erro desconhecido";
+          console.error(
+            `[Autentique Onboarding] Falha ao consultar documento ${cleanAutentiqueDocId}:`,
+            authErrMsg
+          );
+          contractSignUrl = undefined;
+        }
+      }
+
       const primaryProject = data.projects[0];
       const planName = primaryProject?.sustainabilityPlan || "Essential";
       const appUrl = getAppBaseUrl();
@@ -213,6 +237,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
         projectName: primaryProject?.name || "Ambiente Digital",
         planName: planName,
         planBenefits: benefits,
+        contractSignUrl,
       });
 
       console.log(`[Resend Dispatch] Enviando convite seguro de boas-vindas para: ${data.primaryEmail}...`);
@@ -414,7 +439,10 @@ export async function getClientByIdAction(clientId: string) {
     phone: c.phone,
     document: c.document,
     address: c.address,
-    autentiqueDocId: c.projects[0]?.contracts.find((con) => con.autentiqueDocId)?.autentiqueDocId || "",
+    autentiqueDocId:
+      c.autentiqueDocId ||
+      c.projects.flatMap((p) => p.contracts).find((con) => con.autentiqueDocId)?.autentiqueDocId ||
+      "",
     projects: c.projects.map((p) => ({
       id: p.id,
       name: p.name,

@@ -10,6 +10,13 @@ import {
   type AsaasBillingType,
 } from "@/lib/payment/asaas";
 import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
+import {
+  renderBlogDigestEmailHtml,
+  getBlogDigestSubject,
+  resolveBlogEmailAssetUrl,
+  type BlogDigestArticle,
+} from "@/lib/mail/blogDigestTemplate";
+import { blogPosts } from "@/data/blogPosts";
 import { renderTicketNotificationEmailHtml } from "@/lib/mail/ticketCreatedTemplate";
 import { sendTicketNotificationEmail } from "@/lib/mail/ticketNotificationTemplate";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -1462,5 +1469,189 @@ export async function markInstallmentPaidAction(installmentId: string) {
 export async function getAttachmentSignedUrlAction(attachmentIdOrUrl: string) {
   const { getAttachmentSignedUrlAction: getUrl } = await import("@/app/actions/portal");
   return getUrl(attachmentIdOrUrl);
+}
+
+// Disparador de Artigos do Blog para clientes selecionados
+export async function sendBlogArticlesToClientsAction(payload: {
+  articleSlugs: string[];
+  clientIds: string[];
+  customIntro?: string;
+}): Promise<{
+  success: boolean;
+  sentCount?: number;
+  failedCount?: number;
+  failedEmails?: string[];
+  error?: string;
+}> {
+  try {
+    const adminUser = await assertAdmin();
+
+    const uniqueSlugs = Array.from(
+      new Set(
+        (payload.articleSlugs || [])
+          .map((s) => String(s || "").trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (uniqueSlugs.length === 0) {
+      return {
+        success: false,
+        error: "Selecione pelo menos um artigo do blog para enviar.",
+      };
+    }
+
+    const appUrl = getAppBaseUrl();
+    const postsBySlug = new Map(blogPosts.map((post) => [post.slug, post]));
+    const selectedArticles: BlogDigestArticle[] = [];
+
+    for (const slug of uniqueSlugs) {
+      const post = postsBySlug.get(slug);
+      if (post) {
+        selectedArticles.push({
+          slug: post.slug,
+          title: post.title,
+          excerpt: post.excerpt,
+          category: post.category,
+          readTime: post.readTime,
+          publishedAt: post.publishedAt,
+          url: `${appUrl}/blog/${post.slug}`,
+          coverImageUrl: resolveBlogEmailAssetUrl(
+            post.featuredImage || post.coverImage,
+            appUrl
+          ),
+        });
+      }
+    }
+
+    if (selectedArticles.length === 0) {
+      return {
+        success: false,
+        error: "Nenhum artigo válido foi encontrado em data/blogPosts.ts.",
+      };
+    }
+
+    const uniqueClientIds = Array.from(
+      new Set(
+        (payload.clientIds || [])
+          .map((id) => String(id || "").trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (uniqueClientIds.length === 0) {
+      return {
+        success: false,
+        error: "Selecione pelo menos um cliente destinatário.",
+      };
+    }
+
+    const cleanIntro = payload.customIntro
+      ? payload.customIntro.trim().slice(0, 500)
+      : undefined;
+
+    const clients = await prisma.user.findMany({
+      where: {
+        role: UserRole.CLIENT,
+        id: { in: uniqueClientIds },
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        companyName: true,
+      },
+    });
+
+    const validRecipients = clients.filter(
+      (c) => typeof c.email === "string" && c.email.trim().length > 0
+    );
+
+    if (validRecipients.length === 0) {
+      return {
+        success: false,
+        error: "Nenhum cliente válido com e-mail cadastrado foi localizado.",
+      };
+    }
+
+    const subject = getBlogDigestSubject(selectedArticles);
+    let sentCount = 0;
+    let failedCount = 0;
+    const failedEmails: string[] = [];
+
+    for (let i = 0; i < validRecipients.length; i++) {
+      const recipient = validRecipients[i];
+      const clientName =
+        recipient.fullName || recipient.companyName || "Cliente";
+
+      try {
+        const html = renderBlogDigestEmailHtml({
+          clientName,
+          customIntro: cleanIntro,
+          articles: selectedArticles,
+        });
+
+        await sendTransactionalEmail({
+          from: "MindSite <no-reply@mindsite.com.br>",
+          replyTo: "contato@mindsite.com.br",
+          to: recipient.email.trim(),
+          subject,
+          html,
+        });
+
+        sentCount++;
+      } catch (sendErr: unknown) {
+        failedCount++;
+        failedEmails.push(recipient.email.trim());
+        console.error(
+          `[Blog Digest] Falha ao enviar para ${recipient.email}:`,
+          sendErr instanceof Error ? sendErr.message : String(sendErr)
+        );
+      }
+
+      // Pequeno intervalo entre envios para respeitar rate limit da API do Resend
+      if (i < validRecipients.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+    }
+
+    // Registra auditoria do disparo (tolerante a falha caso o admin não tenha linha em public.users)
+    try {
+      const adminDbUser = await prisma.user.findUnique({
+        where: { id: adminUser.id },
+        select: { id: true },
+      });
+      if (adminDbUser) {
+        await prisma.auditLog.create({
+          data: {
+            userId: adminDbUser.id,
+            action: "BLOG_DIGEST_SENT",
+            details: {
+              articleSlugs: selectedArticles.map((a) => a.slug),
+              totalRequestedClients: validRecipients.length,
+              sentCount,
+              failedCount,
+              failedEmails,
+              hasCustomIntro: Boolean(cleanIntro),
+              timestamp: new Date().toISOString(),
+            },
+          },
+        });
+      }
+    } catch (auditErr) {
+      console.warn("[Blog Digest] Aviso ao gravar AuditLog:", auditErr);
+    }
+
+    return {
+      success: true,
+      sentCount,
+      failedCount,
+      failedEmails,
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao disparar artigos do blog.";
+    return { success: false, error: message };
+  }
 }
 

@@ -30,6 +30,7 @@ import {
 import { signOut } from "@/app/actions/auth";
 import RealizedRevenueChart from "@/src/components/admin/RealizedRevenueChart";
 import IssueInvoiceModal from "@/components/admin/IssueInvoiceModal";
+import SendBlogArticlesModal from "@/components/admin/SendBlogArticlesModal";
 import type { MonthlyRealizedRevenue } from "@/app/actions/finance.types";
 
 export interface AdminDataProps {
@@ -225,8 +226,9 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
   // Filtros de Carteira de Clientes
   const [clientSearchTerm, setClientSearchTerm] = useState("");
 
-  // Modais de Despesas
+  // Modais de Despesas e Disparo de Artigos
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+  const [isBlogModalOpen, setIsBlogModalOpen] = useState(false);
   const [expenseName, setExpenseName] = useState("");
   const [expenseCategory, setExpenseCategory] = useState<ExpenseCategory>("INFRASTRUCTURE");
   const expenseFrequency: ExpenseFrequency = "RECURRENT_MONTHLY";
@@ -929,6 +931,16 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
                 flexWrap: "wrap",
               }}
             >
+              <button
+                type="button"
+                onClick={() => setIsBlogModalOpen(true)}
+                className="btn btn-default-icon btn-default-outline slide-right"
+                style={{ height: "4.4rem", padding: "0.4rem 0.4rem 0.4rem 1.6rem", fontSize: "1.3rem" }}
+              >
+                <span className="btn-caption">Enviar Artigos</span>
+                <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>→</i>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setIsExpenseModalOpen(true)}
@@ -2859,6 +2871,32 @@ export default function AdminDashboardView({ initialData }: { initialData: Admin
           router.refresh();
         }}
         onError={(err) => showNotification(err, "error")}
+      />
+
+      {/* ==================================================== */}
+      {/* MODAL: DISPARADOR DE ARTIGOS DO BLOG */}
+      {/* ==================================================== */}
+      <SendBlogArticlesModal
+        isOpen={isBlogModalOpen}
+        onClose={() => setIsBlogModalOpen(false)}
+        clients={data.finance.clientBalances.map((c) => ({
+          userId: c.userId,
+          name: c.name,
+          companyName: c.companyName,
+          email: c.email,
+        }))}
+        onSent={({ sentCount, failedCount }) => {
+          if (failedCount === 0) {
+            showNotification(
+              `Curadoria enviada com sucesso para ${sentCount} cliente(s).`
+            );
+          } else {
+            showNotification(
+              `Envio concluído: ${sentCount} entregue(s) e ${failedCount} falha(s).`,
+              "error"
+            );
+          }
+        }}
       />
 
       {/* ==================================================== */}

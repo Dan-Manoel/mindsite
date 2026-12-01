@@ -16,6 +16,7 @@ export const WELCOME_EMAIL_SUBJECT =
 
 export function renderWelcomeEmailHtml(params: WelcomeEmailProps): string {
   const appUrl = getAppBaseUrl();
+  const cleanContractSignUrl = params.contractSignUrl?.trim() || "";
   const blogArticleUrl =
     params.blogArticleUrl ||
     `${appUrl}/blog/do-inacessivel-ao-excesso-como-decidir-sobre-tecnologia`;
@@ -176,23 +177,23 @@ export function renderWelcomeEmailHtml(params: WelcomeEmailProps): string {
       </td>
     </tr>
 
-    <!-- Formalização Contratual -->
+    <!-- Contrato Digital (Condicional) -->
     ${
-      params.contractSignUrl
+      cleanContractSignUrl
         ? `
     <tr>
       <td class="card-padding" style="padding: 0 32px 28px 32px; background-color: #ffffff;">
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f4f7ff; border: 1px solid #d5e0ff; border-radius: 8px;">
           <tr>
-            <td style="padding: 18px 20px;">
-              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #002bba; letter-spacing: 0.06em; margin-bottom: 6px;">
-                // FORMALIZAÇÃO CONTRATUAL
+            <td style="padding: 20px 22px;">
+              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #002bba; letter-spacing: 0.12em; margin-bottom: 8px;">
+                // CONTRATO DIGITAL
               </span>
-              <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 1.55; color: #374151;">
-                O termo de prestação de serviços e SLA está disponível para coleta da sua assinatura digital via Autentique.
+              <p style="margin: 0 0 16px 0; font-size: 13px; line-height: 1.6; color: #374151;">
+                Seu contrato de prestação de serviços já está disponível para assinatura eletrônica via Autentique.
               </p>
-              <a href="${params.contractSignUrl}" target="_blank" style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700; color: #002bba; text-decoration: underline;">
-                ASSINAR DOCUMENTO DIGITAL →
+              <a href="${cleanContractSignUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #002bba; background-color: #ffffff; border: 1px solid #002bba; padding: 10px 16px; border-radius: 6px; text-decoration: none;">
+                ASSINAR CONTRATO DIGITAL &nbsp;→
               </a>
             </td>
           </tr>
@@ -202,8 +203,8 @@ export function renderWelcomeEmailHtml(params: WelcomeEmailProps): string {
         : `
     <tr>
       <td class="card-padding" style="padding: 0 32px 24px 32px; background-color: #ffffff;">
-        <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #6b7280; font-style: italic;">
-          O contrato de prestação de serviços ficará disponível na sua Área Logada assim que homologado.
+        <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6b7280;">
+          Assim que o contrato digital for emitido, você receberá um e-mail dedicado com o link para assinatura eletrônica.
         </p>
       </td>
     </tr>`
@@ -237,7 +238,7 @@ export function renderWelcomeEmailHtml(params: WelcomeEmailProps): string {
     <tr>
       <td class="card-padding" style="padding: 24px 32px; background-color: #f9f7f7; border-top: 1px solid #ece8e6; text-align: center;">
         <p style="margin: 0 0 6px 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em;">
-          MindSite Agência Digital — CNPJ 19.725.535/0001-58
+          MindSite Agência Digital · CNPJ 19.725.535/0001-58
         </p>
         <p style="margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; color: #6b7280;">
           Dúvidas? Responda a este e-mail ou fale com <a href="mailto:contato@mindsite.com.br" style="color: #002bba; text-decoration: underline;">contato@mindsite.com.br</a>
