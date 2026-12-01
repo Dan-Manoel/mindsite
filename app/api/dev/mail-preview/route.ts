@@ -60,7 +60,9 @@ export async function GET(req: NextRequest) {
             { description: "Sustentação Mensal - Plano Development (Nov/2026)", amount: 300.0 },
             { description: "Parcela 02/03 - Implantação de Plataforma", amount: 1200.0 },
           ],
-          paymentUrl: "https://infinitepay.io/pay/mock-link",
+          paymentUrl: "https://www.asaas.com/i/mock-invoice",
+          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          boletoBarcode: "23793.38128 60000.000003 00000.000400 1 84340000150000",
           pixCopyPaste: "00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-42661417400052040000",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
@@ -75,7 +77,9 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "05/11/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://infinitepay.io/pay/mock-link",
+          paymentUrl: "https://www.asaas.com/i/mock-invoice",
+          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
+          boletoBarcode: "23793.38128 60000.000003 00000.000400 1 84340000030000",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
@@ -89,7 +93,8 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "28/10/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://infinitepay.io/pay/mock-link",
+          paymentUrl: "https://www.asaas.com/i/mock-invoice",
+          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
@@ -103,7 +108,8 @@ export async function GET(req: NextRequest) {
           totalAmount: 1500.0,
           dueDate: "27/10/2026",
           items: [{ description: "Sustentação Mensal - Plano Development", amount: 300.0 }],
-          paymentUrl: "https://infinitepay.io/pay/mock-link",
+          paymentUrl: "https://www.asaas.com/i/mock-invoice",
+          bankSlipUrl: "https://www.asaas.com/b/pdf/mock-boleto",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }
       );
@@ -131,7 +137,7 @@ export async function GET(req: NextRequest) {
           clientName: "Danilo Oliveira",
           ticketNumber: 4,
           ticketTitle: "Ajuste na integração de checkout",
-          messageSnippet: "Realizamos a atualização do endpoint da InfinitePay. Por favor, valide o fluxo de liquidação no painel.",
+          messageSnippet: "Realizamos a atualização do endpoint do gateway de pagamentos Asaas. Por favor, valide o fluxo de liquidação no painel.",
           actionUrl: "https://www.mindsite.com.br/portal/dashboard",
         }),
         { headers: { "Content-Type": "text/html; charset=utf-8" } }

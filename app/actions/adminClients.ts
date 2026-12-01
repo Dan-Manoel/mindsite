@@ -18,7 +18,12 @@ import { renderNewProjectNotificationEmailHtml } from "@/lib/mail/newProjectTemp
 import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
 import { renderContractSignatureEmailHtml } from "@/lib/mail/contractSignatureTemplate";
 import { getAutentiqueDocument } from "@/lib/integrations/autentique";
-import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
+import {
+  ensureAsaasCustomer,
+  createAsaasPayment,
+  deleteAsaasPayment,
+  type AsaasBillingType,
+} from "@/lib/payment/asaas";
 import { parseLocalDate, isDateStrictlyOverdue, getAppBaseUrl } from "@/lib/utils";
 
 import type { ProjectInputDTO, ClientDTO } from "./adminClients.types";
@@ -387,7 +392,12 @@ export async function getClientByIdAction(clientId: string) {
           status: true,
           paidAt: true,
           receiptUrl: true,
+          asaasPaymentId: true,
+          billingType: true,
+          checkoutUrl: true,
           gatewayInvoiceUrl: true,
+          bankSlipUrl: true,
+          boletoBarcode: true,
         },
       },
     },
@@ -440,7 +450,12 @@ export async function getClientByIdAction(clientId: string) {
       status: inv.status,
       paidAt: inv.paidAt?.toISOString() || null,
       receiptUrl: inv.receiptUrl,
-      gatewayInvoiceUrl: inv.gatewayInvoiceUrl,
+      asaasPaymentId: inv.asaasPaymentId,
+      billingType: inv.billingType,
+      checkoutUrl: inv.checkoutUrl || inv.gatewayInvoiceUrl,
+      gatewayInvoiceUrl: inv.checkoutUrl || inv.gatewayInvoiceUrl,
+      bankSlipUrl: inv.bankSlipUrl,
+      boletoBarcode: inv.boletoBarcode,
     })),
   };
 }
@@ -912,38 +927,60 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
       return { success: false, error: "Cliente não possui e-mail cadastrado." };
     }
 
-    let checkoutUrl = invoice.gatewayInvoiceUrl;
-    const isFictitiousUrl =
-      !checkoutUrl || checkoutUrl.includes("pay.infinitepay.io/checkout/INV-");
+    let checkoutUrl = invoice.checkoutUrl || invoice.gatewayInvoiceUrl;
+    let bankSlipUrl = invoice.bankSlipUrl;
+    let boletoBarcode = invoice.boletoBarcode;
+    let pixCopyPaste = invoice.pixCopyPaste;
 
-    if (isFictitiousUrl) {
-      const linkRes = await createInfinitePayCheckoutLink({
-        orderNsu: invoice.invoiceNumber,
-        amountInCents: Math.round(Number(invoice.totalAmount) * 100),
-        items: invoice.items.map((it) => ({
-          description: it.description,
-          price: Math.round(Number(it.amount) * 100),
-          quantity: 1,
-        })),
-        customer: {
-          name: invoice.user.fullName || invoice.user.companyName || "Cliente",
-          email: invoice.user.email,
-          phone: invoice.user.phone || undefined,
-        },
+    const needsAsaasGeneration =
+      !invoice.asaasPaymentId ||
+      !checkoutUrl ||
+      checkoutUrl.includes("infinitepay");
+
+    if (needsAsaasGeneration) {
+      const asaasCustomerId = await ensureAsaasCustomer(invoice.user);
+      const isOnlySustainability =
+        invoice.items.length > 0 &&
+        invoice.items.every((it) =>
+          it.description.toLowerCase().includes("sustenta")
+        );
+      const billingType: AsaasBillingType =
+        invoice.billingType === "BOLETO" || isOnlySustainability
+          ? "BOLETO"
+          : "UNDEFINED";
+
+      const asaasPayment = await createAsaasPayment({
+        customer: asaasCustomerId,
+        billingType,
+        value: Number(invoice.totalAmount),
+        dueDate: invoice.dueDate,
+        description:
+          invoice.items.map((it) => it.description).join(" | ") ||
+          `Fatura #${invoice.invoiceNumber}`,
+        externalReference: invoice.invoiceNumber,
       });
 
-      if (linkRes.success && linkRes.url) {
-        checkoutUrl = linkRes.url;
-        await prisma.invoice.update({
-          where: { id: invoice.id },
-          data: {
-            gatewayInvoiceUrl: checkoutUrl,
-            ...(linkRes.slug ? { gatewayPaymentId: linkRes.slug } : {}),
-          },
-        });
-      } else {
-        checkoutUrl = checkoutUrl || `${getAppBaseUrl()}/portal/dashboard`;
-      }
+      checkoutUrl =
+        asaasPayment.invoiceUrl ||
+        asaasPayment.bankSlipUrl ||
+        `${getAppBaseUrl()}/portal/dashboard`;
+      bankSlipUrl = asaasPayment.bankSlipUrl;
+      boletoBarcode = asaasPayment.boletoBarcode;
+      pixCopyPaste = asaasPayment.pixCopyPaste;
+
+      await prisma.invoice.update({
+        where: { id: invoice.id },
+        data: {
+          asaasPaymentId: asaasPayment.asaasPaymentId,
+          billingType,
+          checkoutUrl,
+          gatewayInvoiceUrl: checkoutUrl,
+          bankSlipUrl,
+          boletoBarcode,
+          pixQrCode: asaasPayment.pixQrCode,
+          pixCopyPaste,
+        },
+      });
     }
 
     const dueDateFormatted = new Date(invoice.dueDate).toLocaleDateString("pt-BR", {
@@ -961,7 +998,9 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
         amount: Number(it.amount),
       })),
       paymentUrl: checkoutUrl!,
-      pixCopyPaste: invoice.pixCopyPaste || undefined,
+      bankSlipUrl,
+      boletoBarcode,
+      pixCopyPaste: pixCopyPaste || undefined,
     });
 
     const recipients = [invoice.user.email];
@@ -988,6 +1027,87 @@ export async function resendInvoiceEmailAction(invoiceId: string) {
     };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Erro ao reenviar e-mail da fatura.";
+    return { success: false, error: message };
+  }
+}
+
+// 6.3. Cancelar Fatura Aberta (e remover cobrança no Asaas de forma segura)
+export async function cancelInvoiceAction(invoiceId: string) {
+  try {
+    await assertAdminUser();
+
+    if (!invoiceId) {
+      return { success: false, error: "Identificador da fatura é obrigatório." };
+    }
+
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: invoiceId },
+      include: {
+        items: { select: { id: true } },
+      },
+    });
+
+    if (!invoice) {
+      return { success: false, error: "Fatura não encontrada." };
+    }
+
+    if (invoice.status === "PAID") {
+      return {
+        success: false,
+        error: "Não é permitido cancelar uma fatura já liquidada.",
+      };
+    }
+
+    if (invoice.asaasPaymentId) {
+      await deleteAsaasPayment(invoice.asaasPaymentId);
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.invoice.update({
+        where: { id: invoice.id },
+        data: { status: "CANCELLED" },
+      });
+
+      const itemIds = invoice.items.map((it) => it.id);
+      if (itemIds.length > 0) {
+        await tx.contractInstallment.updateMany({
+          where: {
+            invoiceItemId: { in: itemIds },
+            status: "BILLED",
+          },
+          data: {
+            status: "SCHEDULED",
+            invoiceItemId: null,
+          },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          userId: invoice.userId,
+          action: "ADMIN_INVOICE_CANCELLED",
+          details: {
+            invoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            asaasPaymentId: invoice.asaasPaymentId || null,
+            timestamp: new Date().toISOString(),
+          },
+        },
+      });
+    });
+
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/clients");
+    revalidatePath(`/admin/clients/${invoice.userId}/edit`);
+    revalidatePath("/portal/dashboard");
+
+    return {
+      success: true,
+      message: `Fatura #${invoice.invoiceNumber} cancelada com sucesso!`,
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao cancelar fatura.";
     return { success: false, error: message };
   }
 }

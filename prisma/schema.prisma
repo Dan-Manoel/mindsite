@@ -59,6 +59,7 @@ enum InvoiceStatus {
   PAID      // Baixa confirmada
   OVERDUE   // Em atraso
   CANCELLED
+  REFUNDED  // Estornada
 }
 
 enum PaymentMethod {
@@ -105,6 +106,7 @@ model User {
   address         String?     // Endereço completo
   avatarUrl              String?
   autentiqueDocId        String?
+  asaasCustomerId        String?     @unique
   passwordSetupToken     String?     @unique
   passwordSetupExpiresAt DateTime?
   role                   UserRole    @default(CLIENT)
@@ -257,9 +259,16 @@ model Invoice {
   status            InvoiceStatus  @default(PENDING)
   paymentMethod     PaymentMethod?
   
-  // Metadados InfinitePay
+  // Metadados Asaas (Gateway Oficial)
+  asaasPaymentId    String?        @unique
+  billingType       String?        // "BOLETO", "UNDEFINED", "PIX", "CREDIT_CARD"
+  checkoutUrl       String?        // invoiceUrl oficial do Asaas
+  bankSlipUrl       String?        // URL do PDF do boleto registrado (Asaas)
+  boletoBarcode     String?        // Linha digitável (identificationField)
+
+  // Metadados Legados InfinitePay (preservados para histórico)
   gatewayPaymentId  String?        @unique // transaction_nsu ou slug retornado
-  gatewayInvoiceUrl String?        // URL de checkout gerada pela InfinitePay
+  gatewayInvoiceUrl String?        // URL de checkout legada / espelho
   receiptUrl        String?        // Link do comprovante retornado pelo webhook
   pixQrCode         String?        @db.Text
   pixCopyPaste      String?        @db.Text

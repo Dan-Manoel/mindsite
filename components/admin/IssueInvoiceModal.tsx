@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { issueImmediateInvoiceAction } from "@/app/actions/admin";
+import type { AsaasBillingType } from "@/lib/payment/asaas";
 
 export interface IssueInvoiceModalInstallment {
   id: string;
@@ -50,6 +51,9 @@ export default function IssueInvoiceModal({
   const [extraDescription, setExtraDescription] = useState("");
   const [extraAmount, setExtraAmount] = useState("");
   const [dueDateOption, setDueDateOption] = useState<"TODAY" | "24H" | "3D" | "CUSTOM">("3D");
+  const initialIsOnlySust =
+    Boolean(sustainabilityDetails) && pendingInstallments.length === 0;
+  const [billingTypeOverride, setBillingTypeOverride] = useState<AsaasBillingType | null>(null);
 
   const defaultCustomDate = () => {
     const d = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
@@ -78,6 +82,20 @@ export default function IssueInvoiceModal({
   if (exVal > 0) {
     calculatedTotal += exVal;
   }
+
+  const isOnlySustainabilitySelected =
+    includeSustainability &&
+    Boolean(sustainabilityDetails) &&
+    selectedInstallmentIds.length === 0 &&
+    exVal <= 0;
+
+  const suggestedBillingType: AsaasBillingType =
+    isOnlySustainabilitySelected || initialIsOnlySust && selectedInstallmentIds.length === 0 && exVal <= 0 && includeSustainability
+      ? "BOLETO"
+      : "UNDEFINED";
+
+  const activeBillingType: AsaasBillingType =
+    billingTypeOverride ?? suggestedBillingType;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,6 +146,7 @@ export default function IssueInvoiceModal({
         items,
         dueDateOption,
         customDueDate: dueDateOption === "CUSTOM" ? customDueDate : undefined,
+        billingType: activeBillingType,
       });
 
       if (res.success && res.invoiceNumber) {
@@ -200,7 +219,7 @@ export default function IssueInvoiceModal({
 
         <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0 0 2rem 0" }}>
           Selecione as obrigações a cobrar de{" "}
-          <strong style={{ color: "var(--t-bright)" }}>{clientLabel}</strong>. Gera link oficial InfinitePay e envia o e-mail transacional.
+          <strong style={{ color: "var(--t-bright)" }}>{clientLabel}</strong>. Gera cobrança oficial no Asaas e envia o e-mail transacional.
         </p>
 
         <form
@@ -543,7 +562,101 @@ export default function IssueInvoiceModal({
             </div>
           </div>
 
-          {/* 4. Opções Rápidas de Vencimento + Calendário Customizado */}
+          {/* 4. Modalidade de Cobrança Asaas */}
+          <div
+            style={{
+              padding: "1.5rem",
+              backgroundColor: "var(--base)",
+              border: "1px solid var(--st-medium)",
+              borderRadius: "0.2rem",
+            }}
+          >
+            <span
+              style={{
+                display: "block",
+                fontFamily: "var(--_font-accent)",
+                fontSize: "1.1rem",
+                textTransform: "uppercase",
+                color: "var(--t-muted)",
+                marginBottom: "1rem",
+                fontWeight: 700,
+              }}
+            >
+              4. Modalidade de Pagamento (Asaas)
+            </span>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              {[
+                {
+                  id: "UNDEFINED" as const,
+                  title: "Pix, Cartão ou Boleto",
+                  subtitle: "Cliente escolhe no checkout",
+                },
+                {
+                  id: "BOLETO" as const,
+                  title: "Boleto Registrado + Pix",
+                  subtitle: "Ativa DDA automático no banco",
+                },
+              ].map((mode) => {
+                const selected = activeBillingType === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setBillingTypeOverride(mode.id)}
+                    style={{
+                      textAlign: "left",
+                      padding: "1.2rem 1.4rem",
+                      border: `1px solid ${selected ? "var(--accent)" : "var(--st-medium)"}`,
+                      backgroundColor: selected
+                        ? "rgba(0, 43, 186, 0.14)"
+                        : "var(--base-tint)",
+                      color: "var(--t-bright)",
+                      borderRadius: "0.2rem",
+                      cursor: "pointer",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.3rem",
+                    }}
+                  >
+                    <strong
+                      style={{
+                        fontFamily: "var(--_font-accent)",
+                        fontSize: "1.2rem",
+                        color: selected ? "var(--accent)" : "var(--t-bright)",
+                      }}
+                    >
+                      {selected ? "● " : "○ "}
+                      {mode.title}
+                    </strong>
+                    <span
+                      style={{
+                        fontFamily: "var(--_font-accent)",
+                        fontSize: "1.05rem",
+                        color: "var(--t-muted)",
+                      }}
+                    >
+                      {mode.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {isOnlySustainabilitySelected && !billingTypeOverride && (
+              <span
+                style={{
+                  display: "block",
+                  marginTop: "0.8rem",
+                  fontFamily: "var(--_font-accent)",
+                  fontSize: "1.05rem",
+                  color: "#10b981",
+                }}
+              >
+                Sugestão automática: Boleto Registrado + Pix (DDA) selecionado para sustentação mensal.
+              </span>
+            )}
+          </div>
+
+          {/* 5. Opções Rápidas de Vencimento + Calendário Customizado */}
           <div>
             <label
               style={{

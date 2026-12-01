@@ -10,6 +10,8 @@ export interface InvoiceEmailProps {
   dueDate: string;
   items: InvoiceItem[];
   paymentUrl: string;
+  bankSlipUrl?: string | null;
+  boletoBarcode?: string | null;
   pixCopyPaste?: string;
 }
 
@@ -63,9 +65,9 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="header-table" style="margin-bottom: 0;">
           <tr>
             <td class="header-logo-cell" align="left" valign="middle">
-              <a href="https://mindsite.com.br" target="_blank" style="text-decoration: none; display: inline-block;">
+              <a href="https://www.mindsite.com.br" target="_blank" style="text-decoration: none; display: inline-block;">
                 <img 
-                  src="https://mindsite.com.br/img/logo-email.png" 
+                  src="https://www.mindsite.com.br/img/logo-email.png" 
                   alt="MindSite" 
                   width="72" 
                   height="72" 
@@ -93,7 +95,7 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
           Fatura MindSite
         </h1>
         <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4b5563;">
-          Olá, <strong style="color: #0f0f0f;">${params.clientName}</strong>. Emitimos uma fatura referente a serviços de desenvolvimento, manutenção e ou infraestrutura digital. Confira abaixo a discriminação detalhada dos serviços e efetue a liquidação direta via Pix ou Cartão de Crédito.
+          Olá, <strong style="color: #0f0f0f;">${params.clientName}</strong>. Emitimos uma fatura referente a serviços de desenvolvimento, manutenção e/ou infraestrutura digital. Confira abaixo a discriminação detalhada e efetue a liquidação via Pix, Cartão de Crédito ou Boleto Registrado.
         </p>
       </td>
     </tr>
@@ -143,20 +145,56 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
           </tr>
         </table>
 
-        <!-- Botão Principal de Liquidação InfinitePay -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+        <!-- Botão Principal de Liquidação -->
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: ${params.bankSlipUrl ? "14px" : "24px"};">
           <tr>
             <td align="center">
-              <a href="${params.paymentUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #002bba; color: #ffffff; padding: 16px 24px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center; box-shadow: 0 4px 14px rgba(0, 43, 186, 0.25);">
-                Pagar com Cartão ou Pix &nbsp;→
+              <a href="${params.paymentUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #002bba; color: #ffffff; padding: 16px 24px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center; box-shadow: 0 4px 14px rgba(0, 43, 186, 0.25);">
+                PAGAR FATURA (PIX, CARTÃO OU BOLETO) &nbsp;→
               </a>
             </td>
           </tr>
         </table>
 
+        <!-- Botão Secundário: Download do Boleto PDF (quando disponível) -->
+        ${
+          params.bankSlipUrl
+            ? `
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+          <tr>
+            <td align="center">
+              <a href="${params.bankSlipUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #ffffff; color: #002bba; border: 1px solid #002bba; padding: 13px 20px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 4px; text-align: center;">
+                BAIXAR BOLETO (PDF) &nbsp;→
+              </a>
+            </td>
+          </tr>
+        </table>`
+            : ""
+        }
+
+        <!-- Bloco Linha Digitável do Boleto (quando disponível) -->
+        ${
+          params.boletoBarcode
+            ? `
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 18px;">
+          <tr>
+            <td style="padding: 16px;">
+              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #374151; letter-spacing: 0.08em; margin-bottom: 8px;">
+                LINHA DIGITÁVEL DO BOLETO:
+              </span>
+              <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; line-height: 1.45; color: #1f2937; word-break: break-all; border-radius: 3px;">
+                ${params.boletoBarcode}
+              </div>
+            </td>
+          </tr>
+        </table>`
+            : ""
+        }
+
         <!-- Bloco Pix Copia e Cola (quando disponível) -->
-        ${params.pixCopyPaste
-      ? `
+        ${
+          params.pixCopyPaste
+            ? `
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 4px; margin-bottom: 24px;">
           <tr>
             <td style="padding: 16px;">
@@ -169,8 +207,8 @@ export function renderInvoiceEmailHtml(params: InvoiceEmailProps): string {
             </td>
           </tr>
         </table>`
-      : ""
-    }
+            : ""
+        }
 
         <!-- Seção de Links Úteis e Portal do Cliente -->
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border-top: 1px solid #eeeae8; padding-top: 24px; margin-top: 8px;">

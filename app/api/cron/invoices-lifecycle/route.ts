@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendTransactionalEmail } from "@/lib/resend";
-import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
+import {
+  ensureAsaasCustomer,
+  createAsaasPayment,
+  type AsaasBillingType,
+} from "@/lib/payment/asaas";
 import { getAppBaseUrl } from "@/lib/utils";
+import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
 import {
   renderInvoiceReminderEmailHtml,
   getInvoiceReminderSubject,
@@ -13,14 +18,17 @@ import {
 } from "@/lib/mail/adminInvoiceOverdueTemplate";
 
 const EMAIL_FROM =
-  process.env.BILLING_EMAIL_FROM || "MindSite Financeiro <financeiro@mindsite.com.br>";
+  process.env.BILLING_EMAIL_FROM ||
+  "MindSite Financeiro <financeiro@mindsite.com.br>";
 const REPLY_TO = "contato@mindsite.com.br";
 const ADMIN_ALERT_EMAIL = "contato@mindsite.com.br";
 
 /**
  * Obtém os componentes de data (ano, mês, dia) no fuso de Brasília (America/Sao_Paulo)
  */
-function getBrasiliaDateParts(date: Date = new Date()): { year: number; month: number; day: number } {
+function getBrasiliaDateParts(
+  date: Date = new Date()
+): { year: number; month: number; day: number } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
@@ -44,9 +52,13 @@ function getBrasiliaDayRange(offsetDays: number, baseDate: Date = new Date()) {
   const { year, month, day } = getBrasiliaDateParts(baseDate);
 
   const queryStart = new Date(Date.UTC(year, month, day + offsetDays, 3, 0, 0, 0));
-  const queryEnd = new Date(Date.UTC(year, month, day + offsetDays + 1, 2, 59, 59, 999));
+  const queryEnd = new Date(
+    Date.UTC(year, month, day + offsetDays + 1, 2, 59, 59, 999)
+  );
 
-  const targetDateForDisplay = new Date(Date.UTC(year, month, day + offsetDays, 12, 0, 0));
+  const targetDateForDisplay = new Date(
+    Date.UTC(year, month, day + offsetDays, 12, 0, 0)
+  );
   const dateFormatted = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
     day: "2-digit",
@@ -73,58 +85,123 @@ function formatBrDate(date: Date): string {
   }).format(new Date(date));
 }
 
-/**
- * Garante link de checkout ativo para a fatura
- */
-async function ensureInvoiceCheckoutUrl(inv: {
-  id: string;
-  invoiceNumber: string;
-  totalAmount: unknown;
-  gatewayInvoiceUrl: string | null;
-  items: Array<{ description: string; amount: unknown }>;
-  user: { fullName: string | null; companyName: string | null; email: string; phone: string | null };
-}): Promise<string> {
-  if (inv.gatewayInvoiceUrl) {
-    return inv.gatewayInvoiceUrl;
-  }
-
-  try {
-    const linkRes = await createInfinitePayCheckoutLink({
-      orderNsu: inv.invoiceNumber,
-      amountInCents: Math.round(Number(inv.totalAmount) * 100),
-      items: inv.items.map((it) => ({
-        description: it.description,
-        price: Math.round(Number(it.amount) * 100),
-        quantity: 1,
-      })),
-      customer: {
-        name: inv.user.fullName || inv.user.companyName || "Cliente",
-        email: inv.user.email,
-        phone: inv.user.phone || undefined,
-      },
-    });
-
-    if (linkRes.success && linkRes.url) {
-      await prisma.invoice.update({
-        where: { id: inv.id },
-        data: {
-          gatewayInvoiceUrl: linkRes.url,
-          ...(linkRes.slug ? { gatewayPaymentId: linkRes.slug } : {}),
-        },
-      });
-      return linkRes.url;
-    }
-  } catch (err) {
-    console.warn(`[Cron Lifecycle] Erro ao gerar link InfinitePay para fatura ${inv.invoiceNumber}:`, err);
-  }
-
-  return `${getAppBaseUrl()}/portal/dashboard`;
+interface InvoicePaymentAssets {
+  checkoutUrl: string;
+  bankSlipUrl: string | null;
+  boletoBarcode: string | null;
+  pixCopyPaste: string | null;
 }
 
 /**
- * Gera automaticamente faturas (Invoice) para:
- * 1) Contratos SUSTAINABILITY ativos com totalAmount > 0 a <= 5 dias do vencimento no mês vigente (America/Sao_Paulo)
- * 2) Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (ou já vencidas)
+ * Garante que a fatura possua cobrança ativa no Asaas e retorna URLs/códigos de pagamento.
+ */
+async function ensureInvoiceAsaasAssets(inv: {
+  id: string;
+  invoiceNumber: string;
+  dueDate: Date;
+  totalAmount: unknown;
+  asaasPaymentId: string | null;
+  billingType: string | null;
+  checkoutUrl: string | null;
+  gatewayInvoiceUrl: string | null;
+  bankSlipUrl: string | null;
+  boletoBarcode: string | null;
+  pixCopyPaste: string | null;
+  items: Array<{ description: string; amount: unknown }>;
+  user: {
+    id: string;
+    fullName: string | null;
+    companyName: string | null;
+    email: string;
+    phone: string | null;
+    document: string | null;
+    asaasCustomerId: string | null;
+  };
+}): Promise<InvoicePaymentAssets> {
+  const existingUrl = inv.checkoutUrl || inv.gatewayInvoiceUrl;
+  const isLegacyOrMissing =
+    !inv.asaasPaymentId ||
+    !existingUrl ||
+    existingUrl.includes("infinitepay");
+
+  if (!isLegacyOrMissing && existingUrl) {
+    return {
+      checkoutUrl: existingUrl,
+      bankSlipUrl: inv.bankSlipUrl,
+      boletoBarcode: inv.boletoBarcode,
+      pixCopyPaste: inv.pixCopyPaste,
+    };
+  }
+
+  try {
+    const asaasCustomerId = await ensureAsaasCustomer(inv.user);
+    const isOnlySustainability =
+      inv.items.length > 0 &&
+      inv.items.every((it) =>
+        it.description.toLowerCase().includes("sustenta")
+      );
+    const billingType: AsaasBillingType =
+      inv.billingType === "BOLETO" || isOnlySustainability
+        ? "BOLETO"
+        : "UNDEFINED";
+
+    const description =
+      inv.items.map((it) => it.description).join(" | ") ||
+      `Fatura MindSite #${inv.invoiceNumber}`;
+
+    const payment = await createAsaasPayment({
+      customer: asaasCustomerId,
+      billingType,
+      value: Number(inv.totalAmount),
+      dueDate: inv.dueDate,
+      description,
+      externalReference: inv.invoiceNumber,
+    });
+
+    const resolvedUrl =
+      payment.invoiceUrl ||
+      payment.bankSlipUrl ||
+      `${getAppBaseUrl()}/portal/dashboard`;
+
+    await prisma.invoice.update({
+      where: { id: inv.id },
+      data: {
+        asaasPaymentId: payment.asaasPaymentId,
+        billingType,
+        checkoutUrl: resolvedUrl,
+        gatewayInvoiceUrl: resolvedUrl,
+        bankSlipUrl: payment.bankSlipUrl,
+        boletoBarcode: payment.boletoBarcode,
+        pixQrCode: payment.pixQrCode,
+        pixCopyPaste: payment.pixCopyPaste,
+      },
+    });
+
+    return {
+      checkoutUrl: resolvedUrl,
+      bankSlipUrl: payment.bankSlipUrl,
+      boletoBarcode: payment.boletoBarcode,
+      pixCopyPaste: payment.pixCopyPaste,
+    };
+  } catch (err) {
+    console.warn(
+      `[Cron Lifecycle] Erro ao gerar cobrança Asaas para fatura ${inv.invoiceNumber}:`,
+      err instanceof Error ? err.message : String(err)
+    );
+  }
+
+  return {
+    checkoutUrl: existingUrl || `${getAppBaseUrl()}/portal/dashboard`,
+    bankSlipUrl: inv.bankSlipUrl,
+    boletoBarcode: inv.boletoBarcode,
+    pixCopyPaste: inv.pixCopyPaste,
+  };
+}
+
+/**
+ * Gera automaticamente faturas (Invoice) no Asaas para:
+ * 1) Contratos SUSTAINABILITY ativos com totalAmount > 0 a <= 5 dias do vencimento no mês vigente (billingType: "BOLETO" / DDA + Pix)
+ * 2) Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (billingType: "UNDEFINED")
  */
 async function generateUpcomingInvoices(now: Date, errors: string[]) {
   let generatedSustainability = 0;
@@ -135,11 +212,13 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
 
   // Limites do mês civil corrente em Brasília
   const currentMonthStart = new Date(Date.UTC(year, month, 1, 3, 0, 0, 0));
-  const currentMonthEnd = new Date(Date.UTC(year, month + 1, 1, 2, 59, 59, 999));
+  const currentMonthEnd = new Date(
+    Date.UTC(year, month + 1, 1, 2, 59, 59, 999)
+  );
   const daysInCurrentMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const monthYearLabel = `${String(month + 1).padStart(2, "0")}/${year}`;
 
-  // 1. Contratos de Sustentação Mensal (ACTIVE e totalAmount > 0)
+  // 1. Contratos de Sustentação Mensal (ACTIVE e totalAmount > 0) -> BOLETO (DDA + Pix)
   try {
     const activeSustContracts = await prisma.contract.findMany({
       where: {
@@ -158,12 +237,11 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
         const rawDueDay = contract.startDate.getUTCDate();
         const effectiveDueDay = Math.min(rawDueDay, daysInCurrentMonth);
 
-        // Só gera se estivermos a <= 5 dias do dia de vencimento no mês vigente (ou se o dia já chegou neste mês)
+        // Só gera se estivermos a <= 5 dias do dia de vencimento no mês vigente
         if (effectiveDueDay - day > 5) {
           continue;
         }
 
-        // Verifica se já existe Invoice emitida para o cliente no mês/ano vigente referente à sustentação
         const existingSustInvoice = await prisma.invoice.findFirst({
           where: {
             userId: contract.userId,
@@ -189,28 +267,31 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
         }
 
         const amountNum = Number(contract.totalAmount);
-        const dueDate = new Date(Date.UTC(year, month, effectiveDueDay, 12, 0, 0, 0));
-        const invoiceNumber = `INV-${year}${String(month + 1).padStart(2, "0")}-${Math.floor(
-          1000 + Math.random() * 9000
-        )}`;
-        const itemDescription = `${contract.title || `Sustentação Mensal — ${contract.project.name}`} (${monthYearLabel})`;
+        const dueDate = new Date(
+          Date.UTC(year, month, effectiveDueDay, 12, 0, 0, 0)
+        );
+        const invoiceNumber = `INV-${year}${String(month + 1).padStart(
+          2,
+          "0"
+        )}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const itemDescription = `${
+          contract.title || `Sustentação Mensal — ${contract.project.name}`
+        } (${monthYearLabel})`;
 
-        const linkRes = await createInfinitePayCheckoutLink({
-          orderNsu: invoiceNumber,
-          amountInCents: Math.round(amountNum * 100),
-          items: [
-            {
-              description: itemDescription,
-              price: Math.round(amountNum * 100),
-              quantity: 1,
-            },
-          ],
-          customer: {
-            name: contract.user.fullName || contract.user.companyName || "Cliente",
-            email: contract.user.email,
-            phone: contract.user.phone || undefined,
-          },
+        const asaasCustomerId = await ensureAsaasCustomer(contract.user);
+        const payment = await createAsaasPayment({
+          customer: asaasCustomerId,
+          billingType: "BOLETO",
+          value: amountNum,
+          dueDate,
+          description: itemDescription,
+          externalReference: invoiceNumber,
         });
+
+        const checkoutUrl =
+          payment.invoiceUrl ||
+          payment.bankSlipUrl ||
+          `${getAppBaseUrl()}/portal/dashboard`;
 
         await prisma.invoice.create({
           data: {
@@ -218,8 +299,15 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
             dueDate,
             totalAmount: amountNum,
             status: "PENDING",
-            gatewayPaymentId: linkRes.slug || invoiceNumber,
-            gatewayInvoiceUrl: linkRes.success && linkRes.url ? linkRes.url : null,
+            paymentMethod: "BOLETO",
+            asaasPaymentId: payment.asaasPaymentId,
+            billingType: "BOLETO",
+            checkoutUrl,
+            gatewayInvoiceUrl: checkoutUrl,
+            bankSlipUrl: payment.bankSlipUrl,
+            boletoBarcode: payment.boletoBarcode,
+            pixQrCode: payment.pixQrCode,
+            pixCopyPaste: payment.pixCopyPaste,
             userId: contract.userId,
             items: {
               create: [
@@ -232,10 +320,52 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
           },
         });
 
+        // Dispara e-mail oficial da fatura emitida
+        try {
+          const clientName =
+            contract.user.fullName || contract.user.companyName || "Cliente";
+          const recipients = [contract.user.email];
+          if (
+            contract.user.secondaryEmail &&
+            contract.user.secondaryEmail !== contract.user.email
+          ) {
+            recipients.push(contract.user.secondaryEmail);
+          }
+
+          const emailHtml = renderInvoiceEmailHtml({
+            clientName,
+            invoiceNumber,
+            totalAmount: amountNum,
+            dueDate: formatBrDate(dueDate),
+            items: [{ description: itemDescription, amount: amountNum }],
+            paymentUrl: checkoutUrl,
+            bankSlipUrl: payment.bankSlipUrl,
+            boletoBarcode: payment.boletoBarcode,
+            pixCopyPaste: payment.pixCopyPaste || undefined,
+          });
+
+          await sendTransactionalEmail({
+            from: EMAIL_FROM,
+            replyTo: REPLY_TO,
+            to: recipients,
+            subject: `Nova Fatura Disponível: #${invoiceNumber} (R$ ${amountNum
+              .toFixed(2)
+              .replace(".", ",")})`,
+            html: emailHtml,
+          });
+        } catch (mailErr) {
+          console.error(
+            `[Cron Lifecycle] Fatura #${invoiceNumber} gerada, mas falha no envio do e-mail:`,
+            mailErr
+          );
+        }
+
         generatedSustainability++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        errors.push(`Erro ao gerar fatura de sustentação (contrato ${contract.id}): ${msg}`);
+        errors.push(
+          `Erro ao gerar fatura de sustentação (contrato ${contract.id}): ${msg}`
+        );
       }
     }
   } catch (err) {
@@ -243,7 +373,7 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
     errors.push(`Erro ao buscar contratos SUSTAINABILITY: ${msg}`);
   }
 
-  // 2. Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (ou já vencidas)
+  // 2. Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) -> UNDEFINED (Pix/Cartão/Boleto)
   try {
     const dueInstallments = await prisma.contractInstallment.findMany({
       where: {
@@ -274,26 +404,24 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
         const invoiceNumber = `INV-${Date.now().toString().slice(-6)}-${Math.floor(
           100 + Math.random() * 900
         )}`;
-        const itemDescription = `${inst.description || `Parcela ${inst.installmentNumber}`} (${
-          inst.contract.project.name
-        })`;
+        const itemDescription = `${
+          inst.description || `Parcela ${inst.installmentNumber}`
+        } (${inst.contract.project.name})`;
 
-        const linkRes = await createInfinitePayCheckoutLink({
-          orderNsu: invoiceNumber,
-          amountInCents: Math.round(amountNum * 100),
-          items: [
-            {
-              description: itemDescription,
-              price: Math.round(amountNum * 100),
-              quantity: 1,
-            },
-          ],
-          customer: {
-            name: inst.contract.user.fullName || inst.contract.user.companyName || "Cliente",
-            email: inst.contract.user.email,
-            phone: inst.contract.user.phone || undefined,
-          },
+        const asaasCustomerId = await ensureAsaasCustomer(inst.contract.user);
+        const payment = await createAsaasPayment({
+          customer: asaasCustomerId,
+          billingType: "UNDEFINED",
+          value: amountNum,
+          dueDate: inst.scheduledDate,
+          description: itemDescription,
+          externalReference: invoiceNumber,
         });
+
+        const checkoutUrl =
+          payment.invoiceUrl ||
+          payment.bankSlipUrl ||
+          `${getAppBaseUrl()}/portal/dashboard`;
 
         await prisma.$transaction(async (tx) => {
           const createdInvoice = await tx.invoice.create({
@@ -302,8 +430,14 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
               dueDate: inst.scheduledDate,
               totalAmount: amountNum,
               status: "PENDING",
-              gatewayPaymentId: linkRes.slug || invoiceNumber,
-              gatewayInvoiceUrl: linkRes.success && linkRes.url ? linkRes.url : null,
+              asaasPaymentId: payment.asaasPaymentId,
+              billingType: "UNDEFINED",
+              checkoutUrl,
+              gatewayInvoiceUrl: checkoutUrl,
+              bankSlipUrl: payment.bankSlipUrl,
+              boletoBarcode: payment.boletoBarcode,
+              pixQrCode: payment.pixQrCode,
+              pixCopyPaste: payment.pixCopyPaste,
               userId: inst.contract.userId,
               items: {
                 create: [
@@ -331,6 +465,48 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
           }
         });
 
+        // Dispara e-mail oficial da fatura emitida
+        try {
+          const clientName =
+            inst.contract.user.fullName ||
+            inst.contract.user.companyName ||
+            "Cliente";
+          const recipients = [inst.contract.user.email];
+          if (
+            inst.contract.user.secondaryEmail &&
+            inst.contract.user.secondaryEmail !== inst.contract.user.email
+          ) {
+            recipients.push(inst.contract.user.secondaryEmail);
+          }
+
+          const emailHtml = renderInvoiceEmailHtml({
+            clientName,
+            invoiceNumber,
+            totalAmount: amountNum,
+            dueDate: formatBrDate(inst.scheduledDate),
+            items: [{ description: itemDescription, amount: amountNum }],
+            paymentUrl: checkoutUrl,
+            bankSlipUrl: payment.bankSlipUrl,
+            boletoBarcode: payment.boletoBarcode,
+            pixCopyPaste: payment.pixCopyPaste || undefined,
+          });
+
+          await sendTransactionalEmail({
+            from: EMAIL_FROM,
+            replyTo: REPLY_TO,
+            to: recipients,
+            subject: `Nova Fatura Disponível: #${invoiceNumber} (R$ ${amountNum
+              .toFixed(2)
+              .replace(".", ",")})`,
+            html: emailHtml,
+          });
+        } catch (mailErr) {
+          console.error(
+            `[Cron Lifecycle] Fatura #${invoiceNumber} gerada, mas falha no envio do e-mail:`,
+            mailErr
+          );
+        }
+
         generatedInstallments++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -348,8 +524,14 @@ async function generateUpcomingInvoices(now: Date, errors: string[]) {
 export async function GET(req: NextRequest) {
   // 1. Validação de segurança via CRON_SECRET
   const authHeader = req.headers.get("authorization");
-  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Acesso não autorizado." }, { status: 401 });
+  if (
+    !process.env.CRON_SECRET ||
+    authHeader !== `Bearer ${process.env.CRON_SECRET}`
+  ) {
+    return NextResponse.json(
+      { error: "Acesso não autorizado." },
+      { status: 401 }
+    );
   }
 
   const now = new Date();
@@ -367,15 +549,14 @@ export async function GET(req: NextRequest) {
 
   try {
     // =========================================================================
-    // ETAPA PRÉVIA: Geração automática de faturas mensais de sustentação e parcelas SCHEDULED
+    // ETAPA PRÉVIA: Geração automática de faturas no Asaas (Sustentação BOLETO + Parcelas UNDEFINED)
     // =========================================================================
     const generated = await generateUpcomingInvoices(now, results.errors);
     results.generatedSustainability = generated.generatedSustainability;
     results.generatedInstallments = generated.generatedInstallments;
 
     // =========================================================================
-    // BUSCA 0 (Abandono recente de checkout 3h - 24h):
-    // status PENDING, createdAt <= now - 3h e createdAt >= now - 24h, reminderSentAt == null
+    // BUSCA 0 (Abandono recente de checkout 3h - 24h)
     // =========================================================================
     const threeHoursAgo = new Date(now.getTime() - 3 * 60 * 60 * 1000);
     const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -397,8 +578,9 @@ export async function GET(req: NextRequest) {
 
     for (const inv of abandoned3HInvoices) {
       try {
-        const checkoutUrl = await ensureInvoiceCheckoutUrl(inv);
-        const clientName = inv.user.fullName || inv.user.companyName || "Cliente";
+        const assets = await ensureInvoiceAsaasAssets(inv);
+        const clientName =
+          inv.user.fullName || inv.user.companyName || "Cliente";
         const totalAmount = Number(inv.totalAmount);
         const dueDateFormatted = formatBrDate(inv.dueDate);
 
@@ -407,14 +589,22 @@ export async function GET(req: NextRequest) {
           invoiceNumber: inv.invoiceNumber,
           dueDate: dueDateFormatted,
           totalAmount,
-          items: inv.items.map((i) => ({ description: i.description, amount: Number(i.amount) })),
-          paymentUrl: checkoutUrl,
-          pixCopyPaste: inv.pixCopyPaste,
+          items: inv.items.map((i) => ({
+            description: i.description,
+            amount: Number(i.amount),
+          })),
+          paymentUrl: assets.checkoutUrl,
+          bankSlipUrl: assets.bankSlipUrl,
+          boletoBarcode: assets.boletoBarcode,
+          pixCopyPaste: assets.pixCopyPaste,
           stage: "ABANDONED_3H",
         });
 
         const recipients = [inv.user.email];
-        if (inv.user.secondaryEmail && inv.user.secondaryEmail !== inv.user.email) {
+        if (
+          inv.user.secondaryEmail &&
+          inv.user.secondaryEmail !== inv.user.email
+        ) {
           recipients.push(inv.user.secondaryEmail);
         }
 
@@ -422,7 +612,11 @@ export async function GET(req: NextRequest) {
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
-          subject: getInvoiceReminderSubject("ABANDONED_3H", inv.invoiceNumber, totalAmount),
+          subject: getInvoiceReminderSubject(
+            "ABANDONED_3H",
+            inv.invoiceNumber,
+            totalAmount
+          ),
           html: emailHtml,
         });
 
@@ -436,7 +630,9 @@ export async function GET(req: NextRequest) {
         results.abandoned3H++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.errors.push(`Erro ABANDONED_3H fatura #${inv.invoiceNumber}: ${msg}`);
+        results.errors.push(
+          `Erro ABANDONED_3H fatura #${inv.invoiceNumber}: ${msg}`
+        );
       }
     }
 
@@ -447,7 +643,7 @@ export async function GET(req: NextRequest) {
     const range3DaysAgo = getBrasiliaDayRange(-3, now);
 
     // =========================================================================
-    // BUSCA 1 (5 dias antes): status PENDING onde dueDate == NOW + 5 dias e reminder5DaysSent == false
+    // BUSCA 1 (5 dias antes)
     // =========================================================================
     const upcomingInvoices = await prisma.invoice.findMany({
       where: {
@@ -466,8 +662,9 @@ export async function GET(req: NextRequest) {
 
     for (const inv of upcomingInvoices) {
       try {
-        const checkoutUrl = await ensureInvoiceCheckoutUrl(inv);
-        const clientName = inv.user.fullName || inv.user.companyName || "Cliente";
+        const assets = await ensureInvoiceAsaasAssets(inv);
+        const clientName =
+          inv.user.fullName || inv.user.companyName || "Cliente";
         const totalAmount = Number(inv.totalAmount);
         const dueDateFormatted = formatBrDate(inv.dueDate);
 
@@ -476,14 +673,22 @@ export async function GET(req: NextRequest) {
           invoiceNumber: inv.invoiceNumber,
           dueDate: dueDateFormatted,
           totalAmount,
-          items: inv.items.map((i) => ({ description: i.description, amount: Number(i.amount) })),
-          paymentUrl: checkoutUrl,
-          pixCopyPaste: inv.pixCopyPaste,
+          items: inv.items.map((i) => ({
+            description: i.description,
+            amount: Number(i.amount),
+          })),
+          paymentUrl: assets.checkoutUrl,
+          bankSlipUrl: assets.bankSlipUrl,
+          boletoBarcode: assets.boletoBarcode,
+          pixCopyPaste: assets.pixCopyPaste,
           stage: "UPCOMING_5D",
         });
 
         const recipients = [inv.user.email];
-        if (inv.user.secondaryEmail && inv.user.secondaryEmail !== inv.user.email) {
+        if (
+          inv.user.secondaryEmail &&
+          inv.user.secondaryEmail !== inv.user.email
+        ) {
           recipients.push(inv.user.secondaryEmail);
         }
 
@@ -491,7 +696,11 @@ export async function GET(req: NextRequest) {
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
-          subject: getInvoiceReminderSubject("UPCOMING_5D", inv.invoiceNumber, totalAmount),
+          subject: getInvoiceReminderSubject(
+            "UPCOMING_5D",
+            inv.invoiceNumber,
+            totalAmount
+          ),
           html: emailHtml,
         });
 
@@ -506,12 +715,14 @@ export async function GET(req: NextRequest) {
         results.upcoming5D++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.errors.push(`Erro UPCOMING_5D fatura #${inv.invoiceNumber}: ${msg}`);
+        results.errors.push(
+          `Erro UPCOMING_5D fatura #${inv.invoiceNumber}: ${msg}`
+        );
       }
     }
 
     // =========================================================================
-    // BUSCA 2 (Vence hoje): status PENDING onde dueDate == TODAY e dueTodaySentAt == null
+    // BUSCA 2 (Vence hoje)
     // =========================================================================
     const dueTodayInvoices = await prisma.invoice.findMany({
       where: {
@@ -530,8 +741,9 @@ export async function GET(req: NextRequest) {
 
     for (const inv of dueTodayInvoices) {
       try {
-        const checkoutUrl = await ensureInvoiceCheckoutUrl(inv);
-        const clientName = inv.user.fullName || inv.user.companyName || "Cliente";
+        const assets = await ensureInvoiceAsaasAssets(inv);
+        const clientName =
+          inv.user.fullName || inv.user.companyName || "Cliente";
         const totalAmount = Number(inv.totalAmount);
         const dueDateFormatted = formatBrDate(inv.dueDate);
 
@@ -540,14 +752,22 @@ export async function GET(req: NextRequest) {
           invoiceNumber: inv.invoiceNumber,
           dueDate: dueDateFormatted,
           totalAmount,
-          items: inv.items.map((i) => ({ description: i.description, amount: Number(i.amount) })),
-          paymentUrl: checkoutUrl,
-          pixCopyPaste: inv.pixCopyPaste,
+          items: inv.items.map((i) => ({
+            description: i.description,
+            amount: Number(i.amount),
+          })),
+          paymentUrl: assets.checkoutUrl,
+          bankSlipUrl: assets.bankSlipUrl,
+          boletoBarcode: assets.boletoBarcode,
+          pixCopyPaste: assets.pixCopyPaste,
           stage: "DUE_TODAY",
         });
 
         const recipients = [inv.user.email];
-        if (inv.user.secondaryEmail && inv.user.secondaryEmail !== inv.user.email) {
+        if (
+          inv.user.secondaryEmail &&
+          inv.user.secondaryEmail !== inv.user.email
+        ) {
           recipients.push(inv.user.secondaryEmail);
         }
 
@@ -555,7 +775,11 @@ export async function GET(req: NextRequest) {
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
-          subject: getInvoiceReminderSubject("DUE_TODAY", inv.invoiceNumber, totalAmount),
+          subject: getInvoiceReminderSubject(
+            "DUE_TODAY",
+            inv.invoiceNumber,
+            totalAmount
+          ),
           html: emailHtml,
         });
 
@@ -570,13 +794,14 @@ export async function GET(req: NextRequest) {
         results.dueToday++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.errors.push(`Erro DUE_TODAY fatura #${inv.invoiceNumber}: ${msg}`);
+        results.errors.push(
+          `Erro DUE_TODAY fatura #${inv.invoiceNumber}: ${msg}`
+        );
       }
     }
 
     // =========================================================================
-    // BUSCA 3 (1 dia vencida): onde dueDate == YESTERDAY e overdueSentAt == null
-    // Atualiza status para OVERDUE, despacha e-mail para o cliente e alerta dark para admin
+    // BUSCA 3 (1 dia vencida)
     // =========================================================================
     const overdue1DInvoices = await prisma.invoice.findMany({
       where: {
@@ -595,8 +820,9 @@ export async function GET(req: NextRequest) {
 
     for (const inv of overdue1DInvoices) {
       try {
-        const checkoutUrl = await ensureInvoiceCheckoutUrl(inv);
-        const clientName = inv.user.fullName || inv.user.companyName || "Cliente";
+        const assets = await ensureInvoiceAsaasAssets(inv);
+        const clientName =
+          inv.user.fullName || inv.user.companyName || "Cliente";
         const totalAmount = Number(inv.totalAmount);
         const dueDateFormatted = formatBrDate(inv.dueDate);
         const projectName =
@@ -604,20 +830,27 @@ export async function GET(req: NextRequest) {
           inv.items[0]?.description ||
           "Plataforma Web MindSite";
 
-        // 1. E-mail de cobrança para o cliente (Tema Claro)
         const clientEmailHtml = renderInvoiceReminderEmailHtml({
           clientName,
           invoiceNumber: inv.invoiceNumber,
           dueDate: dueDateFormatted,
           totalAmount,
-          items: inv.items.map((i) => ({ description: i.description, amount: Number(i.amount) })),
-          paymentUrl: checkoutUrl,
-          pixCopyPaste: inv.pixCopyPaste,
+          items: inv.items.map((i) => ({
+            description: i.description,
+            amount: Number(i.amount),
+          })),
+          paymentUrl: assets.checkoutUrl,
+          bankSlipUrl: assets.bankSlipUrl,
+          boletoBarcode: assets.boletoBarcode,
+          pixCopyPaste: assets.pixCopyPaste,
           stage: "OVERDUE_1D",
         });
 
         const recipients = [inv.user.email];
-        if (inv.user.secondaryEmail && inv.user.secondaryEmail !== inv.user.email) {
+        if (
+          inv.user.secondaryEmail &&
+          inv.user.secondaryEmail !== inv.user.email
+        ) {
           recipients.push(inv.user.secondaryEmail);
         }
 
@@ -625,11 +858,14 @@ export async function GET(req: NextRequest) {
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
-          subject: getInvoiceReminderSubject("OVERDUE_1D", inv.invoiceNumber, totalAmount),
+          subject: getInvoiceReminderSubject(
+            "OVERDUE_1D",
+            inv.invoiceNumber,
+            totalAmount
+          ),
           html: clientEmailHtml,
         });
 
-        // 2. Alerta interno administrativo para contato@mindsite.com.br (Tema Dark)
         const adminEmailHtml = renderAdminInvoiceOverdueEmailHtml({
           clientName,
           document: inv.user.document,
@@ -656,7 +892,6 @@ export async function GET(req: NextRequest) {
           html: adminEmailHtml,
         });
 
-        // 3. Atualiza status no banco e timestamps de auditoria
         await prisma.invoice.update({
           where: { id: inv.id },
           data: {
@@ -671,12 +906,14 @@ export async function GET(req: NextRequest) {
         results.adminAlerts++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.errors.push(`Erro OVERDUE_1D fatura #${inv.invoiceNumber}: ${msg}`);
+        results.errors.push(
+          `Erro OVERDUE_1D fatura #${inv.invoiceNumber}: ${msg}`
+        );
       }
     }
 
     // =========================================================================
-    // BUSCA 4 (3+ dias vencida): dueDate <= NOW - 3 dias, status OVERDUE e criticalOverdueSentAt == null
+    // BUSCA 4 (3+ dias vencida)
     // =========================================================================
     const criticalOverdueInvoices = await prisma.invoice.findMany({
       where: {
@@ -694,8 +931,9 @@ export async function GET(req: NextRequest) {
 
     for (const inv of criticalOverdueInvoices) {
       try {
-        const checkoutUrl = await ensureInvoiceCheckoutUrl(inv);
-        const clientName = inv.user.fullName || inv.user.companyName || "Cliente";
+        const assets = await ensureInvoiceAsaasAssets(inv);
+        const clientName =
+          inv.user.fullName || inv.user.companyName || "Cliente";
         const totalAmount = Number(inv.totalAmount);
         const dueDateFormatted = formatBrDate(inv.dueDate);
 
@@ -704,14 +942,22 @@ export async function GET(req: NextRequest) {
           invoiceNumber: inv.invoiceNumber,
           dueDate: dueDateFormatted,
           totalAmount,
-          items: inv.items.map((i) => ({ description: i.description, amount: Number(i.amount) })),
-          paymentUrl: checkoutUrl,
-          pixCopyPaste: inv.pixCopyPaste,
+          items: inv.items.map((i) => ({
+            description: i.description,
+            amount: Number(i.amount),
+          })),
+          paymentUrl: assets.checkoutUrl,
+          bankSlipUrl: assets.bankSlipUrl,
+          boletoBarcode: assets.boletoBarcode,
+          pixCopyPaste: assets.pixCopyPaste,
           stage: "OVERDUE_3D",
         });
 
         const recipients = [inv.user.email];
-        if (inv.user.secondaryEmail && inv.user.secondaryEmail !== inv.user.email) {
+        if (
+          inv.user.secondaryEmail &&
+          inv.user.secondaryEmail !== inv.user.email
+        ) {
           recipients.push(inv.user.secondaryEmail);
         }
 
@@ -719,7 +965,11 @@ export async function GET(req: NextRequest) {
           from: EMAIL_FROM,
           replyTo: REPLY_TO,
           to: recipients,
-          subject: getInvoiceReminderSubject("OVERDUE_3D", inv.invoiceNumber, totalAmount),
+          subject: getInvoiceReminderSubject(
+            "OVERDUE_3D",
+            inv.invoiceNumber,
+            totalAmount
+          ),
           html: emailHtml,
         });
 
@@ -735,7 +985,9 @@ export async function GET(req: NextRequest) {
         results.criticalOverdue3D++;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.errors.push(`Erro OVERDUE_3D fatura #${inv.invoiceNumber}: ${msg}`);
+        results.errors.push(
+          `Erro OVERDUE_3D fatura #${inv.invoiceNumber}: ${msg}`
+        );
       }
     }
 
@@ -749,6 +1001,9 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erro desconhecido";
     console.error("[Cron Invoices Lifecycle] Erro geral na execução:", message);
-    return NextResponse.json({ error: message, details: results }, { status: 500 });
+    return NextResponse.json(
+      { error: message, details: results },
+      { status: 500 }
+    );
   }
 }

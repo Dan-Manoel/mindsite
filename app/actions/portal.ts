@@ -4,11 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { TicketCategory, InvoiceStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
+import {
+  ensureAsaasCustomer,
+  createAsaasPayment,
+  type AsaasBillingType,
+} from "@/lib/payment/asaas";
 import { createAdminClient, supabaseAdmin } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit";
 import { getAutentiqueDocument } from "@/lib/integrations/autentique";
-import { isDateStrictlyOverdue, isDateDueToday } from "@/lib/utils";
+import { isDateStrictlyOverdue, isDateDueToday, getAppBaseUrl } from "@/lib/utils";
 
 export async function getClientDashboardData() {
   const supabase = await createClient();
@@ -110,7 +114,12 @@ export async function getClientDashboardData() {
     status: true,
     paidAt: true,
     receiptUrl: true,
+    asaasPaymentId: true,
+    billingType: true,
+    checkoutUrl: true,
     gatewayInvoiceUrl: true,
+    bankSlipUrl: true,
+    boletoBarcode: true,
     pixCopyPaste: true,
     pixQrCode: true,
     items: {
@@ -446,7 +455,11 @@ export async function getClientDashboardData() {
           totalAmount: Number(openInvoice.totalAmount),
           pixCopyPaste: openInvoice.pixCopyPaste,
           pixQrCode: openInvoice.pixQrCode,
-          gatewayInvoiceUrl: openInvoice.gatewayInvoiceUrl,
+          checkoutUrl: openInvoice.checkoutUrl || openInvoice.gatewayInvoiceUrl,
+          gatewayInvoiceUrl: openInvoice.checkoutUrl || openInvoice.gatewayInvoiceUrl,
+          bankSlipUrl: openInvoice.bankSlipUrl || null,
+          boletoBarcode: openInvoice.boletoBarcode || null,
+          billingType: openInvoice.billingType || null,
           status: isDateStrictlyOverdue(openInvoice.dueDate)
             ? "OVERDUE"
             : openInvoice.status === "OVERDUE"
@@ -492,7 +505,9 @@ export async function getClientDashboardData() {
         status: isInvOverdue ? "OVERDUE" : inv.status === "OVERDUE" ? "PENDING" : inv.status,
         paidAt: inv.paidAt ? inv.paidAt.toISOString() : null,
         receiptUrl: inv.receiptUrl || null,
-        gatewayInvoiceUrl: inv.gatewayInvoiceUrl || null,
+        checkoutUrl: inv.checkoutUrl || inv.gatewayInvoiceUrl || null,
+        gatewayInvoiceUrl: inv.checkoutUrl || inv.gatewayInvoiceUrl || null,
+        bankSlipUrl: inv.bankSlipUrl || null,
       };
     }),
   };
@@ -798,8 +813,11 @@ export async function clientSelfIssueInvoiceAction(payload: {
       select: {
         id: true,
         fullName: true,
+        companyName: true,
         email: true,
         phone: true,
+        document: true,
+        asaasCustomerId: true,
         invoices: {
           where: { status: "PENDING" },
           take: 10,
@@ -912,26 +930,41 @@ export async function clientSelfIssueInvoiceAction(payload: {
   const isOverdue = isDateStrictlyOverdue(dueDate);
   const initialStatus: InvoiceStatus = isOverdue ? "OVERDUE" : "PENDING";
 
-  // 4. Comunica com a InfinitePay para gerar o link oficial de checkout
-  const checkoutRes = await createInfinitePayCheckoutLink({
-    orderNsu: invoiceNumber,
-    amountInCents: Math.round(totalAmount * 100),
-    items: itemsToBill.map((item) => ({
-      description: item.description,
-      price: Math.round(item.amount * 100),
-      quantity: 1,
-    })),
-    customer: {
-      name: client.fullName || "Cliente",
-      email: client.email,
-      phone: client.phone || undefined,
-    },
-  });
+  // Regra de negócio Asaas: exclusivamente sustentação mensal -> BOLETO (DDA + Pix);
+  // parcelas/setup/combo -> UNDEFINED (cliente escolhe Pix, Cartão ou Boleto)
+  const isOnlySustainability =
+    Boolean(payload.includeSustainability) &&
+    selectedInstallmentsList.length === 0 &&
+    !payload.includeCurrentInvoice;
+  const billingType: AsaasBillingType = isOnlySustainability
+    ? "BOLETO"
+    : "UNDEFINED";
+
+  // 4. Garante cliente e gera cobrança oficial no Asaas API v3
+  let asaasCustomerId: string;
+  let asaasPayment;
+  try {
+    asaasCustomerId = await ensureAsaasCustomer(client);
+    asaasPayment = await createAsaasPayment({
+      customer: asaasCustomerId,
+      billingType,
+      value: totalAmount,
+      dueDate,
+      description: itemsToBill.map((item) => item.description).join(" | "),
+      externalReference: invoiceNumber,
+    });
+  } catch (asaasErr: unknown) {
+    const message =
+      asaasErr instanceof Error
+        ? asaasErr.message
+        : "Não foi possível gerar a cobrança no Asaas.";
+    return { success: false, error: message };
+  }
 
   const checkoutUrl =
-    checkoutRes.success && checkoutRes.url
-      ? checkoutRes.url
-      : `https://pay.infinitepay.io/checkout/${invoiceNumber}`;
+    asaasPayment.invoiceUrl ||
+    asaasPayment.bankSlipUrl ||
+    `${getAppBaseUrl()}/portal/dashboard`;
 
   // 5. Salva a fatura no Prisma e vincula as parcelas dentro de uma transação resiliente
   const invoice = await prisma.$transaction(
@@ -942,9 +975,15 @@ export async function clientSelfIssueInvoiceAction(payload: {
           dueDate,
           totalAmount: Number(totalAmount),
           status: initialStatus,
-          paymentMethod: payload.paymentMethod === "BOLETO" ? "BOLETO" : "PIX",
-          gatewayPaymentId: checkoutRes.slug || invoiceNumber,
+          paymentMethod: billingType === "BOLETO" ? "BOLETO" : "PIX",
+          asaasPaymentId: asaasPayment.asaasPaymentId,
+          billingType,
+          checkoutUrl,
           gatewayInvoiceUrl: checkoutUrl,
+          bankSlipUrl: asaasPayment.bankSlipUrl,
+          boletoBarcode: asaasPayment.boletoBarcode,
+          pixQrCode: asaasPayment.pixQrCode,
+          pixCopyPaste: asaasPayment.pixCopyPaste,
           userId: client.id,
           items: {
             create: itemsToBill.map((item) => ({
@@ -956,7 +995,10 @@ export async function clientSelfIssueInvoiceAction(payload: {
         select: {
           id: true,
           invoiceNumber: true,
+          checkoutUrl: true,
           gatewayInvoiceUrl: true,
+          bankSlipUrl: true,
+          boletoBarcode: true,
           pixQrCode: true,
           pixCopyPaste: true,
           items: {
@@ -992,10 +1034,11 @@ export async function clientSelfIssueInvoiceAction(payload: {
     success: true,
     invoiceId: invoice.id,
     invoiceNumber: invoice.invoiceNumber,
-    orderNsu: invoice.invoiceNumber,
-    checkoutUrl: invoice.gatewayInvoiceUrl,
+    checkoutUrl: invoice.checkoutUrl || invoice.gatewayInvoiceUrl,
+    bankSlipUrl: invoice.bankSlipUrl,
     pixQrCode: invoice.pixQrCode,
     pixCopyPaste: invoice.pixCopyPaste,
+    boletoBarcode: invoice.boletoBarcode,
   };
 }
 

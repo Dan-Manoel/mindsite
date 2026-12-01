@@ -19,6 +19,8 @@ export interface InvoiceReminderProps {
   totalAmount: number;
   items: InvoiceReminderItem[];
   paymentUrl: string;
+  bankSlipUrl?: string | null;
+  boletoBarcode?: string | null;
   pixCopyPaste?: string | null;
   stage: InvoiceReminderStage;
   mindsitePhone?: string;
@@ -48,7 +50,7 @@ function getStageMetadata(
         badgeBg: "rgba(0, 43, 186, 0.08)",
         badgeBorder: "rgba(0, 43, 186, 0.25)",
         heading: "Fatura Disponível para Pagamento",
-        messageText: `Olá, <strong style="color: #0f0f0f;">${clientName}</strong>. Identificamos que a sua fatura #${invoiceNumber} foi gerada para liquidação e aguarda confirmação de pagamento. Para sua comodidade e continuidade dos serviços, você pode liquidá-la diretamente via Pix Copia e Cola ou Cartão de Crédito pelo link seguro abaixo.`,
+        messageText: `Olá, <strong style="color: #0f0f0f;">${clientName}</strong>. Identificamos que a sua fatura #${invoiceNumber} foi gerada para liquidação e aguarda confirmação de pagamento. Para sua comodidade e continuidade dos serviços, você pode liquidá-la diretamente via Pix, Cartão de Crédito ou Boleto pelo link seguro abaixo.`,
         dueBoxAccent: "#002bba",
         subjectPrefix: "Lembrete: Fatura Disponível",
       };
@@ -59,7 +61,7 @@ function getStageMetadata(
         badgeBg: "rgba(0, 43, 186, 0.08)",
         badgeBorder: "rgba(0, 43, 186, 0.25)",
         heading: "Lembrete de Vencimento",
-        messageText: `Olá, <strong style="color: #0f0f0f;">${clientName}</strong>. Gostaríamos de lembrar que sua fatura vence em 5 dias. Para sua comodidade e continuidade dos serviços de sustentação, você já pode realizar a liquidação antecipada via Cartão de Crédito ou Pix.`,
+        messageText: `Olá, <strong style="color: #0f0f0f;">${clientName}</strong>. Gostaríamos de lembrar que sua fatura vence em 5 dias. Para sua comodidade e continuidade dos serviços de sustentação, você já pode realizar a liquidação antecipada via Pix, Cartão de Crédito ou Boleto.`,
         dueBoxAccent: "#002bba",
         subjectPrefix: "Lembrete de Vencimento",
       };
@@ -256,16 +258,51 @@ export function renderInvoiceReminderEmailHtml(params: InvoiceReminderProps): st
           </tr>
         </table>
 
-        <!-- Botão Primário em Destaque: PAGAR COM CARTÃO OU PIX -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+        <!-- Botão Primário em Destaque: PAGAR FATURA -->
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: ${params.bankSlipUrl ? "14px" : "24px"};">
           <tr>
             <td align="center">
               <a href="${params.paymentUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #002bba; color: #ffffff; padding: 16px 24px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 6px; text-align: center; box-shadow: 0 4px 16px rgba(0, 43, 186, 0.25);">
-                PAGAR COM CARTÃO OU PIX &nbsp;→
+                PAGAR FATURA (PIX, CARTÃO OU BOLETO) &nbsp;→
               </a>
             </td>
           </tr>
         </table>
+
+        <!-- Botão Secundário: Download do Boleto PDF (quando disponível) -->
+        ${
+          params.bankSlipUrl
+            ? `
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+          <tr>
+            <td align="center">
+              <a href="${params.bankSlipUrl}" target="_blank" rel="noopener noreferrer" style="display: block; width: 100%; box-sizing: border-box; background-color: #ffffff; color: #002bba; border: 1px solid #002bba; padding: 13px 20px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 6px; text-align: center;">
+                BAIXAR BOLETO (PDF) &nbsp;→
+              </a>
+            </td>
+          </tr>
+        </table>`
+            : ""
+        }
+
+        <!-- Linha Digitável do Boleto (quando disponível) -->
+        ${
+          params.boletoBarcode
+            ? `
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f9f7f7; border: 1px dashed #d1d5db; border-radius: 6px; margin-bottom: 18px;">
+          <tr>
+            <td style="padding: 16px;">
+              <span style="display: block; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #374151; letter-spacing: 0.08em; margin-bottom: 8px;">
+                LINHA DIGITÁVEL DO BOLETO:
+              </span>
+              <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; line-height: 1.45; color: #1f2937; word-break: break-all; border-radius: 4px;">
+                ${params.boletoBarcode}
+              </div>
+            </td>
+          </tr>
+        </table>`
+            : ""
+        }
 
         <!-- Código Pix Copia e Cola em Bloco Mono Destacado caso exista -->
         ${params.pixCopyPaste

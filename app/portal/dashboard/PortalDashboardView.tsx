@@ -233,7 +233,11 @@ interface PortalProps {
       totalAmount: number;
       pixCopyPaste: string | null;
       pixQrCode: string | null;
+      checkoutUrl?: string | null;
       gatewayInvoiceUrl: string | null;
+      bankSlipUrl?: string | null;
+      boletoBarcode?: string | null;
+      billingType?: string | null;
       status?: string;
       items: Array<{ id: string; description: string; amount: number }>;
     } | null;
@@ -310,6 +314,15 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
   );
   const [isConsolidating, setIsConsolidating] = useState(false);
   const [isInvoiceDetailsModalOpen, setIsInvoiceDetailsModalOpen] = useState(false);
+  const [copiedField, setCopiedField] = useState<"pix" | "boleto" | null>(null);
+
+  const handleCopyText = (text: string, field: "pix" | "boleto") => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => {
+      setCopiedField((curr) => (curr === field ? null : curr));
+    }, 2500);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -347,7 +360,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
       if (res.success && res.checkoutUrl) {
         setSelectedInstallments([]);
         setIncludeSustainability(false);
-        // Redirecionamento automático imediato para o checkout seguro da InfinitePay
+        // Redirecionamento automático imediato para o checkout oficial do Asaas
         window.location.href = res.checkoutUrl;
       } else {
         alert(res.error || "Erro ao gerar fatura e link de pagamento.");
@@ -2149,14 +2162,65 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                           />
                           <button
                             type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(data.activeInvoice!.pixCopyPaste!);
-                              alert("Código Pix copiado!");
-                            }}
+                            onClick={() =>
+                              handleCopyText(data.activeInvoice!.pixCopyPaste!, "pix")
+                            }
                             className="btn btn-default-icon btn-default-accent"
                             style={{ height: "4.2rem", padding: "0 1.6rem", fontSize: "1.2rem", whiteSpace: "nowrap" }}
                           >
-                            Copiar Pix
+                            {copiedField === "pix" ? "✓ Copiado!" : "Copiar Pix"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {data.activeInvoice.boletoBarcode && (
+                      <div style={{ marginTop: "1.6rem" }}>
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: "1.1rem",
+                            fontFamily: "var(--_font-accent)",
+                            color: "var(--t-muted)",
+                            textTransform: "uppercase",
+                            marginBottom: "0.6rem",
+                          }}
+                        >
+                          Linha Digitável do Boleto:
+                        </span>
+                        <div style={{ display: "flex", gap: "1rem" }}>
+                          <input
+                            type="text"
+                            readOnly
+                            value={data.activeInvoice.boletoBarcode}
+                            style={{
+                              width: "100%",
+                              height: "4.2rem",
+                              padding: "0 1.2rem",
+                              backgroundColor: "var(--base-tint)",
+                              border: "1px solid var(--st-medium)",
+                              color: "var(--t-bright)",
+                              fontFamily: "var(--_font-accent)",
+                              fontSize: "1.2rem",
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyText(data.activeInvoice!.boletoBarcode!, "boleto")
+                            }
+                            className="btn btn-default-icon btn-default-outline"
+                            style={{
+                              height: "4.2rem",
+                              padding: "0 1.6rem",
+                              fontSize: "1.2rem",
+                              whiteSpace: "nowrap",
+                              borderColor: "var(--st-medium)",
+                              color: "var(--t-bright)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {copiedField === "boleto" ? "✓ Copiado!" : "Copiar Linha"}
                           </button>
                         </div>
                       </div>
@@ -2171,9 +2235,9 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                         gap: "1.2rem",
                       }}
                     >
-                      {data.activeInvoice.gatewayInvoiceUrl && (
+                      {(data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl) && (
                         <a
-                          href={data.activeInvoice.gatewayInvoiceUrl}
+                          href={data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-default-icon btn-default-accent"
@@ -2189,7 +2253,31 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                             fontWeight: 700,
                           }}
                         >
-                          💳 Pagar no Checkout InfinitePay (Pix ou Cartão) ➔
+                          PAGAR AGORA (PIX / CARTÃO / BOLETO) →
+                        </a>
+                      )}
+                      {data.activeInvoice.bankSlipUrl && (
+                        <a
+                          href={data.activeInvoice.bankSlipUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-default-icon btn-default-outline"
+                          style={{
+                            height: "4.8rem",
+                            padding: "0 2.2rem",
+                            fontSize: "1.3rem",
+                            fontFamily: "var(--_font-accent)",
+                            fontWeight: 700,
+                            borderColor: "var(--st-medium)",
+                            color: "var(--t-bright)",
+                            textDecoration: "none",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.8rem",
+                            borderRadius: "0.2rem",
+                          }}
+                        >
+                          ⬇ Baixar Boleto (PDF)
                         </a>
                       )}
                       <button
@@ -2522,7 +2610,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     >
                       {isConsolidating
                         ? "Gerando checkout seguro..."
-                        : "PAGAR AGORA (PIX / CARTÃO) →"}
+                        : "PAGAR AGORA (PIX / CARTÃO / BOLETO) →"}
                     </button>
                   </div>
                 </div>
@@ -3787,7 +3875,134 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "1.5rem", flexWrap: "wrap", marginTop: "2rem" }}>
+            {/* Códigos de Pagamento (Pix Copia e Cola + Linha Digitável do Boleto) */}
+            {(data.activeInvoice.pixCopyPaste || data.activeInvoice.boletoBarcode) && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "1.4rem", marginBottom: "2rem" }}>
+                {data.activeInvoice.pixCopyPaste && (
+                  <div
+                    style={{
+                      padding: "1.4rem",
+                      backgroundColor: "var(--base)",
+                      border: "1px dashed var(--st-medium)",
+                      borderRadius: "0.3rem",
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: "block",
+                        fontSize: "1.1rem",
+                        fontFamily: "var(--_font-accent)",
+                        color: "var(--t-muted)",
+                        textTransform: "uppercase",
+                        marginBottom: "0.6rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Pix Copia e Cola
+                    </span>
+                    <div style={{ display: "flex", gap: "0.8rem", alignItems: "center" }}>
+                      <input
+                        type="text"
+                        readOnly
+                        value={data.activeInvoice.pixCopyPaste}
+                        style={{
+                          flex: 1,
+                          height: "3.8rem",
+                          padding: "0 1rem",
+                          backgroundColor: "var(--base-tint)",
+                          border: "1px solid var(--st-medium)",
+                          color: "var(--t-bright)",
+                          fontFamily: "var(--_font-accent)",
+                          fontSize: "1.15rem",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(data.activeInvoice!.pixCopyPaste!, "pix")}
+                        style={{
+                          height: "3.8rem",
+                          padding: "0 1.4rem",
+                          backgroundColor: copiedField === "pix" ? "#10b981" : "var(--accent)",
+                          color: "#ffffff",
+                          border: "none",
+                          borderRadius: "0.2rem",
+                          fontFamily: "var(--_font-accent)",
+                          fontSize: "1.15rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {copiedField === "pix" ? "✓ Copiado!" : "Copiar Pix"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {data.activeInvoice.boletoBarcode && (
+                  <div
+                    style={{
+                      padding: "1.4rem",
+                      backgroundColor: "var(--base)",
+                      border: "1px dashed var(--st-medium)",
+                      borderRadius: "0.3rem",
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: "block",
+                        fontSize: "1.1rem",
+                        fontFamily: "var(--_font-accent)",
+                        color: "var(--t-muted)",
+                        textTransform: "uppercase",
+                        marginBottom: "0.6rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Linha Digitável do Boleto
+                    </span>
+                    <div style={{ display: "flex", gap: "0.8rem", alignItems: "center" }}>
+                      <input
+                        type="text"
+                        readOnly
+                        value={data.activeInvoice.boletoBarcode}
+                        style={{
+                          flex: 1,
+                          height: "3.8rem",
+                          padding: "0 1rem",
+                          backgroundColor: "var(--base-tint)",
+                          border: "1px solid var(--st-medium)",
+                          color: "var(--t-bright)",
+                          fontFamily: "var(--_font-accent)",
+                          fontSize: "1.15rem",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(data.activeInvoice!.boletoBarcode!, "boleto")}
+                        style={{
+                          height: "3.8rem",
+                          padding: "0 1.4rem",
+                          backgroundColor: copiedField === "boleto" ? "#10b981" : "var(--base-tint)",
+                          color: copiedField === "boleto" ? "#ffffff" : "var(--t-bright)",
+                          border: `1px solid ${copiedField === "boleto" ? "#10b981" : "var(--st-medium)"}`,
+                          borderRadius: "0.2rem",
+                          fontFamily: "var(--_font-accent)",
+                          fontSize: "1.15rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {copiedField === "boleto" ? "✓ Copiado!" : "Copiar Linha"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "1.2rem", flexWrap: "wrap", marginTop: "2rem" }}>
               <button
                 type="button"
                 onClick={() => setIsInvoiceDetailsModalOpen(false)}
@@ -3803,9 +4018,32 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
               >
                 Fechar
               </button>
-              {data.activeInvoice.gatewayInvoiceUrl && (
+              {data.activeInvoice.bankSlipUrl && (
                 <a
-                  href={data.activeInvoice.gatewayInvoiceUrl}
+                  href={data.activeInvoice.bankSlipUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-default-icon btn-default-outline"
+                  style={{
+                    height: "4.4rem",
+                    padding: "0 2rem",
+                    fontSize: "1.2rem",
+                    fontFamily: "var(--_font-accent)",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    borderColor: "var(--accent)",
+                    color: "var(--accent)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.8rem",
+                  }}
+                >
+                  ⬇ Baixar Boleto (PDF)
+                </a>
+              )}
+              {(data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl) && (
+                <a
+                  href={data.activeInvoice.checkoutUrl || data.activeInvoice.gatewayInvoiceUrl || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-default-icon btn-default-accent"
@@ -3821,7 +4059,7 @@ export default function PortalDashboardView({ data, isFirstLogin }: PortalProps)
                     gap: "0.8rem",
                   }}
                 >
-                  💳 Pagar no Checkout InfinitePay (Pix ou Cartão) ➔
+                  PAGAR AGORA (PIX / CARTÃO / BOLETO) →
                 </a>
               )}
             </div>

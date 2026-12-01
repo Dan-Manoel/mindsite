@@ -9,6 +9,7 @@ import {
   settleInstallmentManuallyAction,
   settleInvoiceManuallyAction,
   resendInvoiceEmailAction,
+  cancelInvoiceAction,
   addProjectToClientAction,
   addInstallmentToContractAction,
   resetClientPasswordAction,
@@ -51,7 +52,9 @@ interface ClientInvoiceItem {
   status: string;
   paidAt?: string | null;
   receiptUrl?: string | null;
+  checkoutUrl?: string | null;
   gatewayInvoiceUrl?: string | null;
+  bankSlipUrl?: string | null;
 }
 
 interface ContractItem {
@@ -121,6 +124,7 @@ interface ProjectItem {
   const [invoicePaymentDate, setInvoicePaymentDate] = useState("");
   const [invoicePaymentMethod, setInvoicePaymentMethod] = useState<PaymentMethod>("PIX");
   const [resendingInvoiceId, setResendingInvoiceId] = useState<string | null>(null);
+  const [cancellingInvoiceId, setCancellingInvoiceId] = useState<string | null>(null);
 
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -363,6 +367,27 @@ interface ProjectItem {
       showNotification(msg, "error");
     } finally {
       setResendingInvoiceId(null);
+    }
+  };
+
+  const handleCancelInvoice = async (invoiceId: string, invoiceNumber: string) => {
+    if (!window.confirm(`Deseja realmente cancelar a fatura #${invoiceNumber}? Ela também será removida no Asaas.`)) {
+      return;
+    }
+    setCancellingInvoiceId(invoiceId);
+    try {
+      const res = await cancelInvoiceAction(invoiceId);
+      if (res.success) {
+        showNotification(res.message || "Fatura cancelada com sucesso!");
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Falha ao cancelar fatura.", "error");
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro ao cancelar fatura.";
+      showNotification(msg, "error");
+    } finally {
+      setCancellingInvoiceId(null);
     }
   };
 
@@ -1579,11 +1604,48 @@ interface ProjectItem {
                                   >
                                     {resendingInvoiceId === inv.id ? "Enviando..." : "Reenviar E-mail"}
                                   </button>
+                                  <button
+                                    type="button"
+                                    disabled={isPending || cancellingInvoiceId === inv.id}
+                                    onClick={() => handleCancelInvoice(inv.id, inv.invoiceNumber)}
+                                    style={{
+                                      padding: "0.4rem 0.9rem",
+                                      fontSize: "1rem",
+                                      backgroundColor: "rgba(239, 68, 68, 0.1)",
+                                      color: "#ef4444",
+                                      border: "1px solid rgba(239, 68, 68, 0.35)",
+                                      borderRadius: "0.2rem",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--_font-accent)",
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    {cancellingInvoiceId === inv.id ? "Cancelando..." : "Cancelar"}
+                                  </button>
                                 </>
                               )}
-                              {inv.gatewayInvoiceUrl && !isPaid && (
+                              {inv.bankSlipUrl && !isPaid && inv.status !== "CANCELLED" && (
                                 <a
-                                  href={inv.gatewayInvoiceUrl}
+                                  href={inv.bankSlipUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    padding: "0.4rem 0.8rem",
+                                    fontSize: "1rem",
+                                    backgroundColor: "var(--base)",
+                                    color: "var(--accent)",
+                                    border: "1px solid var(--accent)",
+                                    borderRadius: "0.2rem",
+                                    textDecoration: "none",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  Boleto PDF
+                                </a>
+                              )}
+                              {(inv.checkoutUrl || inv.gatewayInvoiceUrl) && !isPaid && inv.status !== "CANCELLED" && (
+                                <a
+                                  href={inv.checkoutUrl || inv.gatewayInvoiceUrl || "#"}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   style={{
@@ -1596,7 +1658,7 @@ interface ProjectItem {
                                     fontWeight: 600,
                                   }}
                                 >
-                                  Checkout InfinitePay
+                                  Fatura Asaas
                                 </a>
                               )}
                             </div>

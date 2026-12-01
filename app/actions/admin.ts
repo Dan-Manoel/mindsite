@@ -4,7 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { sendTransactionalEmail } from "@/lib/resend";
-import { createInfinitePayCheckoutLink } from "@/lib/payment/infinitepay";
+import {
+  ensureAsaasCustomer,
+  createAsaasPayment,
+  type AsaasBillingType,
+} from "@/lib/payment/asaas";
 import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
 import { renderTicketNotificationEmailHtml } from "@/lib/mail/ticketCreatedTemplate";
 import { sendTicketNotificationEmail } from "@/lib/mail/ticketNotificationTemplate";
@@ -1172,6 +1176,7 @@ export async function issueImmediateInvoiceAction(data: {
   dueDateOption?: "TODAY" | "24H" | "3D" | "5D" | "CUSTOM" | string | number;
   dueDateDays?: number;
   customDueDate?: string;
+  billingType?: AsaasBillingType;
 }) {
   await assertAdmin();
 
@@ -1197,8 +1202,11 @@ export async function issueImmediateInvoiceAction(data: {
     select: {
       id: true,
       fullName: true,
+      companyName: true,
       email: true,
       phone: true,
+      document: true,
+      asaasCustomerId: true,
     },
   });
 
@@ -1239,36 +1247,50 @@ export async function issueImmediateInvoiceAction(data: {
   const isOverdue = isDateStrictlyOverdue(dueDate);
   const initialStatus: InvoiceStatus = isOverdue ? "OVERDUE" : "PENDING";
 
-  // 1. Gera link oficial na InfinitePay
-  const checkoutRes = await createInfinitePayCheckoutLink({
-    orderNsu: invoiceNumber,
-    amountInCents: Math.round(totalAmount * 100),
-    items: items.map((it) => ({
-      description: it.description.trim(),
-      price: Math.round(it.amount * 100),
-      quantity: 1,
-    })),
-    customer: {
-      name: client.fullName || "Cliente",
-      email: client.email,
-      phone: client.phone || undefined,
-    },
-  });
+  const billingType: AsaasBillingType =
+    data.billingType === "BOLETO" ? "BOLETO" : "UNDEFINED";
+
+  // 1. Garante customer e cria cobrança oficial no Asaas API v3
+  let asaasPayment;
+  try {
+    const asaasCustomerId = await ensureAsaasCustomer(client);
+    asaasPayment = await createAsaasPayment({
+      customer: asaasCustomerId,
+      billingType,
+      value: totalAmount,
+      dueDate,
+      description: items.map((it) => it.description.trim()).join(" | "),
+      externalReference: invoiceNumber,
+    });
+  } catch (asaasErr: unknown) {
+    const message =
+      asaasErr instanceof Error
+        ? asaasErr.message
+        : "Falha ao emitir cobrança no Asaas.";
+    return { success: false, error: message };
+  }
 
   const checkoutUrl =
-    checkoutRes.success && checkoutRes.url
-      ? checkoutRes.url
-      : `https://pay.infinitepay.io/checkout/${invoiceNumber}`;
+    asaasPayment.invoiceUrl ||
+    asaasPayment.bankSlipUrl ||
+    `${getAppBaseUrl()}/portal/dashboard`;
 
-  // 2. Salva a fatura no Prisma com múltiplos itens
+  // 2. Salva a fatura no Prisma com múltiplos itens e dados do Asaas
   const invoice = await prisma.invoice.create({
     data: {
       invoiceNumber,
       dueDate,
       totalAmount,
       status: initialStatus,
-      gatewayPaymentId: checkoutRes.slug || invoiceNumber,
+      paymentMethod: billingType === "BOLETO" ? "BOLETO" : undefined,
+      asaasPaymentId: asaasPayment.asaasPaymentId,
+      billingType,
+      checkoutUrl,
       gatewayInvoiceUrl: checkoutUrl,
+      bankSlipUrl: asaasPayment.bankSlipUrl,
+      boletoBarcode: asaasPayment.boletoBarcode,
+      pixQrCode: asaasPayment.pixQrCode,
+      pixCopyPaste: asaasPayment.pixCopyPaste,
       userId: client.id,
       items: {
         create: items.map((it) => ({
@@ -1306,15 +1328,20 @@ export async function issueImmediateInvoiceAction(data: {
   // 3. Dispara e-mail profissional via Resend usando o template estilizado
   try {
     const emailHtml = renderInvoiceEmailHtml({
-      clientName: client.fullName || "Cliente",
+      clientName: client.fullName || client.companyName || "Cliente",
       invoiceNumber,
       totalAmount,
-      dueDate: dueDate.toLocaleDateString("pt-BR"),
+      dueDate: dueDate.toLocaleDateString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+      }),
       items: items.map((it) => ({
         description: it.description.trim(),
         amount: it.amount,
       })),
       paymentUrl: checkoutUrl,
+      bankSlipUrl: asaasPayment.bankSlipUrl,
+      boletoBarcode: asaasPayment.boletoBarcode,
+      pixCopyPaste: asaasPayment.pixCopyPaste || undefined,
     });
 
     await sendTransactionalEmail({
@@ -1336,7 +1363,8 @@ export async function issueImmediateInvoiceAction(data: {
     success: true,
     invoiceNumber,
     checkoutUrl,
-    message: "Fatura emitida e enviada por e-mail com sucesso!",
+    bankSlipUrl: asaasPayment.bankSlipUrl,
+    message: "Fatura emitida no Asaas e enviada por e-mail com sucesso!",
   };
 }
 
