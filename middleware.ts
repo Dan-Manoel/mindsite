@@ -45,8 +45,16 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // 2. Bloqueio de rotas protegidas
-  if (!user && (pathname.startsWith("/portal") || pathname.startsWith("/admin"))) {
+  // 2. Bloqueio de rotas protegidas (liberando /portal/definir-senha para ativação por token)
+  const isPublicPortalRoute =
+    pathname === "/portal/definir-senha" ||
+    pathname.startsWith("/portal/definir-senha/");
+
+  if (
+    !user &&
+    !isPublicPortalRoute &&
+    (pathname.startsWith("/portal") || pathname.startsWith("/admin"))
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("redirectTo", pathname);

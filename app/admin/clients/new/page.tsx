@@ -17,7 +17,6 @@ export default function NewClientPage() {
   const [companyName, setCompanyName] = useState("");
   const [primaryEmail, setPrimaryEmail] = useState("");
   const [secondaryEmail, setSecondaryEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [document, setDocument] = useState("");
   const [address, setAddress] = useState("");
@@ -111,8 +110,8 @@ export default function NewClientPage() {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!primaryEmail || !password || !fullName) {
-      setErrorMsg("Preencha Nome Completo, E-mail Principal e Senha.");
+    if (!primaryEmail || !fullName) {
+      setErrorMsg("Preencha Nome Completo e E-mail Principal.");
       return;
     }
 
@@ -140,7 +139,6 @@ export default function NewClientPage() {
         companyName,
         primaryEmail,
         secondaryEmail,
-        password,
         phone,
         document,
         address,
@@ -267,16 +265,11 @@ export default function NewClientPage() {
 
               <div>
                 <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
-                  Senha de Acesso do Cliente *
+                  Definição de Senha (Ativação Segura)
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Defina a senha provisória"
-                  style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
-                />
+                <div style={{ minHeight: "4.5rem", padding: "1rem 1.4rem", backgroundColor: "var(--base)", border: "1px dashed var(--accent)", color: "var(--t-medium)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem", lineHeight: 1.45, display: "flex", alignItems: "center" }}>
+                  Link único válido por 72h será enviado por e-mail para o cliente definir sua própria senha.
+                </div>
               </div>
 
               <div>

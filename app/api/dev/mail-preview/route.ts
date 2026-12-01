@@ -35,16 +35,14 @@ export async function GET(req: NextRequest) {
       return new NextResponse(
         renderWelcomeEmailHtml({
           clientName: "Danilo Manoel Soares de Oliveira",
-          loginUrl: "https://mindsite.com.br/login",
+          setupUrl: "https://www.mindsite.com.br/portal/definir-senha?token=exemplo-token-ativacao-72h",
           userEmail: "cliente@empresa.com.br",
-          temporaryPassword: "Mnd@Sec2026!#",
           projectName: "Portal SaaS de Pagamentos",
           planName: "Development",
           planBenefits: [
-            "Hospedagem de alta performance em Nuvem",
-            "15 caixas de e-mail corporativo Titan",
-            "Até 15 chamados técnicos com SLA prioritário",
-            "Backups contínuos e monitoramento de segurança",
+            "Acesso à Área do Cliente para abertura e triagem de chamados",
+            "Visualização de faturas e pagamentos com liquidação imediata",
+            "Acompanhamento de SLAs contratuais em tempo real",
           ],
           contractSignUrl: "https://autentique.com.br/sign/mock-token",
         }),
@@ -172,7 +170,7 @@ export async function GET(req: NextRequest) {
           <h1>[ MINDSITE // CATÁLOGO DE TEMPLATES TRANSACIONAIS ]</h1>
           <ul>
             <li><a href="?template=lead" target="_blank">1. Lead Capturado (Tema Dark)</a></li>
-            <li><a href="?template=welcome" target="_blank">2. Boas-vindas ao Cliente (Tema Dark)</a></li>
+            <li><a href="?template=welcome" target="_blank">2. Boas-vindas ao Cliente (Ativação Segura)</a></li>
             <li><a href="?template=invoice-nova" target="_blank">3. Nova Fatura Emitida (Tema Claro)</a></li>
             <li><a href="?template=reminder-5d" target="_blank">4. Cobrança: 5 Dias para Vencer (Tema Claro)</a></li>
             <li><a href="?template=reminder-today" target="_blank">5. Cobrança: Vence Hoje (Tema Claro)</a></li>

@@ -12,6 +12,7 @@ import {
   addProjectToClientAction,
   addInstallmentToContractAction,
   resetClientPasswordAction,
+  resendClientAccessInviteAction,
   updateProjectAction,
   updateContractStatusAction,
   updateInstallmentDueDateAction,
@@ -123,6 +124,7 @@ interface ProjectItem {
 
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [isResendingInvite, setIsResendingInvite] = useState(false);
 
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
@@ -568,6 +570,29 @@ interface ProjectItem {
         showNotification(res.error || "Erro ao redefinir senha.", "error");
       }
     });
+  };
+
+  const handleResendAccessInvite = async () => {
+    setIsResendingInvite(true);
+    try {
+      const res = await resendClientAccessInviteAction(resolvedParams.id);
+      if (res.success) {
+        showNotification(
+          res.message || "Novo link de ativação enviado por e-mail!"
+        );
+      } else {
+        showNotification(
+          res.error || "Erro ao reenviar link de ativação.",
+          "error"
+        );
+      }
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Erro ao reenviar link de acesso.";
+      showNotification(msg, "error");
+    } finally {
+      setIsResendingInvite(false);
+    }
   };
 
   return (
@@ -1587,26 +1612,51 @@ interface ProjectItem {
 
           {/* Rodapé com Ações */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "2rem", paddingTop: "1rem" }}>
-            <button
-              type="button"
-              onClick={() => setIsPasswordModalOpen(true)}
-              style={{
-                padding: "1.2rem 2rem",
-                backgroundColor: "transparent",
-                color: "#f59e0b",
-                border: "1px solid #f59e0b",
-                borderRadius: "0.4rem",
-                fontFamily: "var(--_font-accent)",
-                fontSize: "1.3rem",
-                fontWeight: 600,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.8rem"
-              }}
-            >
-              🔑 Redefinir Senha do Cliente
-            </button>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1.2rem" }}>
+              <button
+                type="button"
+                onClick={handleResendAccessInvite}
+                disabled={isResendingInvite}
+                style={{
+                  padding: "1.2rem 2rem",
+                  backgroundColor: "transparent",
+                  color: "var(--accent)",
+                  border: "1px solid var(--accent)",
+                  borderRadius: "0.4rem",
+                  fontFamily: "var(--_font-accent)",
+                  fontSize: "1.3rem",
+                  fontWeight: 600,
+                  cursor: isResendingInvite ? "not-allowed" : "pointer",
+                  opacity: isResendingInvite ? 0.6 : 1,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.8rem"
+                }}
+              >
+                {isResendingInvite ? "Enviando link..." : "✉️ Reenviar Link de Acesso (72h)"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsPasswordModalOpen(true)}
+                style={{
+                  padding: "1.2rem 2rem",
+                  backgroundColor: "transparent",
+                  color: "#f59e0b",
+                  border: "1px solid #f59e0b",
+                  borderRadius: "0.4rem",
+                  fontFamily: "var(--_font-accent)",
+                  fontSize: "1.3rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.8rem"
+                }}
+              >
+                🔑 Redefinir Senha do Cliente
+              </button>
+            </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "1.5rem" }}>
               <Link

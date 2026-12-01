@@ -6,7 +6,14 @@ import { prisma } from "@/lib/prisma";
 import { ContractType, ContractStatus, InvoiceStatus, PaymentMethod, UserRole } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { sendTransactionalEmail } from "@/lib/resend";
-import { renderWelcomeEmailHtml } from "@/lib/mail/welcomeTemplate";
+import {
+  renderWelcomeEmailHtml,
+  WELCOME_EMAIL_SUBJECT,
+} from "@/lib/mail/welcomeTemplate";
+import {
+  createPasswordSetupToken,
+  generateDisposablePassword,
+} from "@/lib/passwordSetup";
 import { renderNewProjectNotificationEmailHtml } from "@/lib/mail/newProjectTemplate";
 import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
 import { renderContractSignatureEmailHtml } from "@/lib/mail/contractSignatureTemplate";
@@ -65,13 +72,15 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
   }
 
   let createdAuthUserId: string | null = null;
-  const rawPassword = data.password || "MindSite@2026";
+  // Senha longa aleatória descartável: impede acesso antes da definição segura via link único
+  const disposablePassword = generateDisposablePassword();
+  const { rawToken, tokenHash, expiresAt } = createPasswordSetupToken();
 
   try {
     // 1. Provisão no Supabase Auth via Admin Client
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: data.primaryEmail,
-      password: rawPassword,
+      password: disposablePassword,
       email_confirm: true,
       app_metadata: { role: "CLIENT" },
       user_metadata: {
@@ -102,6 +111,8 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
             phone: data.phone || null,
             document: data.document || null,
             address: data.address || null,
+            passwordSetupToken: tokenHash,
+            passwordSetupExpiresAt: expiresAt,
             role: UserRole.CLIENT,
           },
         });
@@ -177,11 +188,12 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
       { timeout: 15000 }
     );
 
-    // 3. Disparo do E-mail de Boas-Vindas via Resend com Telemetria Ativa
+    // 3. Disparo do E-mail de Boas-Vindas Seguro (Link Único 72h, sem senha em texto puro)
     try {
       const primaryProject = data.projects[0];
       const planName = primaryProject?.sustainabilityPlan || "Essential";
       const appUrl = getAppBaseUrl();
+      const setupUrl = `${appUrl}/portal/definir-senha?token=${rawToken}`;
 
       const benefits = [
         "Acesso à Área do Cliente para abertura e triagem de chamados",
@@ -191,20 +203,19 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
 
       const htmlContent = renderWelcomeEmailHtml({
         clientName: data.fullName,
-        loginUrl: `${appUrl}/login`,
+        setupUrl,
         userEmail: data.primaryEmail,
-        temporaryPassword: rawPassword,
         projectName: primaryProject?.name || "Ambiente Digital",
         planName: planName,
         planBenefits: benefits,
       });
 
-      console.log(`[Resend Dispatch] Enviando boas-vindas para: ${data.primaryEmail}...`);
+      console.log(`[Resend Dispatch] Enviando convite seguro de boas-vindas para: ${data.primaryEmail}...`);
 
       const emailData = await sendTransactionalEmail({
         from: "MindSite <contato@mindsite.com.br>",
         to: data.primaryEmail,
-        subject: "Bem-vindo(a) à MindSite // Acesso ao seu painel do cliente",
+        subject: WELCOME_EMAIL_SUBJECT,
         html: htmlContent,
       });
 
@@ -1061,6 +1072,96 @@ export async function resetClientPasswordAction(userId: string, newPassword: str
 
   if (error) return { success: false, error: error.message };
   return { success: true, message: "Senha redefinida com sucesso!" };
+}
+
+// 8.1. Reenviar Link Seguro de Definição de Senha / Boas-Vindas (Validade 72h)
+export async function resendClientAccessInviteAction(userId: string) {
+  try {
+    await assertAdminUser();
+
+    if (!userId) {
+      return { success: false, error: "Identificador do cliente é obrigatório." };
+    }
+
+    const clientUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        companyName: true,
+        projects: {
+          orderBy: { createdAt: "asc" },
+          take: 1,
+          select: {
+            name: true,
+            contracts: {
+              where: { contractType: ContractType.SUSTAINABILITY },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: { title: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!clientUser || !clientUser.email) {
+      return { success: false, error: "Cliente não encontrado ou sem e-mail cadastrado." };
+    }
+
+    const { rawToken, tokenHash, expiresAt } = createPasswordSetupToken();
+
+    await prisma.user.update({
+      where: { id: clientUser.id },
+      data: {
+        passwordSetupToken: tokenHash,
+        passwordSetupExpiresAt: expiresAt,
+      },
+    });
+
+    const appUrl = getAppBaseUrl();
+    const setupUrl = `${appUrl}/portal/definir-senha?token=${rawToken}`;
+    const primaryProject = clientUser.projects[0];
+    const sustTitle = primaryProject?.contracts[0]?.title || "";
+    const planName = sustTitle.includes("Development")
+      ? "Development"
+      : sustTitle.includes("Advanced")
+      ? "Advanced"
+      : sustTitle.includes("Custom")
+      ? "Customizado"
+      : "Essential";
+
+    const htmlContent = renderWelcomeEmailHtml({
+      clientName: clientUser.fullName || clientUser.companyName || "Cliente",
+      setupUrl,
+      userEmail: clientUser.email,
+      projectName: primaryProject?.name || "Ambiente Digital",
+      planName,
+      planBenefits: [
+        "Acesso à Área do Cliente para abertura e triagem de chamados",
+        "Visualização de faturas e pagamentos com liquidação imediata",
+        "Acompanhamento de SLAs contratuais em tempo real",
+      ],
+    });
+
+    await sendTransactionalEmail({
+      from: "MindSite <contato@mindsite.com.br>",
+      to: clientUser.email,
+      subject: WELCOME_EMAIL_SUBJECT,
+      html: htmlContent,
+    });
+
+    revalidatePath(`/admin/clients/${clientUser.id}/edit`);
+    return {
+      success: true,
+      message: `Novo link de ativação (válido por 72h) enviado para ${clientUser.email}!`,
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao reenviar link de acesso.";
+    return { success: false, error: message };
+  }
 }
 
 // 9. Editar Projeto (Nome, Domínio Oficial e Descrição)
