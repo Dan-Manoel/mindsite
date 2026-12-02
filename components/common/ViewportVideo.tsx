@@ -92,7 +92,16 @@ export default function ViewportVideo({
       preload={poster ? "none" : "metadata"}
       poster={poster}
       className={className}
-      style={style}
+      style={{
+        ...(poster
+          ? {
+              backgroundImage: `url("${poster}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : {}),
+        ...style,
+      }}
     >
       {videoWebm && <source src={videoWebm} type="video/webm" />}
       {videoMp4 && <source src={videoMp4} type="video/mp4" />}

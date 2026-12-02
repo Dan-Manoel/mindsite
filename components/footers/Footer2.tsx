@@ -77,15 +77,6 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                               <li>
                                 <CommonScrollAnimatedLink
                                   className="anim-uni-slide-down"
-                                  href={`/team`}
-                                  animation="slideDownLine"
-                                >
-                                  <span>Equipe</span>
-                                </CommonScrollAnimatedLink>
-                              </li>
-                              <li>
-                                <CommonScrollAnimatedLink
-                                  className="anim-uni-slide-down"
                                   href={`/blog`}
                                   animation="slideDownLine"
                                 >
@@ -159,7 +150,7 @@ export default function Footer2({ name = "MINDSITE" }: { name?: string }) {
                                   href={`/pricing`}
                                   animation="slideDownLine"
                                 >
-                                  <span>Planos</span>
+                                  <span>Planos e Preços</span>
                                 </CommonScrollAnimatedLink>
                               </li>
                               <li>

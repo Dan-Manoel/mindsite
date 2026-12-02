@@ -39,7 +39,7 @@ const MINDSITE_SERVICE_CARDS: ServiceStackCardItem[] = [
     image: "/img/services/pillar-01-sites.webp",
     imageAlt: "MindSite - Sites e Landing Pages de Alta Conversão",
     paragraphs: [
-      "Construímos sites institucionais e landing pages de alta conversão projetados para transformar visitantes em clientes reais. Em vez de plataformas lentas e cheias de plugins pesados, desenvolvemos com Next.js e hospedagem em rede global Vercel — na prática, seu site abre em menos de 1 segundo no celular, melhora sua nota de qualidade no Google Ads (barateando o custo por clique) e rankeia melhor nas buscas orgânicas.",
+      "Construímos sites institucionais e landing pages de alta conversão projetados para transformar visitantes em clientes reais. Em vez de plataformas lentas e cheias de plugins pesados, desenvolvemos com Next.js e hospedagem em rede global Vercel: na prática, seu site abre em menos de 1 segundo no celular, melhora sua nota de qualidade no Google Ads (barateando o custo por clique) e rankeia melhor nas buscas orgânicas.",
       "Você escolhe o melhor caminho para o seu momento: adaptar um modelo validado da nossa vitrine para ir ao ar mais rápido, ou criar uma estrutura 100% exclusiva alinhada à identidade da sua marca.",
     ],
   },
@@ -51,7 +51,7 @@ const MINDSITE_SERVICE_CARDS: ServiceStackCardItem[] = [
         "E-COMMERCE SOB MEDIDA",
         "CHECKOUT PIX & CARTÃO",
         "CÁLCULO DE FRETE",
-        "INFINITEPAY & STRIPE",
+        "ASAAS PIX & CARTÃO",
       ],
       [
         "PAINEL DE PEDIDOS",
@@ -63,7 +63,7 @@ const MINDSITE_SERVICE_CARDS: ServiceStackCardItem[] = [
     image: "/img/services/pillar-02-ecommerce.webp",
     imageAlt: "MindSite - Lojas Virtuais e E-commerce Sob Medida",
     paragraphs: [
-      "Criamos lojas virtuais próprias onde você tem controle total sobre o visual da sua marca, a experiência de compra e a sua margem de lucro — sem pagar comissões abusivas sobre cada venda. Implementamos checkout transparente com Pix instantâneo e cartão de crédito, cálculo automático de frete, catálogo inteligente com filtros e gestão simplificada de produtos e pedidos.",
+      "Criamos lojas virtuais próprias onde você tem controle total sobre o visual da sua marca, a experiência de compra e a sua margem de lucro, sem pagar comissões abusivas sobre cada venda. Implementamos checkout transparente com Pix instantâneo e cartão de crédito, cálculo automático de frete, catálogo inteligente com filtros e gestão simplificada de produtos e pedidos.",
       "Toda a jornada é pensada para o comprador no smartphone, reduzindo o abandono de carrinho e preparando sua operação para receber campanhas de tráfego pago com rastreamento completo de conversões.",
     ],
   },
@@ -111,7 +111,7 @@ const MINDSITE_SERVICE_CARDS: ServiceStackCardItem[] = [
     image: "/img/services/pillar-04-integracoes.webp",
     imageAlt: "MindSite - Aplicativos, Integrações, Automações IA e Sustentação",
     paragraphs: [
-      "Conectamos seu site ou sistema às ferramentas que fazem o seu negócio girar: WhatsApp, CRMs, ERPs, gateways de pagamento, e-mails transacionais, assinatura digital de contratos e automações inteligentes com N8N e Inteligência Artificial — eliminando retrabalho da sua equipe.",
+      "Conectamos seu site ou sistema às ferramentas que fazem o seu negócio girar: WhatsApp, CRMs, ERPs, gateways de pagamento, e-mails transacionais, assinatura digital de contratos e automações inteligentes com N8N e Inteligência Artificial, eliminando retrabalho da sua equipe.",
       "E você não fica sozinho depois do lançamento: nossos planos de sustentação mensal (a partir de R$ 100/mês) garantem hospedagem de alta disponibilidade, e-mails profissionais no seu domínio e acesso ao Portal do Cliente MindSite para abrir chamados com prazo claro e acompanhar tudo em um só lugar.",
     ],
   },

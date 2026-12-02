@@ -72,7 +72,7 @@ export default function InnerHeadline() {
           <div className="mxd-container fullwidth-container">
             {/* Block - Inner Headline v06 Start */}
             <div className="mxd-block">
-              <div className="inner-headline fullheight">
+              <div className="inner-headline fullheight mxd-about-headline">
                 {/* absolute centered headline */}
                 <div className="inner-headline__absolute">
                   <div className="mxd-container">

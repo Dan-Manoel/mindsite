@@ -1619,6 +1619,23 @@
   pointer-events: none;
 }
 
+@media only screen and (max-width: 991.98px) {
+  .mxd-home-hero .mxd-hero-float--left {
+    display: block;
+    left: 2vw;
+    top: 11.5rem;
+    width: clamp(96px, 28vw, 130px);
+    max-width: calc(100% - 4vw);
+    opacity: 0.85;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .mxd-home-hero .mxd-hero-float--right {
+    display: none;
+  }
+}
+
 @media only screen and (min-width: 992px) {
   .mxd-home-hero .mxd-hero-float--left {
     left: 1vw;
@@ -1700,5 +1717,59 @@
   .mxd-section#solucoes {
     padding-top: 5.6rem;
     padding-bottom: 12rem;
+  }
+}
+
+/* ==========================================================================
+   /about-us InnerHeadline - Evita sobreposicao do titulo com a barra de logos
+   em telas mobile (< 768px), preservando 100% do layout em tablet/desktop.
+   ========================================================================== */
+@media only screen and (max-width: 767.98px) {
+  .inner-headline.fullheight.mxd-about-headline {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 9.3rem;
+    padding-bottom: 3rem;
+  }
+
+  .mxd-about-headline > .grid-l-container {
+    order: 1;
+  }
+
+  .mxd-about-headline > .inner-headline__absolute {
+    order: 2;
+    position: relative;
+    top: auto;
+    left: auto;
+    height: auto;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding-top: 3.2rem;
+    padding-bottom: 4.8rem;
+  }
+
+  .mxd-about-headline .inner-headline__centered {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+  }
+
+  .mxd-about-headline .inner-headline__title {
+    margin-bottom: 1.6rem;
+  }
+
+  .mxd-about-headline > .inner-headline__dataline {
+    order: 3;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    padding-top: 1.2rem;
+    padding-bottom: 0;
   }
 }

@@ -42,12 +42,14 @@ export const templatesData: Template[] = [
     title: 'Dottoressa',
     category: 'Essencial',
     hostedUrl: 'https://dottoressa.mindsite.com.br',
+    coverImage: '/img/demo/screens/dottoressa.webp',
   },
   {
     slug: 'auravita',
     title: 'AuraVita',
     category: 'Biotech & Organic',
     hostedUrl: 'https://template-auravita.mindsite.com.br',
+    coverImage: '/img/demo/screens/auravita.webp',
   },
   {
     slug: 'instituto-xama',
