@@ -20,7 +20,67 @@ export default function NewClientPage() {
   const [phone, setPhone] = useState("");
   const [document, setDocument] = useState("");
   const [address, setAddress] = useState("");
+  const [billingDay, setBillingDay] = useState<number>(5);
   const [autentiqueDocId, setAutentiqueDocId] = useState("");
+
+  const currentBrasiliaMonth = () =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+    })
+      .format(new Date())
+      .slice(0, 7);
+
+  const [installmentGenConfig, setInstallmentGenConfig] = useState<
+    Record<number, { startMonth: string; count: number }>
+  >({});
+
+  const buildScheduledDateForMonth = (monthStr: string, day: number): string => {
+    const safeDay = Math.min(Math.max(Math.floor(day) || 5, 1), 28);
+    return `${monthStr}-${String(safeDay).padStart(2, "0")}`;
+  };
+
+  const addMonthsToMonthStr = (monthStr: string, offset: number): string => {
+    const [y, m] = monthStr.split("-").map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + offset, 15, 12, 0, 0));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  };
+
+  const generateInstallmentsByMonth = (projectIndex: number) => {
+    const cfg = installmentGenConfig[projectIndex] || {
+      startMonth: currentBrasiliaMonth(),
+      count: 3,
+    };
+    const count = Math.min(Math.max(Math.floor(cfg.count) || 1, 1), 36);
+    const startMonth = /^\d{4}-\d{2}$/.test(cfg.startMonth)
+      ? cfg.startMonth
+      : currentBrasiliaMonth();
+
+    setProjects((prev) => {
+      const copy = [...prev];
+      const totalSetup = Number(copy[projectIndex].setupAmount) || 0;
+      const baseCents = Math.floor(Math.round(totalSetup * 100) / count);
+      const remainderCents = Math.round(totalSetup * 100) - baseCents * count;
+
+      const generated = Array.from({ length: count }, (_, idx) => {
+        const monthStr = addMonthsToMonthStr(startMonth, idx);
+        const amountCents = baseCents + (idx === 0 ? remainderCents : 0);
+        return {
+          amount: Number((amountCents / 100).toFixed(2)),
+          billingMonth: monthStr,
+          scheduledDate: buildScheduledDateForMonth(monthStr, billingDay),
+          description: `Parcela ${idx + 1}/${count}`,
+        };
+      });
+
+      copy[projectIndex] = {
+        ...copy[projectIndex],
+        installments: generated,
+      };
+      return copy;
+    });
+  };
 
   const [projects, setProjects] = useState<ProjectInputDTO[]>([
     {
@@ -68,12 +128,17 @@ export default function NewClientPage() {
       const currentAllocated = currentInst.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
       const remaining = Math.max(0, totalSetup - currentAllocated);
       const nextNum = currentInst.length + 1;
+      const baseMonth =
+        currentInst.length > 0 && currentInst[currentInst.length - 1].scheduledDate
+          ? addMonthsToMonthStr(currentInst[currentInst.length - 1].scheduledDate.slice(0, 7), 1)
+          : currentBrasiliaMonth();
 
       copy[projectIndex].installments = [
         ...currentInst,
         {
           amount: remaining,
-          scheduledDate: new Date().toISOString().split("T")[0],
+          billingMonth: baseMonth,
+          scheduledDate: buildScheduledDateForMonth(baseMonth, billingDay),
           description: nextNum === 1 ? "Entrada" : `Parcela ${nextNum}`,
         },
       ];
@@ -101,6 +166,9 @@ export default function NewClientPage() {
       instCopy[installmentIndex] = {
         ...instCopy[installmentIndex],
         [field]: field === "amount" ? (value === "" ? 0 : parseFloat(String(value)) || 0) : value,
+        ...(field === "scheduledDate" && typeof value === "string" && /^\d{4}-\d{2}/.test(value)
+          ? { billingMonth: value.slice(0, 7) }
+          : {}),
       };
       copy[projectIndex].installments = instCopy;
       return copy;
@@ -143,6 +211,7 @@ export default function NewClientPage() {
         phone,
         document,
         address,
+        billingDay: Math.min(Math.max(Math.floor(billingDay) || 5, 1), 28),
         autentiqueDocId: autentiqueDocId.trim() || undefined,
         projects,
       });
@@ -328,6 +397,27 @@ export default function NewClientPage() {
                 />
               </div>
 
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
+                  Dia de Vencimento Mensal (1 a 28) *
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={28}
+                  required
+                  value={billingDay}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    setBillingDay(Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), 28) : 5);
+                  }}
+                  style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--accent)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", fontWeight: 700, outline: "none" }}
+                />
+                <span style={{ display: "block", marginTop: "0.4rem", fontSize: "1.05rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                  Todas as faturas mensais consolidadas vencem neste dia fixo.
+                </span>
+              </div>
+
               <div style={{ gridColumn: "1 / -1" }}>
                 <label
                   htmlFor="autentiqueDocId"
@@ -475,7 +565,75 @@ export default function NewClientPage() {
                           onClick={() => addInstallment(pIdx)}
                           style={{ padding: "0.5rem 1rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", cursor: "pointer" }}
                         >
-                          + Adicionar Parcela
+                          + Adicionar Parcela / Balão
+                        </button>
+                      </div>
+
+                      {/* Gerador Rápido por Mês Inicial (alinhado ao dia fixo do cliente) */}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "1rem",
+                          padding: "1.2rem 1.4rem",
+                          backgroundColor: "var(--base-tint)",
+                          border: "1px solid var(--st-medium)",
+                          borderRadius: "0.2rem",
+                          marginBottom: "1.5rem",
+                        }}
+                      >
+                        <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.1rem", color: "var(--t-medium)", fontWeight: 600 }}>
+                          Gerar parcelas no dia {billingDay}:
+                        </span>
+                        <input
+                          type="month"
+                          value={installmentGenConfig[pIdx]?.startMonth || currentBrasiliaMonth()}
+                          onChange={(e) =>
+                            setInstallmentGenConfig((prev) => ({
+                              ...prev,
+                              [pIdx]: {
+                                startMonth: e.target.value,
+                                count: prev[pIdx]?.count || 3,
+                              },
+                            }))
+                          }
+                          style={{ height: "3.6rem", padding: "0 1rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem" }}
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          max={36}
+                          value={installmentGenConfig[pIdx]?.count ?? 3}
+                          onChange={(e) =>
+                            setInstallmentGenConfig((prev) => ({
+                              ...prev,
+                              [pIdx]: {
+                                startMonth: prev[pIdx]?.startMonth || currentBrasiliaMonth(),
+                                count: parseInt(e.target.value, 10) || 1,
+                              },
+                            }))
+                          }
+                          placeholder="Qtd"
+                          style={{ width: "80px", height: "3.6rem", padding: "0 1rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem" }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => generateInstallmentsByMonth(pIdx)}
+                          style={{
+                            height: "3.6rem",
+                            padding: "0 1.4rem",
+                            backgroundColor: "var(--accent)",
+                            color: "#ffffff",
+                            border: "none",
+                            borderRadius: "0.2rem",
+                            fontFamily: "var(--_font-accent)",
+                            fontSize: "1.15rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          Gerar Parcelas
                         </button>
                       </div>
 

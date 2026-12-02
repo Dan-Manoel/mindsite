@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendTransactionalEmail } from "@/lib/resend";
 import {
@@ -7,7 +8,12 @@ import {
   type AsaasBillingType,
 } from "@/lib/payment/asaas";
 import { getAppBaseUrl } from "@/lib/utils";
-import { renderInvoiceEmailHtml } from "@/lib/mail/invoiceTemplate";
+import {
+  clampBillingDay,
+  closeMonthlyInvoiceForClient,
+  formatBillingMonth,
+  getBillingDateForMonth,
+} from "@/lib/billing/consolidateInvoice";
 import {
   renderInvoiceReminderEmailHtml,
   getInvoiceReminderSubject,
@@ -182,321 +188,98 @@ async function ensureInvoiceAsaasAssets(inv: {
 }
 
 /**
- * Gera automaticamente faturas (Invoice) no Asaas para:
- * 1) Contratos SUSTAINABILITY ativos com totalAmount > 0 a <= 5 dias do vencimento no mês vigente (billingType: "BOLETO" / DDA + Pix)
- * 2) Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) a <= 5 dias de vencer (billingType: "UNDEFINED")
+ * Verifica se o dia fixo de vencimento do cliente cai na janela [hoje .. hoje + 5 dias]
+ * em America/Sao_Paulo (tratando corretamente virada de mês e de ano).
+ * Retorna a competência "YYYY-MM" correspondente ou null se fora da janela.
+ */
+function resolveTargetBillingMonthInWindow(
+  now: Date,
+  billingDay: number,
+  windowDays = 5
+): string | null {
+  const safeDay = clampBillingDay(billingDay);
+  const { year, month, day } = getBrasiliaDateParts(now);
+
+  const todayUtcNoon = Date.UTC(year, month, day, 12, 0, 0);
+  const windowEndUtcNoon = Date.UTC(year, month, day + windowDays, 12, 0, 0);
+
+  const candidateMonths = [
+    formatBillingMonth(year, month),
+    formatBillingMonth(year, month + 1),
+  ];
+
+  for (const billingMonth of candidateMonths) {
+    const dueTs = getBillingDateForMonth(billingMonth, safeDay).getTime();
+    if (dueTs >= todayUtcNoon && dueTs <= windowEndUtcNoon) {
+      return billingMonth;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Gera automaticamente 1 única fatura mensal consolidada por cliente dentro da janela D-5
+ * (Sustentação + Parcelas do mês + Lançamentos pendentes), via motor único closeMonthlyInvoiceForClient.
  */
 async function generateUpcomingInvoices(now: Date, errors: string[]) {
-  let generatedSustainability = 0;
-  let generatedInstallments = 0;
+  let generatedConsolidated = 0;
+  let skippedAlreadyExists = 0;
+  let skippedNoItems = 0;
 
-  const { year, month, day } = getBrasiliaDateParts(now);
-  const range5D = getBrasiliaDayRange(5, now);
-
-  // Limites do mês civil corrente em Brasília
-  const currentMonthStart = new Date(Date.UTC(year, month, 1, 3, 0, 0, 0));
-  const currentMonthEnd = new Date(
-    Date.UTC(year, month + 1, 1, 2, 59, 59, 999)
-  );
-  const daysInCurrentMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const monthYearLabel = `${String(month + 1).padStart(2, "0")}/${year}`;
-
-  // 1. Contratos de Sustentação Mensal (ACTIVE e totalAmount > 0) -> BOLETO (DDA + Pix)
   try {
-    const activeSustContracts = await prisma.contract.findMany({
-      where: {
-        contractType: "SUSTAINABILITY",
-        status: "ACTIVE",
-        totalAmount: { gt: 0 },
-      },
-      include: {
-        user: true,
-        project: true,
+    const clients = await prisma.user.findMany({
+      where: { role: UserRole.CLIENT },
+      select: {
+        id: true,
+        email: true,
+        billingDay: true,
       },
     });
 
-    for (const contract of activeSustContracts) {
+    for (const client of clients) {
       try {
-        const rawDueDay = contract.startDate.getUTCDate();
-        const effectiveDueDay = Math.min(rawDueDay, daysInCurrentMonth);
-
-        // Só gera se estivermos a <= 5 dias do dia de vencimento no mês vigente
-        if (effectiveDueDay - day > 5) {
-          continue;
-        }
-
-        const existingSustInvoice = await prisma.invoice.findFirst({
-          where: {
-            userId: contract.userId,
-            status: { not: "CANCELLED" },
-            dueDate: {
-              gte: currentMonthStart,
-              lte: currentMonthEnd,
-            },
-            items: {
-              some: {
-                description: {
-                  contains: "Sustentação",
-                  mode: "insensitive",
-                },
-              },
-            },
-          },
-          select: { id: true },
-        });
-
-        if (existingSustInvoice) {
-          continue;
-        }
-
-        const amountNum = Number(contract.totalAmount);
-        const dueDate = new Date(
-          Date.UTC(year, month, effectiveDueDay, 12, 0, 0, 0)
+        const targetBillingMonth = resolveTargetBillingMonthInWindow(
+          now,
+          client.billingDay,
+          5
         );
-        const invoiceNumber = `INV-${year}${String(month + 1).padStart(
-          2,
-          "0"
-        )}-${Math.floor(1000 + Math.random() * 9000)}`;
-        const itemDescription = `${
-          contract.title || `Sustentação Mensal — ${contract.project.name}`
-        } (${monthYearLabel})`;
-
-        const asaasCustomerId = await ensureAsaasCustomer(contract.user);
-        const payment = await createAsaasPayment({
-          customer: asaasCustomerId,
-          billingType: "BOLETO",
-          value: amountNum,
-          dueDate,
-          description: itemDescription,
-          externalReference: invoiceNumber,
-        });
-
-        const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
-
-        await prisma.invoice.create({
-          data: {
-            invoiceNumber,
-            dueDate,
-            totalAmount: amountNum,
-            status: "PENDING",
-            paymentMethod: "BOLETO",
-            asaasPaymentId: payment.asaasPaymentId,
-            billingType: "BOLETO",
-            checkoutUrl: portalPaymentUrl,
-            gatewayInvoiceUrl: portalPaymentUrl,
-            bankSlipUrl: payment.bankSlipUrl,
-            boletoBarcode: payment.boletoBarcode,
-            pixQrCode: payment.pixQrCode,
-            pixCopyPaste: payment.pixCopyPaste,
-            userId: contract.userId,
-            items: {
-              create: [
-                {
-                  description: itemDescription,
-                  amount: amountNum,
-                },
-              ],
-            },
-          },
-        });
-
-        // Dispara e-mail oficial da fatura emitida
-        try {
-          const clientName =
-            contract.user.fullName || contract.user.companyName || "Cliente";
-          const recipients = [contract.user.email];
-          if (
-            contract.user.secondaryEmail &&
-            contract.user.secondaryEmail !== contract.user.email
-          ) {
-            recipients.push(contract.user.secondaryEmail);
-          }
-
-          const emailHtml = renderInvoiceEmailHtml({
-            clientName,
-            invoiceNumber,
-            totalAmount: amountNum,
-            dueDate: formatBrDate(dueDate),
-            items: [{ description: itemDescription, amount: amountNum }],
-            paymentUrl: portalPaymentUrl,
-            bankSlipUrl: payment.bankSlipUrl,
-            boletoBarcode: payment.boletoBarcode,
-            pixCopyPaste: payment.pixCopyPaste || undefined,
-          });
-
-          await sendTransactionalEmail({
-            from: EMAIL_FROM,
-            replyTo: REPLY_TO,
-            to: recipients,
-            subject: `Nova Fatura Disponível: #${invoiceNumber} (R$ ${amountNum
-              .toFixed(2)
-              .replace(".", ",")})`,
-            html: emailHtml,
-          });
-        } catch (mailErr) {
-          console.error(
-            `[Cron Lifecycle] Fatura #${invoiceNumber} gerada, mas falha no envio do e-mail:`,
-            mailErr
-          );
+        if (!targetBillingMonth) {
+          continue;
         }
 
-        generatedSustainability++;
+        const result = await closeMonthlyInvoiceForClient({
+          userId: client.id,
+          billingMonth: targetBillingMonth,
+          sendEmail: true,
+        });
+
+        if (result.skipped) {
+          if (result.reason === "ALREADY_EXISTS") {
+            skippedAlreadyExists++;
+          } else {
+            skippedNoItems++;
+          }
+        } else {
+          generatedConsolidated++;
+        }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         errors.push(
-          `Erro ao gerar fatura de sustentação (contrato ${contract.id}): ${msg}`
+          `Erro ao fechar fatura consolidada do cliente ${client.email} (${client.id}): ${msg}`
         );
       }
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    errors.push(`Erro ao buscar contratos SUSTAINABILITY: ${msg}`);
+    errors.push(`Erro ao buscar clientes para fechamento mensal: ${msg}`);
   }
 
-  // 2. Parcelas ContractInstallment (SCHEDULED e invoiceItemId == null) -> UNDEFINED (Pix/Cartão/Boleto)
-  try {
-    const dueInstallments = await prisma.contractInstallment.findMany({
-      where: {
-        status: "SCHEDULED",
-        invoiceItemId: null,
-        scheduledDate: {
-          lte: range5D.queryEnd,
-        },
-        contract: {
-          status: "ACTIVE",
-        },
-      },
-      include: {
-        contract: {
-          include: {
-            user: true,
-            project: true,
-          },
-        },
-      },
-    });
-
-    for (const inst of dueInstallments) {
-      try {
-        const amountNum = Number(inst.amount);
-        if (amountNum <= 0) continue;
-
-        const invoiceNumber = `INV-${Date.now().toString().slice(-6)}-${Math.floor(
-          100 + Math.random() * 900
-        )}`;
-        const itemDescription = `${
-          inst.description || `Parcela ${inst.installmentNumber}`
-        } (${inst.contract.project.name})`;
-
-        const asaasCustomerId = await ensureAsaasCustomer(inst.contract.user);
-        const payment = await createAsaasPayment({
-          customer: asaasCustomerId,
-          billingType: "BOLETO",
-          value: amountNum,
-          dueDate: inst.scheduledDate,
-          description: itemDescription,
-          externalReference: invoiceNumber,
-        });
-
-        const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
-
-        await prisma.$transaction(async (tx) => {
-          const createdInvoice = await tx.invoice.create({
-            data: {
-              invoiceNumber,
-              dueDate: inst.scheduledDate,
-              totalAmount: amountNum,
-              status: "PENDING",
-              paymentMethod: "BOLETO",
-              asaasPaymentId: payment.asaasPaymentId,
-              billingType: "BOLETO",
-              checkoutUrl: portalPaymentUrl,
-              gatewayInvoiceUrl: portalPaymentUrl,
-              bankSlipUrl: payment.bankSlipUrl,
-              boletoBarcode: payment.boletoBarcode,
-              pixQrCode: payment.pixQrCode,
-              pixCopyPaste: payment.pixCopyPaste,
-              userId: inst.contract.userId,
-              items: {
-                create: [
-                  {
-                    description: itemDescription,
-                    amount: amountNum,
-                  },
-                ],
-              },
-            },
-            select: {
-              id: true,
-              items: { select: { id: true } },
-            },
-          });
-
-          if (createdInvoice.items[0]) {
-            await tx.contractInstallment.update({
-              where: { id: inst.id },
-              data: {
-                status: "BILLED",
-                invoiceItemId: createdInvoice.items[0].id,
-              },
-            });
-          }
-        });
-
-        // Dispara e-mail oficial da fatura emitida
-        try {
-          const clientName =
-            inst.contract.user.fullName ||
-            inst.contract.user.companyName ||
-            "Cliente";
-          const recipients = [inst.contract.user.email];
-          if (
-            inst.contract.user.secondaryEmail &&
-            inst.contract.user.secondaryEmail !== inst.contract.user.email
-          ) {
-            recipients.push(inst.contract.user.secondaryEmail);
-          }
-
-          const emailHtml = renderInvoiceEmailHtml({
-            clientName,
-            invoiceNumber,
-            totalAmount: amountNum,
-            dueDate: formatBrDate(inst.scheduledDate),
-            items: [{ description: itemDescription, amount: amountNum }],
-            paymentUrl: portalPaymentUrl,
-            bankSlipUrl: payment.bankSlipUrl,
-            boletoBarcode: payment.boletoBarcode,
-            pixCopyPaste: payment.pixCopyPaste || undefined,
-          });
-
-          await sendTransactionalEmail({
-            from: EMAIL_FROM,
-            replyTo: REPLY_TO,
-            to: recipients,
-            subject: `Nova Fatura Disponível: #${invoiceNumber} (R$ ${amountNum
-              .toFixed(2)
-              .replace(".", ",")})`,
-            html: emailHtml,
-          });
-        } catch (mailErr) {
-          console.error(
-            `[Cron Lifecycle] Fatura #${invoiceNumber} gerada, mas falha no envio do e-mail:`,
-            mailErr
-          );
-        }
-
-        generatedInstallments++;
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        errors.push(`Erro ao gerar fatura para parcela ${inst.id}: ${msg}`);
-      }
-    }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    errors.push(`Erro ao buscar parcelas SCHEDULED: ${msg}`);
-  }
-
-  return { generatedSustainability, generatedInstallments };
+  return {
+    generatedConsolidated,
+    skippedAlreadyExists,
+    skippedNoItems,
+  };
 }
 
 export async function GET(req: NextRequest) {
@@ -514,8 +297,9 @@ export async function GET(req: NextRequest) {
 
   const now = new Date();
   const results = {
-    generatedSustainability: 0,
-    generatedInstallments: 0,
+    generatedConsolidated: 0,
+    skippedAlreadyExists: 0,
+    skippedNoItems: 0,
     abandoned3H: 0,
     upcoming5D: 0,
     dueToday: 0,
@@ -527,14 +311,15 @@ export async function GET(req: NextRequest) {
 
   try {
     // =========================================================================
-    // ETAPA PRÉVIA: Geração automática de faturas no Asaas (Sustentação BOLETO + Parcelas UNDEFINED)
+    // ETAPA PRÉVIA: Fechamento mensal consolidado único por cliente (Janela D-5)
     // =========================================================================
     const generated = await generateUpcomingInvoices(now, results.errors);
-    results.generatedSustainability = generated.generatedSustainability;
-    results.generatedInstallments = generated.generatedInstallments;
+    results.generatedConsolidated = generated.generatedConsolidated;
+    results.skippedAlreadyExists = generated.skippedAlreadyExists;
+    results.skippedNoItems = generated.skippedNoItems;
 
     // =========================================================================
-    // BUSCA 0 (Abandono recente de checkout 3h - 24h)
+    // BUSCA 0 (Abandono recente de checkout 3h - 24h: apenas avulsas ou sem lembrete)
     // =========================================================================
     const threeHoursAgo = new Date(now.getTime() - 3 * 60 * 60 * 1000);
     const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -542,6 +327,7 @@ export async function GET(req: NextRequest) {
     const abandoned3HInvoices = await prisma.invoice.findMany({
       where: {
         status: "PENDING",
+        isStandalone: true,
         createdAt: {
           gte: twentyFourHoursAgo,
           lte: threeHoursAgo,

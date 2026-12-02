@@ -170,6 +170,7 @@ interface PortalProps {
       addressNumber?: string | null;
       avatarUrl?: string | null;
       companyName: string | null;
+      billingDay?: number;
       activeProject: {
         id: string;
         name: string;
@@ -235,6 +236,8 @@ interface PortalProps {
     activeInvoice: {
       id: string;
       invoiceNumber: string;
+      billingMonth?: string | null;
+      isStandalone?: boolean;
       dueDate: string;
       totalAmount: number;
       pixCopyPaste: string | null;
@@ -250,6 +253,8 @@ interface PortalProps {
     openInvoices?: Array<{
       id: string;
       invoiceNumber: string;
+      billingMonth?: string | null;
+      isStandalone?: boolean;
       dueDate: string;
       totalAmount: number;
       pixCopyPaste: string | null;
@@ -260,6 +265,18 @@ interface PortalProps {
       status?: string;
       items: Array<{ id: string; description: string; amount: number }>;
     }>;
+    nextCyclePreview?: {
+      billingMonth: string;
+      dueDate: string;
+      billingDay: number;
+      totalAmount: number;
+      items: Array<{
+        type: "SUSTAINABILITY" | "INSTALLMENT" | "PENDING_CHARGE";
+        description: string;
+        amount: number;
+        projectName?: string | null;
+      }>;
+    } | null;
     unbilledSustainability?: {
       contractId: string;
       planName: string;
@@ -2070,9 +2087,15 @@ export default function PortalDashboardView({
               inv.status === "CANCELLED"
           );
 
+          const formatCompetenceBr = (monthStr?: string | null) => {
+            if (!monthStr) return null;
+            const [y, m] = monthStr.split("-");
+            return y && m ? `${m}/${y}` : monthStr;
+          };
+
           return (
           <div style={{ display: "flex", flexDirection: "column", gap: "4rem" }}>
-            {/* Bloco 1: Em aberto (Faturas fechadas) */}
+            {/* Bloco 1: Fatura Fechada (Em Aberto) */}
             {openInvoicesList.length > 0 ? (
               <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
                 {openInvoicesList.map((openInv) => {
@@ -2082,6 +2105,7 @@ export default function PortalDashboardView({
                   const isInvoiceDueToday =
                     isDateDueToday(openInv.dueDate) && !isInvoiceOverdue;
                   const isOpeningThis = openingInvoiceId === openInv.id;
+                  const competenceLabel = formatCompetenceBr(openInv.billingMonth);
 
                   return (
                     <div
@@ -2097,36 +2121,46 @@ export default function PortalDashboardView({
                         borderRadius: "0.4rem",
                       }}
                     >
-                      <span
-                        className="tag tag-s tag-medium"
-                        style={{
-                          backgroundColor: isInvoiceOverdue
-                            ? "rgba(239, 68, 68, 0.15)"
+                      <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+                        <span
+                          className="tag tag-s tag-medium"
+                          style={{
+                            backgroundColor: isInvoiceOverdue
+                              ? "rgba(239, 68, 68, 0.15)"
+                              : isInvoiceDueToday
+                                ? "rgba(245, 158, 11, 0.15)"
+                                : "rgba(0, 43, 186, 0.12)",
+                            color: isInvoiceOverdue
+                              ? "#ef4444"
+                              : isInvoiceDueToday
+                                ? "#f59e0b"
+                                : "var(--accent)",
+                            border: isInvoiceOverdue
+                              ? "1px solid rgba(239, 68, 68, 0.3)"
+                              : isInvoiceDueToday
+                                ? "1px solid rgba(245, 158, 11, 0.4)"
+                                : "1px solid rgba(0, 43, 186, 0.3)",
+                            display: "inline-block",
+                            fontFamily: "var(--_font-accent)",
+                            fontWeight: 700,
+                          }}
+                        >
+                          {isInvoiceOverdue
+                            ? "EM ATRASO"
                             : isInvoiceDueToday
-                              ? "rgba(245, 158, 11, 0.15)"
-                              : undefined,
-                          color: isInvoiceOverdue
-                            ? "#ef4444"
-                            : isInvoiceDueToday
-                              ? "#f59e0b"
-                              : "var(--accent)",
-                          border: isInvoiceOverdue
-                            ? "1px solid rgba(239, 68, 68, 0.3)"
-                            : isInvoiceDueToday
-                              ? "1px solid rgba(245, 158, 11, 0.4)"
-                              : undefined,
-                          marginBottom: "1rem",
-                          display: "inline-block",
-                          fontFamily: "var(--_font-accent)",
-                          fontWeight: 700,
-                        }}
-                      >
-                        {isInvoiceOverdue
-                          ? "EM ATRASO"
-                          : isInvoiceDueToday
-                            ? "VENCE HOJE"
-                            : "Fatura em Aberto"}
-                      </span>
+                              ? "VENCE HOJE"
+                              : "FATURA FECHADA"}
+                        </span>
+                        {competenceLabel ? (
+                          <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.15rem", color: "var(--t-muted)" }}>
+                            Competência {competenceLabel}
+                          </span>
+                        ) : openInv.isStandalone ? (
+                          <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.15rem", color: "var(--t-muted)" }}>
+                            Cobrança Avulsa
+                          </span>
+                        ) : null}
+                      </div>
 
                       <h3
                         style={{
@@ -2187,7 +2221,7 @@ export default function PortalDashboardView({
                           }}
                         >
                           <span style={{ color: "var(--t-bright)", fontWeight: 700 }}>
-                            Total a Pagar:
+                            Total Consolidado:
                           </span>
                           <strong style={{ color: "var(--accent)" }}>
                             R$ {openInv.totalAmount.toFixed(2).replace(".", ",")}
@@ -2273,17 +2307,154 @@ export default function PortalDashboardView({
                 }}
               >
                 {data.billingSummary?.allPaid
-                  ? "✓ Todas as faturas e parcelas estão quitadas! Seus pagamentos estão 100% em dia."
-                  : "✓ Nenhuma fatura pendente. Seus pagamentos estão em dia!"}
+                  ? "✓ Todas as faturas fechadas estão quitadas! Seus pagamentos estão 100% em dia."
+                  : "✓ Nenhuma fatura fechada pendente no momento. Seus pagamentos estão em dia!"}
               </div>
             )}
 
-            {/* Bloco 2: Próximos vencimentos (Antecipação) */}
+            {/* Bloco 2: Próxima Fatura (Prévia em Aberto) */}
+            {data.nextCyclePreview && (
+              <div
+                style={{
+                  backgroundColor: "var(--base-tint)",
+                  border: "1px solid var(--st-medium)",
+                  padding: "3.2rem",
+                  borderRadius: "0.4rem",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    flexWrap: "wrap",
+                    gap: "1.5rem",
+                    marginBottom: "2rem",
+                  }}
+                >
+                  <div>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        padding: "0.25rem 0.8rem",
+                        fontSize: "1rem",
+                        fontWeight: 700,
+                        fontFamily: "var(--_font-accent)",
+                        textTransform: "uppercase",
+                        backgroundColor: "rgba(59, 130, 246, 0.1)",
+                        color: "#3b82f6",
+                        border: "1px solid rgba(59, 130, 246, 0.3)",
+                        borderRadius: "0.2rem",
+                        marginBottom: "0.8rem",
+                      }}
+                    >
+                      PRÓXIMA FATURA (EM ABERTO)
+                    </span>
+                    <h4
+                      style={{
+                        fontSize: "2rem",
+                        fontWeight: 700,
+                        color: "var(--t-bright)",
+                        margin: "0 0 0.4rem 0",
+                        fontFamily: "var(--_font-default)",
+                      }}
+                    >
+                      Prévia da Fatura {formatCompetenceBr(data.nextCyclePreview.billingMonth)}
+                    </h4>
+                    <p style={{ fontSize: "1.25rem", color: "var(--t-medium)", margin: 0 }}>
+                      Vencimento programado para{" "}
+                      <strong style={{ color: "var(--t-bright)" }}>
+                        {new Date(data.nextCyclePreview.dueDate).toLocaleDateString("pt-BR", {
+                          timeZone: "America/Sao_Paulo",
+                        })}
+                      </strong>{" "}
+                      (todo dia {data.nextCyclePreview.billingDay}, com fechamento automático 5 dias antes).
+                    </p>
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: "var(--base)",
+                      border: "1px solid var(--st-medium)",
+                      padding: "1.2rem 2rem",
+                      borderRadius: "0.2rem",
+                      fontFamily: "var(--_font-accent)",
+                      textAlign: "right",
+                    }}
+                  >
+                    <span style={{ fontSize: "1.05rem", textTransform: "uppercase", color: "var(--t-muted)", display: "block" }}>
+                      Total Previsto
+                    </span>
+                    <strong style={{ fontSize: "2rem", color: "var(--t-bright)" }}>
+                      R$ {data.nextCyclePreview.totalAmount.toFixed(2).replace(".", ",")}
+                    </strong>
+                  </div>
+                </div>
+
+                {data.nextCyclePreview.items.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: "1.25rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                    Nenhum lançamento acumulado para este ciclo até o momento.
+                  </p>
+                ) : (
+                  <div
+                    style={{
+                      borderTop: "1px solid var(--st-medium)",
+                      paddingTop: "1.4rem",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.9rem",
+                    }}
+                  >
+                    {data.nextCyclePreview.items.map((item, idx) => (
+                      <div
+                        key={`${item.type}-${idx}`}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: "1.2rem",
+                          fontFamily: "var(--_font-accent)",
+                          fontSize: "1.25rem",
+                        }}
+                      >
+                        <span style={{ color: "var(--t-medium)" }}>
+                          <span
+                            style={{
+                              display: "inline-block",
+                              fontSize: "0.95rem",
+                              padding: "0.15rem 0.55rem",
+                              marginRight: "0.8rem",
+                              borderRadius: "0.2rem",
+                              backgroundColor: "var(--base)",
+                              border: "1px solid var(--st-medium)",
+                              color: "var(--t-muted)",
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            {item.type === "SUSTAINABILITY"
+                              ? "Sustentação"
+                              : item.type === "INSTALLMENT"
+                                ? "Parcela"
+                                : "Extra"}
+                          </span>
+                          {item.description}
+                        </span>
+                        <strong style={{ color: "var(--t-bright)", whiteSpace: "nowrap" }}>
+                          R$ {item.amount.toFixed(2).replace(".", ",")}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Seção Secundária: Cronograma de Parcelas Futuras (Antecipação Opcional) */}
             <div
               style={{
                 backgroundColor: "var(--base-tint)",
                 border: "1px solid var(--st-medium)",
-                padding: "3.5rem",
+                padding: "2.8rem 3.2rem",
                 borderRadius: "0.4rem",
               }}
             >
@@ -2300,33 +2471,33 @@ export default function PortalDashboardView({
                 <div>
                   <h4
                     style={{
-                      fontSize: "2rem",
+                      fontSize: "1.7rem",
                       fontWeight: 700,
                       color: "var(--t-bright)",
-                      margin: "0 0 0.5rem 0",
+                      margin: "0 0 0.4rem 0",
                       fontFamily: "var(--_font-default)",
                     }}
                   >
-                    Próximos vencimentos
+                    Cronograma de Parcelas Futuras (Antecipação Opcional)
                   </h4>
-                  <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: 0 }}>
-                    Selecione uma ou mais parcelas abaixo para antecipar o pagamento diretamente pelo portal.
+                  <p style={{ fontSize: "1.2rem", color: "var(--t-muted)", margin: 0 }}>
+                    As parcelas abaixo entram automaticamente na sua fatura mensal no mês correspondente. Se preferir, selecione uma ou mais para antecipar hoje.
                   </p>
                 </div>
                 <div
                   style={{
                     backgroundColor: "var(--base)",
                     border: "1px solid var(--st-medium)",
-                    padding: "1rem 2rem",
+                    padding: "0.9rem 1.8rem",
                     borderRadius: "0.2rem",
                     fontFamily: "var(--_font-accent)",
                     textAlign: "right",
                   }}
                 >
-                  <span style={{ fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-muted)", display: "block" }}>
-                    Saldo Total em Aberto:
+                  <span style={{ fontSize: "1rem", textTransform: "uppercase", color: "var(--t-muted)", display: "block" }}>
+                    Saldo Restante de Implantação
                   </span>
-                  <strong style={{ fontSize: "1.8rem", color: "var(--accent)" }}>
+                  <strong style={{ fontSize: "1.6rem", color: "var(--accent)" }}>
                     R$ {(data.totalPendingSetupBalance || 0).toFixed(2).replace(".", ",")}
                   </strong>
                 </div>

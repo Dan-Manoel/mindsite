@@ -112,7 +112,7 @@ export default function IssueInvoiceModal({
     for (const inst of pendingInstallments) {
       if (selectedInstallmentIds.includes(inst.id)) {
         items.push({
-          description: `${inst.projectName} — ${inst.description}`,
+          description: `${inst.projectName} - ${inst.description}`,
           amount: Number(inst.amount),
           installmentId: inst.id,
         });
@@ -200,7 +200,7 @@ export default function IssueInvoiceModal({
               margin: 0,
             }}
           >
-            ⚡ Emitir Fatura Imediata
+            ⚡ Emitir Cobrança Avulsa Imediata
           </h3>
           <button
             type="button"
@@ -218,8 +218,8 @@ export default function IssueInvoiceModal({
         </div>
 
         <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", margin: "0 0 2rem 0" }}>
-          Selecione as obrigações a cobrar de{" "}
-          <strong style={{ color: "var(--t-bright)" }}>{clientLabel}</strong>. Gera cobrança oficial no Asaas e envia o e-mail transacional.
+          Emissão avulsa imediata fora do ciclo mensal (ex: sinal ou entrada de projeto novo) para{" "}
+          <strong style={{ color: "var(--t-bright)" }}>{clientLabel}</strong>. Gera cobrança oficial no Asaas (Boleto DDA + Pix + Cartão) e envia o e-mail transacional.
         </p>
 
         <form

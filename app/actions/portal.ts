@@ -17,6 +17,11 @@ import { logAudit } from "@/lib/audit";
 import { sendTransactionalEmail } from "@/lib/resend";
 import { getAutentiqueDocument } from "@/lib/integrations/autentique";
 import { isDateStrictlyOverdue, isDateDueToday, getAppBaseUrl } from "@/lib/utils";
+import {
+  clampBillingDay,
+  getBillingMonthFromDate,
+  getClientNextCyclePreview,
+} from "@/lib/billing/consolidateInvoice";
 
 export interface TransparentCheckoutData {
   invoiceId: string;
@@ -107,6 +112,10 @@ async function settleInvoiceAtomically(params: {
     const itemIds = invoice.items.map((it) => it.id);
     if (itemIds.length > 0) {
       await tx.contractInstallment.updateMany({
+        where: { invoiceItemId: { in: itemIds } },
+        data: { status: "PAID" },
+      });
+      await tx.pendingCharge.updateMany({
         where: { invoiceItemId: { in: itemIds } },
         data: { status: "PAID" },
       });
@@ -226,6 +235,7 @@ export async function getClientDashboardData() {
     addressNumber: true,
     avatarUrl: true,
     companyName: true,
+    billingDay: true,
     autentiqueDocId: true,
   } as const;
 
@@ -250,6 +260,7 @@ export async function getClientDashboardData() {
             installmentNumber: true,
             amount: true,
             scheduledDate: true,
+            billingMonth: true,
             status: true,
             description: true,
             invoiceItemId: true,
@@ -299,6 +310,8 @@ export async function getClientDashboardData() {
   const invoiceSelect = {
     id: true,
     invoiceNumber: true,
+    billingMonth: true,
+    isStandalone: true,
     dueDate: true,
     totalAmount: true,
     status: true,
@@ -321,8 +334,8 @@ export async function getClientDashboardData() {
     },
   } as const;
 
-  // 1. Busca concorrente cirúrgica (apenas 4 queries — 1 por tabela — sem duplicidade e com tratamento de erro granular)
-  const [initialClientRecord, initialProjects, tickets, initialInvoices] =
+  // 1. Busca concorrente cirúrgica (sem duplicidade e com tratamento de erro granular)
+  const [initialClientRecord, initialProjects, tickets, initialInvoices, nextCyclePreview] =
     await Promise.all([
       prisma.user
         .findUnique({
@@ -367,6 +380,10 @@ export async function getClientDashboardData() {
           console.error("[Portal Error] Falha ao buscar invoices:", err);
           return [];
         }),
+      getClientNextCyclePreview(user.id).catch((err) => {
+        console.error("[Portal Error] Falha ao calcular prévia do próximo ciclo:", err);
+        return null;
+      }),
     ]);
 
   const allTicketMetrics = tickets;
@@ -384,6 +401,7 @@ export async function getClientDashboardData() {
     addressNumber: null,
     avatarUrl: null,
     companyName: null,
+    billingDay: 5,
     autentiqueDocId: null,
   };
   const projects = initialProjects;
@@ -406,6 +424,7 @@ export async function getClientDashboardData() {
         installmentNumber: inst.installmentNumber,
         amount: Number(inst.amount),
         scheduledDate: inst.scheduledDate,
+        billingMonth: inst.billingMonth || getBillingMonthFromDate(inst.scheduledDate),
         status: inst.status,
         description: inst.description || "Parcela",
         projectName: p.name,
@@ -593,6 +612,7 @@ export async function getClientDashboardData() {
       addressNumber: client.addressNumber,
       avatarUrl: client.avatarUrl,
       companyName: client.companyName,
+      billingDay: clampBillingDay(client.billingDay),
       activeProject: client.projects[0]
         ? {
           id: client.projects[0].id,
@@ -651,6 +671,8 @@ export async function getClientDashboardData() {
       ? {
           id: openInvoice.id,
           invoiceNumber: openInvoice.invoiceNumber,
+          billingMonth: openInvoice.billingMonth || null,
+          isStandalone: openInvoice.isStandalone,
           dueDate: openInvoice.dueDate.toISOString(),
           totalAmount: Number(openInvoice.totalAmount),
           pixCopyPaste: openInvoice.pixCopyPaste,
@@ -675,6 +697,8 @@ export async function getClientDashboardData() {
     openInvoices: allOpenInvoices.map((inv) => ({
       id: inv.id,
       invoiceNumber: inv.invoiceNumber,
+      billingMonth: inv.billingMonth || null,
+      isStandalone: inv.isStandalone,
       dueDate: inv.dueDate.toISOString(),
       totalAmount: Number(inv.totalAmount),
       pixCopyPaste: inv.pixCopyPaste,
@@ -693,6 +717,15 @@ export async function getClientDashboardData() {
         amount: Number(i.amount),
       })),
     })),
+    nextCyclePreview: nextCyclePreview
+      ? {
+          billingMonth: nextCyclePreview.billingMonth,
+          dueDate: nextCyclePreview.dueDate.toISOString(),
+          billingDay: nextCyclePreview.billingDay,
+          totalAmount: nextCyclePreview.totalAmount,
+          items: nextCyclePreview.items,
+        }
+      : null,
     billingSummary: {
       isOverdue,
       totalOverdueAmount,
@@ -710,6 +743,7 @@ export async function getClientDashboardData() {
         installmentNumber: inst.installmentNumber,
         amount: inst.amount,
         scheduledDate: inst.scheduledDate.toISOString(),
+        billingMonth: inst.billingMonth,
         description: inst.description,
         projectName: inst.projectName,
         status: inst.status,
@@ -1183,6 +1217,8 @@ export async function clientSelfIssueInvoiceAction(payload: {
       const createdInvoice = await tx.invoice.create({
         data: {
           invoiceNumber,
+          billingMonth: null,
+          isStandalone: true,
           dueDate,
           totalAmount: Number(totalAmount),
           status: initialStatus,

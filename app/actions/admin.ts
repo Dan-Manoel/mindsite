@@ -1114,6 +1114,8 @@ export async function createInvoiceWithItemsAction(input: CreateInvoiceInput) {
       const createdInvoice = await tx.invoice.create({
         data: {
           invoiceNumber,
+          billingMonth: null,
+          isStandalone: true,
           dueDate: invoiceDueDate,
           totalAmount,
           status: initialStatus,
@@ -1279,10 +1281,12 @@ export async function issueImmediateInvoiceAction(data: {
 
   const portalPaymentUrl = `${getAppBaseUrl()}/portal/dashboard?aba=faturas`;
 
-  // 2. Salva a fatura no Prisma com múltiplos itens e dados do Asaas
+  // 2. Salva a fatura avulsa imediata no Prisma com múltiplos itens e dados do Asaas
   const invoice = await prisma.invoice.create({
     data: {
       invoiceNumber,
+      billingMonth: null,
+      isStandalone: true,
       dueDate,
       totalAmount,
       status: initialStatus,

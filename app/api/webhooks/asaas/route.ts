@@ -173,10 +173,14 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        // B) Marca ContractInstallment vinculadas como PAID
+        // B) Marca ContractInstallment e PendingCharge vinculadas como PAID
         const itemIds = invoice.items.map((it) => it.id);
         if (itemIds.length > 0) {
           await tx.contractInstallment.updateMany({
+            where: { invoiceItemId: { in: itemIds } },
+            data: { status: "PAID" },
+          });
+          await tx.pendingCharge.updateMany({
             where: { invoiceItemId: { in: itemIds } },
             data: { status: "PAID" },
           });
@@ -229,7 +233,7 @@ export async function POST(req: NextRequest) {
             from: "MindSite Financeiro <financeiro@mindsite.com.br>",
             to: invoice.user.email,
             bcc: ["contato@mindsite.com.br", "financeiro@mindsite.com.br"],
-            subject: `Confirmação de Pagamento — Fatura #${invoice.invoiceNumber}`,
+            subject: `Confirmação de Pagamento: Fatura #${invoice.invoiceNumber}`,
             html: `
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: auto; padding: 28px; border: 1px solid #e5e5e5; border-radius: 8px; background-color: #ffffff;">
                 <div style="margin-bottom: 20px;">
@@ -251,7 +255,7 @@ export async function POST(req: NextRequest) {
                     : ""
                 }
                 <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 24px 0;" />
-                <p style="font-size: 11px; color: #6b7280; margin: 0;">MindSite Agência Digital — CNPJ 19.725.535/0001-58 | Suporte: contato@mindsite.com.br</p>
+                <p style="font-size: 11px; color: #6b7280; margin: 0;">MindSite Agência Digital · CNPJ 19.725.535/0001-58 · Suporte: contato@mindsite.com.br</p>
               </div>
             `,
           });
@@ -292,6 +296,32 @@ export async function POST(req: NextRequest) {
           where: { id: invoice.id },
           data: { status: nextStatus },
         });
+
+        if (event === "PAYMENT_DELETED") {
+          const itemIds = invoice.items.map((it) => it.id);
+          if (itemIds.length > 0) {
+            await tx.contractInstallment.updateMany({
+              where: {
+                invoiceItemId: { in: itemIds },
+                status: "BILLED",
+              },
+              data: {
+                status: "SCHEDULED",
+                invoiceItemId: null,
+              },
+            });
+            await tx.pendingCharge.updateMany({
+              where: {
+                invoiceItemId: { in: itemIds },
+                status: "BILLED",
+              },
+              data: {
+                status: "PENDING",
+                invoiceItemId: null,
+              },
+            });
+          }
+        }
 
         await tx.auditLog.create({
           data: {

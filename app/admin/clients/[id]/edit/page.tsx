@@ -19,6 +19,10 @@ import {
   updateInstallmentDueDateAction,
   updateInvoiceDueDateAction,
   updateSustainabilityStartDateAction,
+  shiftProjectBillingStartAction,
+  addPendingChargeAction,
+  deletePendingChargeAction,
+  closeMonthlyInvoiceAction,
 } from "@/app/actions/adminClients";
 import { ContractStatus, PaymentMethod } from "@prisma/client";
 import IssueInvoiceModal from "@/components/admin/IssueInvoiceModal";
@@ -38,6 +42,7 @@ interface ContractInstallmentItem {
   installmentNumber: number;
   description?: string | null;
   scheduledDate: string | Date;
+  billingMonth?: string | null;
   amount: number | string;
   status: string;
   invoiceNumber?: string | null;
@@ -47,6 +52,8 @@ interface ContractInstallmentItem {
 interface ClientInvoiceItem {
   id: string;
   invoiceNumber: string;
+  billingMonth?: string | null;
+  isStandalone?: boolean;
   dueDate: string;
   totalAmount: number;
   status: string;
@@ -55,6 +62,32 @@ interface ClientInvoiceItem {
   checkoutUrl?: string | null;
   gatewayInvoiceUrl?: string | null;
   bankSlipUrl?: string | null;
+  items?: Array<{ id: string; description: string; amount: number }>;
+}
+
+interface PendingChargeItem {
+  id: string;
+  description: string;
+  amount: number;
+  billingMonth: string | null;
+  status: string;
+  projectId: string | null;
+  projectName: string | null;
+  invoiceNumber: string | null;
+  createdAt: string;
+}
+
+interface NextCyclePreviewData {
+  billingMonth: string;
+  dueDate: string;
+  billingDay: number;
+  totalAmount: number;
+  items: Array<{
+    type: "SUSTAINABILITY" | "INSTALLMENT" | "PENDING_CHARGE";
+    description: string;
+    amount: number;
+    projectName?: string | null;
+  }>;
 }
 
 interface ContractItem {
@@ -81,9 +114,38 @@ interface ProjectItem {
   const [phone, setPhone] = useState("");
   const [document, setDocument] = useState("");
   const [address, setAddress] = useState("");
+  const [billingDay, setBillingDay] = useState<number>(5);
   const [autentiqueDocId, setAutentiqueDocId] = useState("");
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [clientInvoices, setClientInvoices] = useState<ClientInvoiceItem[]>([]);
+  const [pendingCharges, setPendingCharges] = useState<PendingChargeItem[]>([]);
+  const [nextCyclePreview, setNextCyclePreview] = useState<NextCyclePreviewData | null>(null);
+
+  const currentBrasiliaMonth = () =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+    })
+      .format(new Date())
+      .slice(0, 7);
+
+  // Lançamentos avulsos (PendingCharge) e Fechamento Mensal
+  const [chargeDescription, setChargeDescription] = useState("");
+  const [chargeAmount, setChargeAmount] = useState("");
+  const [chargeMonthMode, setChargeMonthMode] = useState<"AUTO" | "SPECIFIC">("AUTO");
+  const [chargeSpecificMonth, setChargeSpecificMonth] = useState(currentBrasiliaMonth);
+  const [chargeProjectId, setChargeProjectId] = useState("");
+  const [closingMonth, setClosingMonth] = useState(currentBrasiliaMonth);
+  const [isClosingInvoice, setIsClosingInvoice] = useState(false);
+
+  // Modal: Adiar Início de Projeto
+  const [shiftingProject, setShiftingProject] = useState<{ id: string; name: string } | null>(null);
+  const [shiftTargetMonth, setShiftTargetMonth] = useState(currentBrasiliaMonth);
+
+  // Gerador de Parcelas por Mês Inicial no modal Novo Projeto
+  const [newProjGenStartMonth, setNewProjGenStartMonth] = useState(currentBrasiliaMonth);
+  const [newProjGenCount, setNewProjGenCount] = useState<number>(3);
 
   // Modais
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
@@ -91,7 +153,7 @@ interface ProjectItem {
   const [newProjDomain, setNewProjDomain] = useState("");
   const [newProjDesc, setNewProjDesc] = useState("");
   const [newProjSetup, setNewProjSetup] = useState<number>(0);
-  const [newProjInstallments, setNewProjInstallments] = useState<Array<{ amount: number; scheduledDate: string; description: string }>>([]);
+  const [newProjInstallments, setNewProjInstallments] = useState<Array<{ amount: number; scheduledDate: string; billingMonth?: string; description: string }>>([]);
   const [newProjSustPlan, setNewProjSustPlan] = useState<"NONE" | "ESSENTIAL" | "DEVELOPMENT" | "ADVANCED" | "CUSTOM">("NONE");
   const [newProjCustomAmount, setNewProjCustomAmount] = useState<number | string>("");
   const [newProjSustStartDate, setNewProjSustStartDate] = useState(new Date().toISOString().split("T")[0]);
@@ -276,9 +338,15 @@ interface ProjectItem {
       setPhone(client.phone || "");
       setDocument(client.document || "");
       setAddress(client.address || "");
+      setBillingDay(client.billingDay || 5);
       setAutentiqueDocId(client.autentiqueDocId || "");
       setProjects((client.projects as unknown as ProjectItem[]) || []);
       setClientInvoices((client.invoices as unknown as ClientInvoiceItem[]) || []);
+      setPendingCharges((client.pendingCharges as unknown as PendingChargeItem[]) || []);
+      setNextCyclePreview((client.nextCyclePreview as unknown as NextCyclePreviewData) || null);
+      if (client.nextCyclePreview?.billingMonth) {
+        setClosingMonth(client.nextCyclePreview.billingMonth);
+      }
     }
   }, [resolvedParams.id]);
 
@@ -406,6 +474,7 @@ interface ProjectItem {
         phone,
         document,
         address,
+        billingDay: Math.min(Math.max(Math.floor(billingDay) || 5, 1), 28),
         autentiqueDocId,
       });
 
@@ -418,18 +487,179 @@ interface ProjectItem {
     });
   };
 
+  const formatMonthBr = (monthStr?: string | null): string => {
+    if (!monthStr) return "";
+    const [y, m] = monthStr.split("-");
+    return y && m ? `${m}/${y}` : monthStr;
+  };
+
+  const addMonthsToStr = (monthStr: string, offset: number): string => {
+    const [y, m] = monthStr.split("-").map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + offset, 15, 12, 0, 0));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  };
+
+  const buildDateForClientMonth = (monthStr: string): string => {
+    const safeDay = Math.min(Math.max(Math.floor(billingDay) || 5, 1), 28);
+    return `${monthStr}-${String(safeDay).padStart(2, "0")}`;
+  };
+
+  const handleGenerateNewProjInstallments = () => {
+    const count = Math.min(Math.max(Math.floor(newProjGenCount) || 1, 1), 36);
+    const startMonth = /^\d{4}-\d{2}$/.test(newProjGenStartMonth)
+      ? newProjGenStartMonth
+      : currentBrasiliaMonth();
+    const totalSetup = Number(newProjSetup) || 0;
+    const baseCents = Math.floor(Math.round(totalSetup * 100) / count);
+    const remainderCents = Math.round(totalSetup * 100) - baseCents * count;
+
+    const generated = Array.from({ length: count }, (_, idx) => {
+      const mStr = addMonthsToStr(startMonth, idx);
+      const amountCents = baseCents + (idx === 0 ? remainderCents : 0);
+      return {
+        amount: Number((amountCents / 100).toFixed(2)),
+        billingMonth: mStr,
+        scheduledDate: buildDateForClientMonth(mStr),
+        description: `Parcela ${idx + 1}/${count}`,
+      };
+    });
+    setNewProjInstallments(generated);
+  };
+
+  const handleAddPendingCharge = () => {
+    const amt = parseFloat(chargeAmount);
+    if (!chargeDescription.trim() || !Number.isFinite(amt) || amt <= 0) {
+      showNotification("Informe descrição e valor maior que zero para o lançamento.", "error");
+      return;
+    }
+    const targetMonth =
+      chargeMonthMode === "SPECIFIC" && /^\d{4}-\d{2}$/.test(chargeSpecificMonth)
+        ? chargeSpecificMonth
+        : null;
+
+    startTransition(async () => {
+      const res = await addPendingChargeAction({
+        userId: resolvedParams.id,
+        description: chargeDescription.trim(),
+        amount: amt,
+        billingMonth: targetMonth,
+        projectId: chargeProjectId || null,
+      });
+      if (res.success) {
+        showNotification(res.message || "Lançamento adicionado com sucesso!");
+        setChargeDescription("");
+        setChargeAmount("");
+        setChargeProjectId("");
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Erro ao adicionar lançamento.", "error");
+      }
+    });
+  };
+
+  const handleDeletePendingCharge = (chargeId: string) => {
+    if (!window.confirm("Remover este lançamento pendente da próxima fatura?")) return;
+    startTransition(async () => {
+      const res = await deletePendingChargeAction(chargeId);
+      if (res.success) {
+        showNotification(res.message || "Lançamento removido.");
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Erro ao remover lançamento.", "error");
+      }
+    });
+  };
+
+  const handleCloseMonthlyInvoiceNow = async () => {
+    if (!/^\d{4}-\d{2}$/.test(closingMonth)) {
+      showNotification("Selecione uma competência válida (AAAA-MM).", "error");
+      return;
+    }
+    if (
+      !window.confirm(
+        `Fechar e emitir agora a fatura consolidada de ${formatMonthBr(
+          closingMonth
+        )} (vencimento dia ${billingDay}) no Asaas e enviar por e-mail ao cliente?`
+      )
+    ) {
+      return;
+    }
+
+    setIsClosingInvoice(true);
+    try {
+      const res = await closeMonthlyInvoiceAction({
+        userId: resolvedParams.id,
+        billingMonth: closingMonth,
+        sendEmail: true,
+      });
+      if (res.success) {
+        showNotification(res.message || "Fatura mensal consolidada emitida!");
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Erro ao fechar fatura do mês.", "error");
+      }
+    } catch (err: unknown) {
+      showNotification(
+        err instanceof Error ? err.message : "Erro ao fechar fatura do mês.",
+        "error"
+      );
+    } finally {
+      setIsClosingInvoice(false);
+    }
+  };
+
+  const handleOpenShiftProjectModal = (proj: ProjectItem) => {
+    const candidateMonths: string[] = [];
+    for (const c of proj.contracts || []) {
+      if (c.contractType === "SUSTAINABILITY" && c.startDate) {
+        candidateMonths.push(toBrasiliaInputDate(c.startDate).slice(0, 7));
+      }
+      for (const inst of c.installments || []) {
+        if (inst.status === "SCHEDULED") {
+          candidateMonths.push(
+            inst.billingMonth || toBrasiliaInputDate(inst.scheduledDate).slice(0, 7)
+          );
+        }
+      }
+    }
+    candidateMonths.sort();
+    setShiftTargetMonth(candidateMonths[0] || currentBrasiliaMonth());
+    setShiftingProject({ id: proj.id, name: proj.name });
+  };
+
+  const handleConfirmShiftProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shiftingProject) return;
+    startTransition(async () => {
+      const res = await shiftProjectBillingStartAction(
+        shiftingProject.id,
+        shiftTargetMonth
+      );
+      if (res.success) {
+        showNotification(res.message || "Início do projeto deslocado com sucesso!");
+        setShiftingProject(null);
+        await reloadClient();
+      } else {
+        showNotification(res.error || "Erro ao adiar início do projeto.", "error");
+      }
+    });
+  };
+
   const handleAddDynamicInstallment = () => {
     const currentSum = newProjInstallments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     const remaining = Math.max(0, (Number(newProjSetup) || 0) - currentSum);
     const nextIndex = newProjInstallments.length + 1;
-    const nextDate = new Date();
-    nextDate.setMonth(nextDate.getMonth() + nextIndex);
+    const baseMonth =
+      newProjInstallments.length > 0 && newProjInstallments[newProjInstallments.length - 1].scheduledDate
+        ? addMonthsToStr(newProjInstallments[newProjInstallments.length - 1].scheduledDate.slice(0, 7), 1)
+        : currentBrasiliaMonth();
 
     setNewProjInstallments([
       ...newProjInstallments,
       {
         amount: remaining,
-        scheduledDate: nextDate.toISOString().split("T")[0],
+        billingMonth: baseMonth,
+        scheduledDate: buildDateForClientMonth(baseMonth),
         description: `Parcela 0${nextIndex} - Setup`,
       },
     ]);
@@ -473,6 +703,7 @@ interface ProjectItem {
         installments: newProjInstallments.map((inst) => ({
           amount: Number(inst.amount) || 0,
           scheduledDate: inst.scheduledDate,
+          billingMonth: inst.billingMonth || inst.scheduledDate.slice(0, 7),
           description: inst.description,
         })),
         sustainabilityPlan: newProjSustPlan,
@@ -802,7 +1033,7 @@ interface ProjectItem {
                 />
               </div>
 
-              <div style={{ gridColumn: "1 / -1" }}>
+              <div>
                 <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
                   Endereço Comercial / Faturamento
                 </label>
@@ -812,6 +1043,27 @@ interface ProjectItem {
                   onChange={(e) => setAddress(e.target.value)}
                   style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
                 />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem" }}>
+                  Dia de Vencimento Mensal (1 a 28) *
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={28}
+                  required
+                  value={billingDay}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    setBillingDay(Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), 28) : 5);
+                  }}
+                  style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--accent)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", fontWeight: 700, outline: "none" }}
+                />
+                <span style={{ display: "block", marginTop: "0.4rem", fontSize: "1.05rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                  Ao alterar este dia e salvar, todas as parcelas AGENDADAS serão sincronizadas automaticamente.
+                </span>
               </div>
 
               <div style={{ gridColumn: "1 / -1" }}>
@@ -886,6 +1138,23 @@ interface ProjectItem {
                         )}
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenShiftProjectModal(p)}
+                          style={{
+                            padding: "0.5rem 1.2rem",
+                            fontSize: "1.1rem",
+                            fontFamily: "var(--_font-accent)",
+                            fontWeight: 700,
+                            backgroundColor: "rgba(245, 158, 11, 0.1)",
+                            border: "1px solid rgba(245, 158, 11, 0.4)",
+                            color: "#f59e0b",
+                            borderRadius: "0.2rem",
+                            cursor: "pointer",
+                          }}
+                        >
+                          📅 Adiar Início
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleOpenEditProject(p)}
@@ -1394,6 +1663,257 @@ interface ProjectItem {
             )}
           </div>
 
+          {/* Seção 2.5: Lançamentos Avulsos na Fatura + Fechamento Mensal Consolidado */}
+          <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", padding: "3rem", borderRadius: "0.4rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.5rem", marginBottom: "2rem" }}>
+              <div>
+                <h3 style={{ fontSize: "1.8rem", fontWeight: 700, color: "var(--t-bright)", margin: "0 0 0.5rem 0", fontFamily: "var(--_font-accent)" }}>
+                  Lançamentos Avulsos na Fatura (Extras / Chamados / Balões)
+                </h3>
+                <p style={{ fontSize: "1.2rem", color: "var(--t-muted)", margin: 0 }}>
+                  Adicione itens avulsos que serão consolidados automaticamente na próxima fatura mensal (vencimento dia {billingDay}).
+                </p>
+              </div>
+            </div>
+
+            {/* Formulário Rápido de PendingCharge */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "2fr 1fr 1.2fr 1fr auto",
+                gap: "1rem",
+                alignItems: "end",
+                padding: "1.8rem",
+                backgroundColor: "var(--base)",
+                border: "1px solid var(--st-medium)",
+                borderRadius: "0.3rem",
+                marginBottom: "2rem",
+              }}
+            >
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "0.5rem" }}>
+                  Descrição *
+                </label>
+                <input
+                  type="text"
+                  value={chargeDescription}
+                  onChange={(e) => setChargeDescription(e.target.value)}
+                  placeholder="Ex: Chamado Avançado - Nova Página"
+                  style={{ width: "100%", height: "4rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem", outline: "none" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "0.5rem" }}>
+                  Valor (R$) *
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={chargeAmount}
+                  onChange={(e) => setChargeAmount(e.target.value)}
+                  placeholder="0,00"
+                  style={{ width: "100%", height: "4rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", fontWeight: 700, outline: "none" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "0.5rem" }}>
+                  Competência
+                </label>
+                <div style={{ display: "flex", gap: "0.6rem" }}>
+                  <select
+                    value={chargeMonthMode}
+                    onChange={(e) => setChargeMonthMode(e.target.value as "AUTO" | "SPECIFIC")}
+                    style={{ width: "100%", height: "4rem", padding: "0 0.8rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem", outline: "none" }}
+                  >
+                    <option value="AUTO">Próxima Fatura Aberta (Automático)</option>
+                    <option value="SPECIFIC">Mês Específico (AAAA-MM)</option>
+                  </select>
+                  {chargeMonthMode === "SPECIFIC" && (
+                    <input
+                      type="month"
+                      value={chargeSpecificMonth}
+                      onChange={(e) => setChargeSpecificMonth(e.target.value)}
+                      style={{ height: "4rem", padding: "0 0.8rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--accent)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem", outline: "none" }}
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1rem", textTransform: "uppercase", color: "var(--t-muted)", marginBottom: "0.5rem" }}>
+                  Projeto (Opcional)
+                </label>
+                <select
+                  value={chargeProjectId}
+                  onChange={(e) => setChargeProjectId(e.target.value)}
+                  style={{ width: "100%", height: "4rem", padding: "0 0.8rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem", outline: "none" }}
+                >
+                  <option value="">Geral da Conta</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleAddPendingCharge}
+                style={{
+                  height: "4rem",
+                  padding: "0 1.6rem",
+                  backgroundColor: "var(--accent)",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "0.2rem",
+                  fontFamily: "var(--_font-accent)",
+                  fontSize: "1.2rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                + Adicionar
+              </button>
+            </div>
+
+            {/* Lista de Lançamentos Pendentes */}
+            {pendingCharges.filter((pc) => pc.status === "PENDING").length > 0 ? (
+              <div style={{ overflowX: "auto", marginBottom: "2.2rem" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "1.2rem", fontFamily: "var(--_font-accent)" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--st-medium)", color: "var(--t-muted)", fontSize: "1rem", textTransform: "uppercase" }}>
+                      <th style={{ padding: "0.8rem", textAlign: "left" }}>Descrição</th>
+                      <th style={{ padding: "0.8rem", textAlign: "left" }}>Competência</th>
+                      <th style={{ padding: "0.8rem", textAlign: "right" }}>Valor</th>
+                      <th style={{ padding: "0.8rem", textAlign: "center" }}>Status</th>
+                      <th style={{ padding: "0.8rem", textAlign: "right" }}>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pendingCharges
+                      .filter((pc) => pc.status === "PENDING")
+                      .map((pc) => (
+                        <tr key={pc.id} style={{ borderBottom: "1px solid var(--st-medium)" }}>
+                          <td style={{ padding: "1rem 0.8rem", color: "var(--t-bright)" }}>
+                            {pc.description}
+                            {pc.projectName && (
+                              <span style={{ color: "var(--t-muted)", marginLeft: "0.6rem", fontSize: "1.05rem" }}>
+                                ({pc.projectName})
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: "1rem 0.8rem", color: "var(--t-medium)" }}>
+                            {pc.billingMonth ? formatMonthBr(pc.billingMonth) : "Próxima Fatura Aberta"}
+                          </td>
+                          <td style={{ padding: "1rem 0.8rem", textAlign: "right", color: "var(--t-bright)", fontWeight: 700 }}>
+                            R$ {Number(pc.amount).toFixed(2).replace(".", ",")}
+                          </td>
+                          <td style={{ padding: "1rem 0.8rem", textAlign: "center" }}>
+                            <span style={{ padding: "0.2rem 0.6rem", fontSize: "0.95rem", borderRadius: "0.2rem", backgroundColor: "rgba(59, 130, 246, 0.1)", color: "#3b82f6", border: "1px solid rgba(59, 130, 246, 0.3)" }}>
+                              PENDENTE
+                            </span>
+                          </td>
+                          <td style={{ padding: "1rem 0.8rem", textAlign: "right" }}>
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => handleDeletePendingCharge(pc.id)}
+                              style={{
+                                padding: "0.35rem 0.9rem",
+                                fontSize: "1.05rem",
+                                backgroundColor: "rgba(239, 68, 68, 0.1)",
+                                color: "#ef4444",
+                                border: "1px solid rgba(239, 68, 68, 0.35)",
+                                borderRadius: "0.2rem",
+                                cursor: "pointer",
+                                fontFamily: "var(--_font-accent)",
+                                fontWeight: 600,
+                              }}
+                            >
+                              Remover
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p style={{ color: "var(--t-muted)", fontSize: "1.2rem", margin: "0 0 2rem 0", fontStyle: "italic" }}>
+                Nenhum lançamento avulso pendente na fila para este cliente.
+              </p>
+            )}
+
+            {/* Fechamento Manual da Fatura Mensal Consolidada */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "1.5rem",
+                padding: "1.8rem 2rem",
+                backgroundColor: "var(--base)",
+                border: "1px dashed var(--accent)",
+                borderRadius: "0.3rem",
+              }}
+            >
+              <div>
+                <span style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.05rem", textTransform: "uppercase", color: "var(--accent)", fontWeight: 700, marginBottom: "0.3rem" }}>
+                  Fechamento Mensal Consolidado (Dia Fixo {billingDay})
+                </span>
+                {nextCyclePreview ? (
+                  <p style={{ margin: 0, fontSize: "1.2rem", color: "var(--t-medium)", fontFamily: "var(--_font-accent)" }}>
+                    Próximo ciclo aberto: <strong style={{ color: "var(--t-bright)" }}>{formatMonthBr(nextCyclePreview.billingMonth)}</strong>{" "}
+                    ({nextCyclePreview.items.length} item(ns), total previsto{" "}
+                    <strong style={{ color: "var(--accent)" }}>
+                      R$ {nextCyclePreview.totalAmount.toFixed(2).replace(".", ",")}
+                    </strong>
+                    ).
+                  </p>
+                ) : (
+                  <p style={{ margin: 0, fontSize: "1.2rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                    Consolida Sustentação ativa + Parcelas do mês + Lançamentos pendentes em 1 única cobrança Asaas.
+                  </p>
+                )}
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                <input
+                  type="month"
+                  value={closingMonth}
+                  onChange={(e) => setClosingMonth(e.target.value)}
+                  style={{ height: "4.2rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.2rem", outline: "none" }}
+                />
+                <button
+                  type="button"
+                  disabled={isPending || isClosingInvoice}
+                  onClick={handleCloseMonthlyInvoiceNow}
+                  style={{
+                    height: "4.2rem",
+                    padding: "0 1.8rem",
+                    backgroundColor: "#10b981",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: "0.2rem",
+                    fontFamily: "var(--_font-accent)",
+                    fontSize: "1.2rem",
+                    fontWeight: 700,
+                    cursor: isClosingInvoice ? "not-allowed" : "pointer",
+                  }}
+                >
+                  {isClosingInvoice ? "Fechando..." : "Fechar Fatura do Mês Agora"}
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* Seção 3: Histórico de Faturas Emitidas */}
           <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", padding: "3rem", borderRadius: "0.4rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem" }}>
@@ -1402,7 +1922,7 @@ interface ProjectItem {
                   Faturas Emitidas (#INV-XXXXXX)
                 </h3>
                 <p style={{ fontSize: "1.2rem", color: "var(--t-muted)", margin: 0 }}>
-                  Faturas consolidadas geradas no ecossistema e transmitidas para liquidação via InfinitePay.
+                  Faturas consolidadas emitidas no ecossistema MindSite via Asaas.
                 </p>
               </div>
             </div>
@@ -1443,6 +1963,15 @@ interface ProjectItem {
                             }}>
                               [ #{inv.invoiceNumber} ]
                             </span>
+                            {inv.billingMonth ? (
+                              <span style={{ marginLeft: "0.6rem", fontSize: "1rem", color: "var(--t-muted)", fontFamily: "var(--_font-accent)" }}>
+                                ({formatMonthBr(inv.billingMonth)})
+                              </span>
+                            ) : inv.isStandalone ? (
+                              <span style={{ marginLeft: "0.6rem", fontSize: "0.95rem", color: "#f59e0b", fontFamily: "var(--_font-accent)" }}>
+                                AVULSA
+                              </span>
+                            ) : null}
                           </td>
                           <td style={{ padding: "1rem 0.8rem", color: "var(--t-medium)" }}>
                             {editingInvoiceId === inv.id && !isPaid ? (
@@ -1896,7 +2425,58 @@ interface ProjectItem {
                             fontWeight: 700,
                           }}
                         >
-                          + Adicionar Parcela
+                          + Adicionar Parcela / Balão
+                        </button>
+                      </div>
+
+                      {/* Gerador rápido por Mês Inicial (alinhado ao billingDay do cliente) */}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "0.8rem",
+                          padding: "1rem 1.2rem",
+                          backgroundColor: "var(--base-tint)",
+                          border: "1px solid var(--st-medium)",
+                          borderRadius: "0.3rem",
+                        }}
+                      >
+                        <span style={{ fontFamily: "var(--_font-accent)", fontSize: "1.1rem", color: "var(--t-medium)", fontWeight: 600 }}>
+                          Gerar no dia {billingDay}:
+                        </span>
+                        <input
+                          type="month"
+                          value={newProjGenStartMonth}
+                          onChange={(e) => setNewProjGenStartMonth(e.target.value)}
+                          style={{ height: "3.4rem", padding: "0 0.8rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem" }}
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          max={36}
+                          value={newProjGenCount}
+                          onChange={(e) => setNewProjGenCount(parseInt(e.target.value, 10) || 1)}
+                          placeholder="Qtd"
+                          style={{ width: "75px", height: "3.4rem", padding: "0 0.8rem", backgroundColor: "var(--base)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.15rem" }}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleGenerateNewProjInstallments}
+                          style={{
+                            height: "3.4rem",
+                            padding: "0 1.2rem",
+                            backgroundColor: "var(--accent)",
+                            color: "#ffffff",
+                            border: "none",
+                            borderRadius: "0.2rem",
+                            fontFamily: "var(--_font-accent)",
+                            fontSize: "1.1rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          Gerar Parcelas
                         </button>
                       </div>
 
@@ -1958,9 +2538,9 @@ interface ProjectItem {
                         style={{ width: "100%", height: "4.2rem", padding: "0 1.2rem", backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", outline: "none" }}
                       >
                         <option value="NONE">Nenhum (Somente Setup)</option>
-                        <option value="ESSENTIAL">Essential — R$ 100,00 / mês</option>
-                        <option value="DEVELOPMENT">Development — R$ 300,00 / mês</option>
-                        <option value="ADVANCED">Advanced — R$ 700,00 / mês</option>
+                        <option value="ESSENTIAL">Essential: R$ 100,00 / mês</option>
+                        <option value="DEVELOPMENT">Development: R$ 300,00 / mês</option>
+                        <option value="ADVANCED">Advanced: R$ 700,00 / mês</option>
                         <option value="CUSTOM">Customizado (Definir valor manual)</option>
                       </select>
                     </div>
@@ -2417,6 +2997,64 @@ interface ProjectItem {
                     style={{ height: "4.6rem", padding: "0.4rem 0.4rem 0.4rem 1.8rem", fontSize: "1.3rem" }}
                   >
                     <span className="btn-caption">{isPending ? "Salvando..." : "Salvar Alterações"}</span>
+                    <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>✓</i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: ADIAR INÍCIO DO PROJETO / CONTRATO */}
+        {shiftingProject && (
+          <div style={{ position: "fixed", inset: 0, zIndex: 10000, backgroundColor: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+            <div style={{ backgroundColor: "var(--base-tint)", border: "1px solid var(--st-medium)", maxWidth: "480px", width: "100%", padding: "3.5rem", borderRadius: "0.4rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                <h3 style={{ fontSize: "2rem", fontFamily: "var(--_font-default)", fontWeight: 700, color: "var(--t-bright)", margin: 0 }}>
+                  Adiar Início do Projeto
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShiftingProject(null)}
+                  style={{ background: "none", border: "none", color: "var(--t-muted)", fontSize: "2rem", cursor: "pointer" }}
+                >
+                  ✕
+                </button>
+              </div>
+              <p style={{ fontSize: "1.3rem", color: "var(--t-medium)", lineHeight: 1.5, margin: "0 0 2rem 0" }}>
+                Desloque o início da sustentação e de todas as parcelas agendadas do projeto{" "}
+                <strong style={{ color: "var(--t-bright)" }}>{shiftingProject.name}</strong> mantendo o dia de vencimento fixo (dia {billingDay}).
+              </p>
+
+              <form onSubmit={handleConfirmShiftProject} className="form" style={{ display: "flex", flexDirection: "column", gap: "1.8rem" }}>
+                <div>
+                  <label style={{ display: "block", fontFamily: "var(--_font-accent)", fontSize: "1.1rem", textTransform: "uppercase", color: "var(--t-medium)", marginBottom: "0.6rem", fontWeight: 700 }}>
+                    Novo Mês Inicial *
+                  </label>
+                  <input
+                    type="month"
+                    required
+                    value={shiftTargetMonth}
+                    onChange={(e) => setShiftTargetMonth(e.target.value)}
+                    style={{ width: "100%", height: "4.5rem", padding: "0 1.5rem", backgroundColor: "var(--base)", border: "1px solid var(--accent)", color: "var(--t-bright)", fontFamily: "var(--_font-accent)", fontSize: "1.4rem", outline: "none" }}
+                  />
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "1.5rem", marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShiftingProject(null)}
+                    style={{ padding: "1rem 2rem", background: "none", border: "none", fontFamily: "var(--_font-accent)", fontSize: "1.3rem", color: "var(--t-medium)", cursor: "pointer" }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="btn btn-default-icon btn-default-accent"
+                    style={{ height: "4.6rem", padding: "0.4rem 0.4rem 0.4rem 1.8rem", fontSize: "1.3rem" }}
+                  >
+                    <span className="btn-caption">{isPending ? "Deslocando..." : "Confirmar Deslocamento"}</span>
                     <i className="btn-icon" style={{ width: "3.4rem", height: "3.4rem" }}>✓</i>
                   </button>
                 </div>

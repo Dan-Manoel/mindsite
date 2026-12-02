@@ -8,6 +8,7 @@ export interface ProjectInputDTO {
     id?: string;
     amount: number;
     scheduledDate: string;
+    billingMonth?: string;
     description: string;
   }>;
   sustainabilityPlan: "NONE" | "ESSENTIAL" | "DEVELOPMENT" | "ADVANCED" | "CUSTOM";
@@ -24,6 +25,7 @@ export interface ClientDTO {
   document?: string;
   companyName?: string;
   address?: string;
+  billingDay?: number;
   autentiqueDocId?: string;
   projects: ProjectInputDTO[];
 }

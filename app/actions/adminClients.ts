@@ -25,6 +25,16 @@ import {
   type AsaasBillingType,
 } from "@/lib/payment/asaas";
 import { parseLocalDate, isDateStrictlyOverdue, getAppBaseUrl } from "@/lib/utils";
+import {
+  addMonthsToBillingMonth,
+  clampBillingDay,
+  closeMonthlyInvoiceForClient,
+  diffBillingMonths,
+  formatBillingMonthBr,
+  getBillingDateForMonth,
+  getBillingMonthFromDate,
+  getClientNextCyclePreview,
+} from "@/lib/billing/consolidateInvoice";
 
 import type { ProjectInputDTO, ClientDTO } from "./adminClients.types";
 
@@ -104,6 +114,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
     const userId = createdAuthUserId;
 
     // 2. Persistência atômica no banco relacional via Prisma
+    const safeBillingDay = clampBillingDay(data.billingDay);
     await prisma.$transaction(
       async (tx) => {
         await tx.user.create({
@@ -116,6 +127,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
             phone: data.phone || null,
             document: data.document || null,
             address: data.address || null,
+            billingDay: safeBillingDay,
             autentiqueDocId: cleanAutentiqueDocId || null,
             passwordSetupToken: tokenHash,
             passwordSetupExpiresAt: expiresAt,
@@ -139,7 +151,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
           if (proj.setupAmount > 0) {
             const setupContract = await tx.contract.create({
               data: {
-                title: `Setup & Implantação — ${proj.name}`,
+                title: `Setup & Implantação - ${proj.name}`,
                 contractType: ContractType.PROJECT_DEV,
                 totalAmount: proj.setupAmount,
                 userId: userId,
@@ -150,11 +162,19 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
 
             for (let i = 0; i < proj.installments.length; i++) {
               const inst = proj.installments[i];
+              const instBillingMonth =
+                inst.billingMonth && /^\d{4}-\d{2}$/.test(inst.billingMonth)
+                  ? inst.billingMonth
+                  : getBillingMonthFromDate(parseLocalDate(inst.scheduledDate));
+              const instScheduledDate = inst.scheduledDate
+                ? parseLocalDate(inst.scheduledDate)
+                : getBillingDateForMonth(instBillingMonth, safeBillingDay);
               await tx.contractInstallment.create({
                 data: {
                   installmentNumber: i + 1,
                   amount: inst.amount,
-                  scheduledDate: parseLocalDate(inst.scheduledDate),
+                  scheduledDate: instScheduledDate,
+                  billingMonth: instBillingMonth,
                   description: inst.description || `Parcela ${i + 1}`,
                   contractId: setupContract.id,
                 },
@@ -179,7 +199,7 @@ export async function createClientWithProjectsAction(data: ClientDTO) {
 
             await tx.contract.create({
               data: {
-                title: `Sustentação Mensal — ${planTitle} (${proj.name})`,
+                title: `Sustentação Mensal - ${planTitle} (${proj.name})`,
                 contractType: ContractType.SUSTAINABILITY,
                 totalAmount: planPrice,
                 startDate: proj.sustainabilityStartDate ? parseLocalDate(proj.sustainabilityStartDate) : new Date(),
@@ -414,6 +434,8 @@ export async function getClientByIdAction(clientId: string) {
         select: {
           id: true,
           invoiceNumber: true,
+          billingMonth: true,
+          isStandalone: true,
           dueDate: true,
           totalAmount: true,
           status: true,
@@ -425,12 +447,36 @@ export async function getClientByIdAction(clientId: string) {
           gatewayInvoiceUrl: true,
           bankSlipUrl: true,
           boletoBarcode: true,
+          items: {
+            select: {
+              id: true,
+              description: true,
+              amount: true,
+            },
+          },
+        },
+      },
+      pendingCharges: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          project: {
+            select: { id: true, name: true },
+          },
+          invoiceItem: {
+            select: {
+              invoice: {
+                select: { invoiceNumber: true },
+              },
+            },
+          },
         },
       },
     },
   });
 
   if (!c) return null;
+
+  const nextCyclePreview = await getClientNextCyclePreview(c.id).catch(() => null);
 
   return {
     id: c.id,
@@ -441,6 +487,7 @@ export async function getClientByIdAction(clientId: string) {
     phone: c.phone,
     document: c.document,
     address: c.address,
+    billingDay: clampBillingDay(c.billingDay),
     autentiqueDocId:
       c.autentiqueDocId ||
       c.projects.flatMap((p) => p.contracts).find((con) => con.autentiqueDocId)?.autentiqueDocId ||
@@ -465,6 +512,7 @@ export async function getClientByIdAction(clientId: string) {
           installmentNumber: ins.installmentNumber,
           amount: Number(ins.amount),
           scheduledDate: ins.scheduledDate.toISOString(),
+          billingMonth: ins.billingMonth || getBillingMonthFromDate(ins.scheduledDate),
           status: ins.status,
           description: ins.description,
           invoiceNumber: ins.invoiceItem?.invoice?.invoiceNumber || null,
@@ -475,6 +523,8 @@ export async function getClientByIdAction(clientId: string) {
     invoices: (c.invoices || []).map((inv) => ({
       id: inv.id,
       invoiceNumber: inv.invoiceNumber,
+      billingMonth: inv.billingMonth,
+      isStandalone: inv.isStandalone,
       dueDate: inv.dueDate.toISOString(),
       totalAmount: Number(inv.totalAmount),
       status: inv.status,
@@ -486,7 +536,32 @@ export async function getClientByIdAction(clientId: string) {
       gatewayInvoiceUrl: inv.checkoutUrl || inv.gatewayInvoiceUrl,
       bankSlipUrl: inv.bankSlipUrl,
       boletoBarcode: inv.boletoBarcode,
+      items: (inv.items || []).map((it) => ({
+        id: it.id,
+        description: it.description,
+        amount: Number(it.amount),
+      })),
     })),
+    pendingCharges: (c.pendingCharges || []).map((pc) => ({
+      id: pc.id,
+      description: pc.description,
+      amount: Number(pc.amount),
+      billingMonth: pc.billingMonth,
+      status: pc.status,
+      projectId: pc.projectId,
+      projectName: pc.project?.name || null,
+      invoiceNumber: pc.invoiceItem?.invoice?.invoiceNumber || null,
+      createdAt: pc.createdAt.toISOString(),
+    })),
+    nextCyclePreview: nextCyclePreview
+      ? {
+          billingMonth: nextCyclePreview.billingMonth,
+          dueDate: nextCyclePreview.dueDate.toISOString(),
+          billingDay: nextCyclePreview.billingDay,
+          totalAmount: nextCyclePreview.totalAmount,
+          items: nextCyclePreview.items,
+        }
+      : null,
   };
 }
 
@@ -516,26 +591,61 @@ export async function updateClientAction(clientId: string, data: Partial<ClientD
         .find((c) => c.autentiqueDocId)?.autentiqueDocId || "";
     const previousDocId = (existingClient.autentiqueDocId || existingContractDocId || "").trim();
     const newDocId = (data.autentiqueDocId || "").trim();
+    const previousBillingDay = clampBillingDay(existingClient.billingDay);
+    const nextBillingDay =
+      data.billingDay !== undefined
+        ? clampBillingDay(data.billingDay)
+        : previousBillingDay;
 
-    await prisma.user.update({
-      where: { id: clientId },
-      data: {
-        fullName: data.fullName,
-        companyName: data.companyName,
-        secondaryEmail: data.secondaryEmail || null,
-        phone: data.phone || null,
-        document: data.document || null,
-        address: data.address || null,
-        autentiqueDocId: newDocId || null,
-      },
-    });
-
-    if (data.autentiqueDocId !== undefined) {
-      await prisma.contract.updateMany({
-        where: { userId: clientId },
-        data: { autentiqueDocId: newDocId || null },
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: clientId },
+        data: {
+          fullName: data.fullName,
+          companyName: data.companyName,
+          secondaryEmail: data.secondaryEmail || null,
+          phone: data.phone || null,
+          document: data.document || null,
+          address: data.address || null,
+          billingDay: nextBillingDay,
+          autentiqueDocId: newDocId || null,
+        },
       });
-    }
+
+      if (data.autentiqueDocId !== undefined) {
+        await tx.contract.updateMany({
+          where: { userId: clientId },
+          data: { autentiqueDocId: newDocId || null },
+        });
+      }
+
+      // Se billingDay mudou, sincroniza scheduledDate de todas as ContractInstallment SCHEDULED do cliente
+      if (nextBillingDay !== previousBillingDay) {
+        const scheduledInstallments = await tx.contractInstallment.findMany({
+          where: {
+            status: "SCHEDULED",
+            contract: { userId: clientId },
+          },
+          select: {
+            id: true,
+            billingMonth: true,
+            scheduledDate: true,
+          },
+        });
+
+        for (const inst of scheduledInstallments) {
+          const month =
+            inst.billingMonth || getBillingMonthFromDate(inst.scheduledDate);
+          await tx.contractInstallment.update({
+            where: { id: inst.id },
+            data: {
+              billingMonth: month,
+              scheduledDate: getBillingDateForMonth(month, nextBillingDay),
+            },
+          });
+        }
+      }
+    });
 
     // Dispara e-mail automático de assinatura digital caso autentiqueDocId seja novo ou alterado
     if (newDocId.length > 0 && newDocId !== previousDocId && existingClient.email) {
@@ -618,10 +728,16 @@ export async function addProjectToClientAction(clientId: string, proj: ProjectIn
           },
         });
 
+        const clientOwner = await tx.user.findUnique({
+          where: { id: clientId },
+          select: { billingDay: true },
+        });
+        const safeBillingDay = clampBillingDay(clientOwner?.billingDay);
+
         if (proj.setupAmount > 0) {
           const setupContract = await tx.contract.create({
             data: {
-              title: `Setup & Implantação — ${proj.name}`,
+              title: `Setup & Implantação - ${proj.name}`,
               contractType: ContractType.PROJECT_DEV,
               totalAmount: proj.setupAmount,
               userId: clientId,
@@ -631,11 +747,19 @@ export async function addProjectToClientAction(clientId: string, proj: ProjectIn
 
           for (let i = 0; i < proj.installments.length; i++) {
             const inst = proj.installments[i];
+            const instBillingMonth =
+              inst.billingMonth && /^\d{4}-\d{2}$/.test(inst.billingMonth)
+                ? inst.billingMonth
+                : getBillingMonthFromDate(parseLocalDate(inst.scheduledDate));
+            const instScheduledDate = inst.scheduledDate
+              ? parseLocalDate(inst.scheduledDate)
+              : getBillingDateForMonth(instBillingMonth, safeBillingDay);
             await tx.contractInstallment.create({
               data: {
                 installmentNumber: i + 1,
                 amount: inst.amount,
-                scheduledDate: parseLocalDate(inst.scheduledDate),
+                scheduledDate: instScheduledDate,
+                billingMonth: instBillingMonth,
                 description: inst.description || `Parcela ${i + 1}`,
                 contractId: setupContract.id,
               },
@@ -660,7 +784,7 @@ export async function addProjectToClientAction(clientId: string, proj: ProjectIn
 
           await tx.contract.create({
             data: {
-              title: `Sustentação Mensal — ${planTitle} (${proj.name})`,
+              title: `Sustentação Mensal - ${planTitle} (${proj.name})`,
               contractType: ContractType.SUSTAINABILITY,
               totalAmount: planPrice,
               startDate: proj.sustainabilityStartDate ? parseLocalDate(proj.sustainabilityStartDate) : new Date(),
@@ -708,7 +832,7 @@ export async function addProjectToClientAction(clientId: string, proj: ProjectIn
         await sendTransactionalEmail({
           from: "MindSite <no-reply@mindsite.com.br>",
           to: recipients,
-          subject: `Novo Projeto Registrado na sua Conta: ${proj.name} — MindSite`,
+          subject: `Novo Projeto Registrado na sua Conta: ${proj.name} | MindSite`,
           html: emailHtml,
         });
       }
@@ -901,10 +1025,16 @@ export async function settleInvoiceManuallyAction(input: {
         },
       });
 
-      // 2. Atualiza todas as ContractInstallment vinculadas aos InvoiceItem da fatura para PAID
+      // 2. Atualiza todas as ContractInstallment e PendingCharge vinculadas aos InvoiceItem da fatura para PAID
       const itemIds = invoice.items.map((it) => it.id);
       if (itemIds.length > 0) {
         await tx.contractInstallment.updateMany({
+          where: {
+            invoiceItemId: { in: itemIds },
+          },
+          data: { status: "PAID" },
+        });
+        await tx.pendingCharge.updateMany({
           where: {
             invoiceItemId: { in: itemIds },
           },
@@ -1101,6 +1231,16 @@ export async function cancelInvoiceAction(invoiceId: string) {
             invoiceItemId: null,
           },
         });
+        await tx.pendingCharge.updateMany({
+          where: {
+            invoiceItemId: { in: itemIds },
+            status: "BILLED",
+          },
+          data: {
+            status: "PENDING",
+            invoiceItemId: null,
+          },
+        });
       }
 
       await tx.auditLog.create({
@@ -1164,12 +1304,16 @@ export async function addInstallmentToContractAction(
         ? Math.max(...contract.installments.map((i) => i.installmentNumber))
         : 0) + 1;
 
+    const parsedScheduledDate = parseLocalDate(data.scheduledDate);
+    const derivedBillingMonth = getBillingMonthFromDate(parsedScheduledDate);
+
     await prisma.$transaction([
       prisma.contractInstallment.create({
         data: {
           installmentNumber: nextNumber,
           amount: data.amount,
-          scheduledDate: parseLocalDate(data.scheduledDate),
+          scheduledDate: parsedScheduledDate,
+          billingMonth: derivedBillingMonth,
           description: data.description?.trim() || `Parcela ${nextNumber}`,
           status: "SCHEDULED",
           contractId,
@@ -1461,7 +1605,10 @@ export async function updateInstallmentDueDateAction(
     await prisma.$transaction(async (tx) => {
       await tx.contractInstallment.update({
         where: { id: installmentId },
-        data: { scheduledDate: parsedDate },
+        data: {
+          scheduledDate: parsedDate,
+          billingMonth: getBillingMonthFromDate(parsedDate),
+        },
       });
 
       const linkedInvoice = installment.invoiceItem?.invoice;
@@ -1642,6 +1789,296 @@ export async function updateSustainabilityStartDateAction(
     };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Erro ao atualizar data de início da sustentação.";
+    return { success: false, error: message };
+  }
+}
+
+// 14. Adiar/Deslocar Início de Faturamento do Projeto (Sustentação + Parcelas SCHEDULED)
+export async function shiftProjectBillingStartAction(
+  projectId: string,
+  newStartBillingMonth: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    await assertAdminUser();
+
+    if (!projectId || !/^\d{4}-\d{2}$/.test(newStartBillingMonth)) {
+      return {
+        success: false,
+        error: "Informe um mês inicial válido no formato AAAA-MM.",
+      };
+    }
+
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      include: {
+        user: { select: { id: true, billingDay: true } },
+        contracts: {
+          include: {
+            installments: {
+              where: { status: "SCHEDULED" },
+              orderBy: { scheduledDate: "asc" },
+            },
+          },
+        },
+      },
+    });
+
+    if (!project) {
+      return { success: false, error: "Projeto não encontrado." };
+    }
+
+    const billingDay = clampBillingDay(project.user.billingDay);
+    const sustContracts = project.contracts.filter(
+      (c) => c.contractType === ContractType.SUSTAINABILITY
+    );
+    const scheduledInstallments = project.contracts.flatMap((c) => c.installments);
+
+    const candidateMonths: string[] = [];
+    for (const sc of sustContracts) {
+      candidateMonths.push(getBillingMonthFromDate(sc.startDate));
+    }
+    for (const inst of scheduledInstallments) {
+      candidateMonths.push(
+        inst.billingMonth || getBillingMonthFromDate(inst.scheduledDate)
+      );
+    }
+
+    if (candidateMonths.length === 0) {
+      return {
+        success: false,
+        error: "Este projeto não possui sustentação nem parcelas agendadas para deslocar.",
+      };
+    }
+
+    candidateMonths.sort();
+    const referenceStartMonth = candidateMonths[0];
+    const deltaMonths = diffBillingMonths(referenceStartMonth, newStartBillingMonth);
+
+    if (deltaMonths === 0) {
+      return {
+        success: true,
+        message: `O faturamento do projeto já inicia em ${formatBillingMonthBr(newStartBillingMonth)}.`,
+      };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const sc of sustContracts) {
+        const currentMonth = getBillingMonthFromDate(sc.startDate);
+        const shiftedMonth = addMonthsToBillingMonth(currentMonth, deltaMonths);
+        await tx.contract.update({
+          where: { id: sc.id },
+          data: {
+            startDate: getBillingDateForMonth(shiftedMonth, billingDay),
+          },
+        });
+      }
+
+      for (const inst of scheduledInstallments) {
+        const currentMonth =
+          inst.billingMonth || getBillingMonthFromDate(inst.scheduledDate);
+        const shiftedMonth = addMonthsToBillingMonth(currentMonth, deltaMonths);
+        await tx.contractInstallment.update({
+          where: { id: inst.id },
+          data: {
+            billingMonth: shiftedMonth,
+            scheduledDate: getBillingDateForMonth(shiftedMonth, billingDay),
+          },
+        });
+      }
+    });
+
+    revalidatePath(`/admin/clients/${project.userId}/edit`);
+    revalidatePath("/admin/clients");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/portal/dashboard");
+
+    const directionLabel =
+      deltaMonths > 0
+        ? `adiado em ${deltaMonths} mês(es)`
+        : `antecipado em ${Math.abs(deltaMonths)} mês(es)`;
+
+    return {
+      success: true,
+      message: `Início do projeto "${project.name}" ${directionLabel} para ${formatBillingMonthBr(
+        newStartBillingMonth
+      )} (vencimento dia ${billingDay}).`,
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao deslocar início do projeto.";
+    return { success: false, error: message };
+  }
+}
+
+// 15. Adicionar Lançamento Avulso para Próxima Fatura Mensal (PendingCharge)
+export async function addPendingChargeAction(input: {
+  userId: string;
+  description: string;
+  amount: number;
+  billingMonth?: string | null;
+  projectId?: string | null;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    await assertAdminUser();
+
+    const cleanDesc = (input.description || "").trim();
+    const numericAmount = Number(input.amount);
+    const cleanMonth =
+      input.billingMonth && /^\d{4}-\d{2}$/.test(input.billingMonth.trim())
+        ? input.billingMonth.trim()
+        : null;
+
+    if (!input.userId || !cleanDesc) {
+      return {
+        success: false,
+        error: "Cliente e descrição do lançamento são obrigatórios.",
+      };
+    }
+
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return {
+        success: false,
+        error: "Informe um valor maior que zero para o lançamento.",
+      };
+    }
+
+    await prisma.pendingCharge.create({
+      data: {
+        userId: input.userId,
+        projectId: input.projectId || null,
+        description: cleanDesc,
+        amount: Number(numericAmount.toFixed(2)),
+        billingMonth: cleanMonth,
+        status: "PENDING",
+      },
+    });
+
+    revalidatePath(`/admin/clients/${input.userId}/edit`);
+    revalidatePath("/admin/clients");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/portal/dashboard");
+
+    return {
+      success: true,
+      message: cleanMonth
+        ? `Lançamento agendado para a fatura de ${formatBillingMonthBr(cleanMonth)}.`
+        : "Lançamento adicionado para a próxima fatura mensal aberta.",
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao criar lançamento na fatura.";
+    return { success: false, error: message };
+  }
+}
+
+// 16. Remover Lançamento Avulso Pendente (somente se ainda não faturado)
+export async function deletePendingChargeAction(
+  chargeId: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    await assertAdminUser();
+
+    if (!chargeId) {
+      return { success: false, error: "Identificador do lançamento é obrigatório." };
+    }
+
+    const charge = await prisma.pendingCharge.findUnique({
+      where: { id: chargeId },
+      select: { id: true, userId: true, status: true, invoiceItemId: true },
+    });
+
+    if (!charge) {
+      return { success: false, error: "Lançamento não encontrado." };
+    }
+
+    if (charge.status !== "PENDING" || charge.invoiceItemId) {
+      return {
+        success: false,
+        error: "Somente lançamentos ainda não faturados (PENDING) podem ser removidos.",
+      };
+    }
+
+    await prisma.pendingCharge.delete({
+      where: { id: charge.id },
+    });
+
+    revalidatePath(`/admin/clients/${charge.userId}/edit`);
+    revalidatePath("/admin/clients");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/portal/dashboard");
+
+    return { success: true, message: "Lançamento removido com sucesso." };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao remover lançamento.";
+    return { success: false, error: message };
+  }
+}
+
+// 17. Fechar Fatura Mensal Consolidada do Cliente Agora (Motor Único)
+export async function closeMonthlyInvoiceAction(input: {
+  userId: string;
+  billingMonth: string;
+  sendEmail?: boolean;
+}): Promise<{
+  success: boolean;
+  invoiceNumber?: string;
+  message?: string;
+  error?: string;
+}> {
+  try {
+    await assertAdminUser();
+
+    if (!input.userId || !/^\d{4}-\d{2}$/.test(input.billingMonth)) {
+      return {
+        success: false,
+        error: "Informe um mês de competência válido (AAAA-MM).",
+      };
+    }
+
+    const result = await closeMonthlyInvoiceForClient({
+      userId: input.userId,
+      billingMonth: input.billingMonth,
+      sendEmail: input.sendEmail ?? true,
+    });
+
+    revalidatePath(`/admin/clients/${input.userId}/edit`);
+    revalidatePath("/admin/clients");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/portal/dashboard");
+
+    if (result.skipped) {
+      if (result.reason === "ALREADY_EXISTS") {
+        return {
+          success: false,
+          error: `Já existe uma fatura mensal consolidada para ${formatBillingMonthBr(
+            input.billingMonth
+          )} (#${result.invoiceNumber}). Cancele-a antes se precisar reemitir.`,
+        };
+      }
+      if (result.reason === "NO_ITEMS") {
+        return {
+          success: false,
+          error: `Nenhum item elegível (ou valor total inferior a R$ 5,00) encontrado para ${formatBillingMonthBr(
+            input.billingMonth
+          )}.`,
+        };
+      }
+      return { success: false, error: "Cliente não encontrado." };
+    }
+
+    return {
+      success: true,
+      invoiceNumber: result.invoiceNumber,
+      message: `Fatura consolidada #${result.invoiceNumber} (${formatBillingMonthBr(
+        result.billingMonth
+      )}) fechada no valor de R$ ${result.totalAmount.toFixed(2).replace(".", ",")} com ${
+        result.itemsCount
+      } item(ns).`,
+    };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Erro ao fechar fatura mensal consolidada.";
     return { success: false, error: message };
   }
 }
