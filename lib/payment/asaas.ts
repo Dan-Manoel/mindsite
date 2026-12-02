@@ -239,13 +239,39 @@ async function asaasFetch<T>(
 }
 
 /**
- * Garante que o usuário possua um customer cadastrado no Asaas,
- * evitando duplicidade por CPF/CNPJ ou e-mail e persistindo asaasCustomerId no Prisma.
+ * Desativa notificações automáticas do Asaas para um cliente já existente
+ * de forma não bloqueante (MindSite controla 100% da comunicação transacional).
+ */
+async function disableAsaasCustomerNotifications(
+  asaasCustomerId: string
+): Promise<void> {
+  try {
+    await asaasFetch<{ id?: string }>(
+      `/customers/${encodeURIComponent(asaasCustomerId)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ notificationDisabled: true }),
+      },
+      "desativação de notificações do cliente"
+    );
+  } catch (err) {
+    console.warn(
+      `[Asaas] Aviso ao desativar notificações do cliente ${asaasCustomerId}:`,
+      err instanceof Error ? err.message : String(err)
+    );
+  }
+}
+
+/**
+ * Garante que o usuário possua um customer cadastrado no Asaas com notificações
+ * externas desativadas, evitando duplicidade por CPF/CNPJ ou e-mail e persistindo
+ * asaasCustomerId no Prisma.
  */
 export async function ensureAsaasCustomer(
   user: AsaasCustomerInput
 ): Promise<string> {
   if (user.asaasCustomerId) {
+    await disableAsaasCustomerNotifications(user.asaasCustomerId);
     return user.asaasCustomerId;
   }
 
@@ -275,8 +301,10 @@ export async function ensureAsaasCustomer(
     asaasCustomerId = byEmail.data?.[0]?.id || null;
   }
 
-  // 3. Cria novo cliente no Asaas caso não exista
-  if (!asaasCustomerId) {
+  // 3. Se já existir no Asaas, desativa notificações de forma não bloqueante; senão cria novo cliente
+  if (asaasCustomerId) {
+    await disableAsaasCustomerNotifications(asaasCustomerId);
+  } else {
     const validPhone = normalizeBrazilianPhone(user.phone);
     const cleanPostalCode = (user.postalCode || "").replace(/\D/g, "");
     const cleanAddressNumber = (user.addressNumber || "").trim();
@@ -293,7 +321,7 @@ export async function ensureAsaasCustomer(
           ...(cleanPostalCode.length === 8 ? { postalCode: cleanPostalCode } : {}),
           ...(cleanAddressNumber ? { addressNumber: cleanAddressNumber } : {}),
           externalReference: user.id,
-          notificationDisabled: false,
+          notificationDisabled: true,
         }),
       },
       "cadastro de cliente no gateway"
