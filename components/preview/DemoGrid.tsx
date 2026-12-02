@@ -125,6 +125,8 @@ const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
       {
         name: "AuraVita",
         image: "/img/demo/screens/auravita.webp",
+        videoWebm: "/img/demo/screens/auravita.webm",
+        videoMp4: "/img/demo/screens/auravita.mp4",
         href: "/preview/auravita",
         tags: ["Saúde Integrativa", "Cursos & Retiros", "Design Orgânico", "Clean UI"],
       },
@@ -421,7 +423,7 @@ export default function DemoGrid() {
       `}} />
       <BlurSection id="demo" className="mxd-section" style={{ width: '100%' }}>
         {/* Introdução Comercial da Vitrine */}
-        <div className="mxd-container grid-l-container" style={{ paddingTop: '4rem', paddingBottom: '1rem' }}>
+        <div className="mxd-container grid-l-container" style={{ paddingTop: '2.6rem', paddingBottom: '1rem' }}>
           <div className="mxd-block">
             <div style={{ maxWidth: '880px' }}>
               <span

@@ -18,7 +18,7 @@ export default function Hero() {
       <>
         <CommonCursorTrailTransparent
           as="div"
-          className="mxd-section mxd-hero-section cursor-trail loading-wrap"
+          className="mxd-section mxd-hero-section mxd-home-hero cursor-trail loading-wrap"
         >
           {/* Elementos 3D flutuantes sutis nas bordas laterais (desktop >= 992px, atrás da tipografia e do cursor trail) */}
           <div
@@ -154,7 +154,7 @@ export default function Hero() {
                     </div>
                     <CommonLoadItem index={1}>
                       <p
-                        className="loading-item"
+                        className="loading-item mxd-hero-landing__subtext"
                         style={{
                           maxWidth: "720px",
                           margin: "2.2rem auto 0",
@@ -164,7 +164,7 @@ export default function Hero() {
                           color: "var(--t-bright)",
                           opacity: 0.9,
                           position: "relative",
-                          zIndex: 3,
+                          zIndex: 6,
                         }}
                       >
                         Criamos sites de alta conversão, lojas virtuais,
