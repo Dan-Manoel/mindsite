@@ -1597,10 +1597,36 @@
    sem wrappers extras no JSX e sem alterar tipografia ou proporcoes de midia.
    ========================================================================== */
 
-/* 1. Cursor Trail transbordando na base do Hero sobre #solucoes (M/01) */
+/* 1. Cursor Trail transbordando na base do Hero sobre #solucoes ([ SOLUCOES ]) */
 .mxd-home-hero {
   overflow: visible;
   z-index: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mxd-home-hero > .mxd-container {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.mxd-home-hero > .mxd-container > .mxd-block {
+  width: 100%;
+}
+
+.mxd-home-hero .mxd-hero-scroll-cue {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.6rem 2rem 2.8rem;
 }
 
 .mxd-home-hero .mxd-trail-transparent-wrapper {
@@ -1656,10 +1682,10 @@
   z-index: 6;
 }
 
-/* 2. Ritmo vertical Hero -> #solucoes (M/01) e [04] -> DemoGrid */
+/* 2. Dobra limpa (100svh) e ritmo vertical Hero -> #solucoes -> DemoGrid */
 .mxd-home-hero .mxd-hero-landing__wrap {
-  padding-top: 9.6rem;
-  padding-bottom: 6.4rem;
+  padding-top: 3.6rem;
+  padding-bottom: 2.8rem;
 }
 
 .mxd-home-hero .mxd-hero-editorial-actions {
@@ -1676,8 +1702,12 @@
 
 @media only screen and (min-width: 768px) {
   .mxd-home-hero .mxd-hero-landing__wrap {
-    padding-top: 10.4rem;
-    padding-bottom: 6.8rem;
+    padding-top: 3.2rem;
+    padding-bottom: 2.4rem;
+  }
+
+  .mxd-home-hero .mxd-hero-scroll-cue {
+    padding: 1.8rem 2rem 3.2rem;
   }
 
   .mxd-section#solucoes {
@@ -1688,14 +1718,12 @@
 
 @media only screen and (min-width: 1200px) {
   .mxd-home-hero {
-    display: flex;
-    align-items: center;
-    min-height: clamp(520px, 75svh, 740px);
+    min-height: 100svh;
   }
 
   .mxd-home-hero .mxd-hero-landing__wrap {
-    padding-top: 4.4rem;
-    padding-bottom: 4.8rem;
+    padding-top: 2.4rem;
+    padding-bottom: 2.4rem;
   }
 
   .mxd-section#solucoes {
@@ -1706,12 +1734,12 @@
 
 @media only screen and (min-width: 1600px) {
   .mxd-home-hero {
-    min-height: clamp(580px, 76svh, 760px);
+    min-height: 100svh;
   }
 
   .mxd-home-hero .mxd-hero-landing__wrap {
-    padding-top: 5.2rem;
-    padding-bottom: 5.4rem;
+    padding-top: 2.8rem;
+    padding-bottom: 2.8rem;
   }
 
   .mxd-section#solucoes {

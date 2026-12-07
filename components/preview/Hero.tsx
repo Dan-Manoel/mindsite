@@ -192,24 +192,6 @@ export default function Hero() {
                             ↗
                           </span>
                         </TrackedWhatsAppLink>
-                        <span
-                          className="mxd-hero-editorial-divider"
-                          aria-hidden="true"
-                        />
-                        <SmoothAnchorLink
-                          targetId="demo"
-                          className="mxd-hero-editorial-link mxd-hero-editorial-link--secondary"
-                        >
-                          <TextScramble className="mxd-scramble">
-                            Explorar Modelos ao Vivo
-                          </TextScramble>
-                          <span
-                            className="mxd-hero-editorial-arrow mxd-hero-editorial-arrow--down"
-                            aria-hidden="true"
-                          >
-                            ↓
-                          </span>
-                        </SmoothAnchorLink>
                       </div>
                     </CommonLoadItem>
                   </div>
@@ -217,6 +199,24 @@ export default function Hero() {
               </div>
             </div>
           </div>
+          <CommonLoadItem index={3}>
+            <div className="loading-item mxd-hero-scroll-cue">
+              <SmoothAnchorLink
+                targetId="demo"
+                className="mxd-hero-editorial-link mxd-hero-editorial-link--secondary"
+              >
+                <TextScramble className="mxd-scramble">
+                  Explorar Modelos ao Vivo
+                </TextScramble>
+                <span
+                  className="mxd-hero-editorial-arrow mxd-hero-editorial-arrow--down"
+                  aria-hidden="true"
+                >
+                  ↓
+                </span>
+              </SmoothAnchorLink>
+            </div>
+          </CommonLoadItem>
         </CommonCursorTrailTransparent>
       </>
     </CommonLoadAnimation>

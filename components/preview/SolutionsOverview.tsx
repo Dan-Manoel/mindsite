@@ -85,20 +85,7 @@ export default function SolutionsOverview() {
           <div className="mxd-section-title pre-grid">
             <div className="container-fluid p-0">
               <div className="row g-0">
-                <div className="col-12 col-xl-4 mxd-grid-item">
-                  <div className="mxd-section-title__data top-number">
-                    <CommonScrollAnimated
-                      className="mxd-section-title__number anim-uni-in-up"
-                      as="div"
-                      animation="inUp"
-                    >
-                      <TextScramble className="title-number mxd-scramble">
-                        M/01
-                      </TextScramble>
-                    </CommonScrollAnimated>
-                  </div>
-                </div>
-                <div className="col-12 col-xl-8 mxd-grid-item">
+                <div className="col-12 mxd-grid-item">
                   <div className="mxd-section-title__title">
                     <CommonAnimatedText
                       as="h2"
@@ -115,7 +102,6 @@ export default function SolutionsOverview() {
                     style={{
                       marginTop: "1.8rem",
                       marginBottom: 0,
-                      maxWidth: "620px",
                       fontFamily: "var(--_font-default)",
                       fontSize: "1.6rem",
                       lineHeight: 1.55,
